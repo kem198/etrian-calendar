@@ -26,7 +26,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 最小限の変更に限定し、無関係な変更や不要なリファクタリングを避ける。
 - 推測で実装せず、必要な情報が不足している場合は確認する。作業中に微妙な点があれば、その時点で報告してユーザーが判断する。
 - 外部連携や URI のような仕様は、公式ドキュメントで裏を取る。公式に無いものは無いと言う。
-- 仕様の正は [docs/specification.md](docs/specification.md)。作業前に、作業に関連する仕様と [.github/instructions/](.github/instructions/) を確認する。
+- 開発文書の正本はリポジトリ内。仕様は [docs/specification.md](docs/specification.md)、作業方針は本ファイルと [.github/instructions/](.github/instructions/) が正本。作業前に、作業に関連する仕様と instructions を確認する。ローカル指示書や外部メモと矛盾したらリポジトリ内を優先し、矛盾は報告する。
 
 ## ブランチとプルリクエスト
 
@@ -41,13 +41,13 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 内側は TDD で、暦変換・記念日の発生日・セルの月名表示・データ検証等の核を [Vitest](https://vitest.dev/) 単体で詳細に詰める。
 - 進め方は、機能ごとに受け入れシナリオを決めて E2E を赤くし、内側を単体 TDD で実装して、最後に E2E を緑にする。Cucumber / Gherkin 専用フレームワークは導入せず、Playwright のテスト名と test.step を日本語シナリオ形式 (前提 / 操作 / 期待) にする。
 - 単体テストは対象ファイルの隣に並べる (colocation)。例: src/lib/calendar.ts に対して src/lib/calendar.test.ts。E2E は e2e/ に外置きする。
-- ふるまいのテスト (単体・E2E とも) は `// Given` `// When` `// Then` コメントでブロックを分け、各ブロックの役割を分ける。テストタイトルも同じ構造の文章にする。長くなりすぎる場合は適宜詰める。E2E の `test.step` は Given = 前提、When = 操作、Then = 期待に対応させる。 Arrange / Act / Assert (3A) とは混ぜず、Given / When / Then に統一する。表形式 (test.each 等) の大量ケースは、タイトルで構造を示し、ブロックは 1 セットでよい。smoke テストは対象外。
+- ふるまいのテスト (単体・E2E とも) は `// Given` `// When` `// Then` コメントでブロックを分け、各ブロックの役割を分ける。テストタイトルも同じ構造の文章にする。長くなりすぎる場合は適宜詰める。E2E の `test.step` は Given = 前提、When = 操作、Then = 期待に対応させる。 Arrange / Act / Assert (3A) とは混ぜず、Given / When / Then に統一する。表形式 (test.each 等) の大量ケースは、タイトルで構造を示し、ブロックは 1 セットでよい。smoke テストは対象外。タイトルの日時は ISO 形式で詰める。例:「日時が 2026-12-19 16:49 のとき、トップページを開くと、今日の太陽暦と世界樹歴が表示される」。
 - Assert を不当に弱めたり、テストを削除・スキップしたりしない。未実行のテストを成功済みと報告しない。
 
 ## レビュー体制
 
 - AI レビューは gemini-code-assist。PR 作成時に自動で付く。
-- レビューに対する再レビュー依頼、質問、回答は assistant 自身で行う。
+- レビューに対する再レビュー依頼、質問、回答は assistant 自身で行う。再レビュー依頼はコード変更が実質的な時だけ出し、文言修正やテスト書き換えのみでは出さない。再レビュー時は重複スレッドが立つため、全スレッドの未返信確認まで行う。
 - レビュースレッドで返信をもらうには @gemini-code-assist のメンションが必要。メインコメントでは /gemini review 等のコマンドを使う。
 - 指摘は妥当性を検証してから対応する。前提が古い指摘には、必要に応じて公式根拠 URL を添えて反論する。リンクが散らばる場合はリスト形式にしてよい。
 - 合意したレビュースレッドの Resolve は assistant が行わず、議論の URL を渡してユーザーが確認して閉じる。
