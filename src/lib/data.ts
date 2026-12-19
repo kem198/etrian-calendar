@@ -5,9 +5,9 @@ import {
   type SolarDate,
 } from "./calendar";
 
-export type ScheduleItem = {
+export type EventItem = {
   id: string;
-  type: "schedule";
+  type: "event";
   title: string;
   date: string;
   time: string | null;
@@ -44,7 +44,7 @@ export type AnniversaryItem = {
   updatedAt: string;
 };
 
-export type CalendarItem = ScheduleItem | AnniversaryItem;
+export type CalendarItem = EventItem | AnniversaryItem;
 
 export type CalendarData = {
   format: "etrian-calendar";
@@ -195,7 +195,7 @@ function parseItem(value: unknown): CalendarItem | null {
   const memo = parseMemo(value.memo);
   if (title === null || memo === null) return null;
 
-  if (type === "schedule") {
+  if (type === "event") {
     if (
       !hasOnlyKeys(value, [
         "id",
@@ -365,20 +365,20 @@ function buildItem<T extends CalendarItem>(
 }
 
 /**
- * 予定 (§5 予定) を作る。タイトルは前後の空白を除いて保存する形にし、
+ * 出来事 (§5 出来事) を作る。タイトルは前後の空白を除いて保存する形にし、
  * メモは入力どおりにする。
  *
  * @param input - タイトル、太陽暦の日付 (`YYYY-MM-DD`)、時刻 (`HH:mm`
  * または null)、メモ
  * @param options - id と作成時刻の指定。既定は UUID 生成と現在時刻
- * @returns 作成した予定
+ * @returns 作成した出来事
  * @throws {@link RangeError} 入力が上限や日付・時刻の範囲を外れる場合
  */
-export function createScheduleItem(
-  input: Pick<ScheduleItem, "title" | "date" | "time" | "memo">,
+export function createEventItem(
+  input: Pick<EventItem, "title" | "date" | "time" | "memo">,
   options: CreateItemOptions = {},
-): ScheduleItem {
-  return buildItem<ScheduleItem>({ type: "schedule", ...input }, options);
+): EventItem {
+  return buildItem<EventItem>({ type: "event", ...input }, options);
 }
 
 /**
@@ -508,8 +508,8 @@ export function anniversaryOccurrenceInYear(
 }
 
 /**
- * 指定日に表示する項目を §7 一覧とセルの表示の並び順 (記念日、時刻あり
- * 予定の時刻順、時刻なし予定) で返す。
+ * 指定日に表示する項目を §7 一覧とセルの表示の並び順 (記念日、時刻ありの
+ * 出来事の時刻順、時刻なしの出来事) で返す。
  *
  * @param data - 対象の共通データ
  * @param date - 表示する太陽暦の日付
@@ -527,14 +527,14 @@ export function itemsOnDate(
     const occurrence = anniversaryOccurrenceInYear(item, date.year);
     return occurrence?.month === date.month && occurrence.day === date.day;
   });
-  const schedules = data.items.filter(
-    (item): item is ScheduleItem =>
-      item.type === "schedule" && item.date === dateText,
+  const events = data.items.filter(
+    (item): item is EventItem =>
+      item.type === "event" && item.date === dateText,
   );
-  const timed = schedules
+  const timed = events
     .filter((item) => item.time !== null)
     .sort((a, b) => (a.time as string).localeCompare(b.time as string));
-  const untimed = schedules.filter((item) => item.time === null);
+  const untimed = events.filter((item) => item.time === null);
   return [...anniversaries, ...timed, ...untimed];
 }
 

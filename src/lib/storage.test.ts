@@ -42,7 +42,7 @@ function dataWithTitle(title: string): CalendarData {
     items: [
       {
         id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-        type: "schedule",
+        type: "event",
         title,
         date: "2026-12-25",
         time: "18:00",

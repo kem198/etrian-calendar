@@ -5,7 +5,7 @@ import {
   createAnniversaryItem,
   createEmptyCalendarData,
   createExportFile,
-  createScheduleItem,
+  createEventItem,
   inspectImportFile,
   itemsOnDate,
   parseCalendarData,
@@ -16,9 +16,9 @@ import {
   type CalendarData,
 } from "./data";
 
-const schedule = {
+const eventItem = {
   id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-  type: "schedule",
+  type: "event",
   title: "樹海を踏破した日",
   date: "2026-12-25",
   time: "18:00",
@@ -42,7 +42,7 @@ function validData(): CalendarData {
     format: "etrian-calendar",
     version: 1,
     exportedAt: "2026-12-19T03:18:21.000Z",
-    items: [structuredClone(schedule), structuredClone(anniversary)],
+    items: [structuredClone(eventItem), structuredClone(anniversary)],
   } as CalendarData;
 }
 
@@ -93,15 +93,15 @@ describe("共通データ形式の検証", () => {
     ["タイトルが空白のみ", { title: "   " }],
     ["タイトルが 101 文字", { title: "あ".repeat(101) }],
     ["メモが 2,001 文字", { memo: "あ".repeat(2001) }],
-    ["存在しない予定日", { date: "2026-02-29" }],
+    ["存在しない日付", { date: "2026-02-29" }],
     ["時刻が範囲外", { time: "24:00" }],
     ["id が UUID でない", { id: "not-a-uuid" }],
     ["作成日時が不正", { createdAt: "2026-12-19" }],
     ["未知のフィールド", { extra: 1 }],
-  ])("予定の%sのとき、検証すると、全体が拒否される", (_label, patch) => {
+  ])("出来事の%sのとき、検証すると、全体が拒否される", (_label, patch) => {
     // Given
     const input = validData();
-    input.items = [{ ...structuredClone(schedule), ...patch }] as never;
+    input.items = [{ ...structuredClone(eventItem), ...patch }] as never;
 
     // When
     const result = parseCalendarData(input);
@@ -175,25 +175,25 @@ describe("共通データ形式の検証", () => {
   });
 });
 
-describe("予定と記念日の作成・編集", () => {
-  test("日時が 2026-12-19 12:00 のとき、予定を作成すると、空白を除いたタイトルで保存できる形になる", () => {
+describe("出来事と記念日の作成・編集", () => {
+  test("日時が 2026-12-19 12:00 のとき、出来事を作成すると、空白を除いたタイトルで保存できる形になる", () => {
     // Given
     const now = new Date("2026-12-19T03:00:00.000Z");
 
     // When
-    const item = createScheduleItem(
+    const item = createEventItem(
       {
         title: "  樹海を踏破した日  ",
         date: "2026-12-25",
         time: null,
         memo: " メモ ",
       },
-      { id: schedule.id, now },
+      { id: eventItem.id, now },
     );
 
     // Then
     expect(item).toEqual({
-      ...schedule,
+      ...eventItem,
       time: null,
       memo: " メモ ",
       createdAt: "2026-12-19T03:00:00.000Z",
@@ -224,14 +224,14 @@ describe("予定と記念日の作成・編集", () => {
   test("既存の項目があるとき、追加・置き換え・削除をすると、元のデータを変えずに新しいデータになる", () => {
     // Given
     const empty = createEmptyCalendarData(new Date("2026-12-19T03:00:00.000Z"));
-    const item = createScheduleItem(
+    const item = createEventItem(
       {
         title: "樹海を踏破した日",
         date: "2026-12-25",
         time: "18:00",
         memo: "",
       },
-      { id: schedule.id, now: new Date("2026-12-19T03:00:00.000Z") },
+      { id: eventItem.id, now: new Date("2026-12-19T03:00:00.000Z") },
     );
 
     // When
@@ -298,13 +298,13 @@ describe("記念日の発生日", () => {
     },
   );
 
-  test("同じ日に記念日と予定があるとき、一覧を求めると、記念日・時刻あり予定・時刻なし予定の順になる", () => {
+  test("同じ日に記念日と出来事があるとき、一覧を求めると、記念日・時刻ありの出来事・時刻なしの出来事の順になる", () => {
     // Given
     const data = validData();
     data.items = [
-      { ...structuredClone(schedule), time: null, title: "時刻なし" },
+      { ...structuredClone(eventItem), time: null, title: "時刻なし" },
       {
-        ...structuredClone(schedule),
+        ...structuredClone(eventItem),
         id: "2b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
         time: "09:00",
         title: "時刻あり",
