@@ -13,7 +13,7 @@ applyTo: "**/*.{spec,test}.{ts,tsx}"
   - [2.3. テストの配分](#23-テストの配分)
 - [3. テスト構造](#3-テスト構造)
   - [3.1. describe と test](#31-describe-と-test)
-  - [3.2. Arrange / Act / Assert とコメント](#32-arrange--act--assert-とコメント)
+  - [3.2. Given / When / Then とコメント](#32-given--when--then-とコメント)
   - [3.3. テストの独立性](#33-テストの独立性)
 - [4. テストタイトル](#4-テストタイトル)
   - [4.1. 基本方針](#41-基本方針)
@@ -54,8 +54,15 @@ applyTo: "**/*.{spec,test}.{ts,tsx}"
 
 ```ts
 describe("太陽暦から世界樹歴への変換", () => {
-  test("閏年の 2 月 29 日は天牛ノ月 3 日になる", () => {
-    // Arrange / Act / Assert
+  test("閏年の 2 月 29 日のとき、世界樹歴へ変換すると、天牛ノ月 3 日になる", () => {
+    // Given
+    const solar = { year: 2020, month: 2, day: 29 };
+
+    // When
+    const etrian = solarToEtrian(solar);
+
+    // Then
+    expect(formatEtrianDate(etrian)).toBe("天牛ノ月 3 日");
   });
 });
 ```
@@ -75,8 +82,23 @@ E2E テストでは、ユーザーから見える振る舞いを検証する。
 **例:**
 
 ```ts
-test("予定を登録すると、カレンダーに表示される", async ({ page }) => {
-  // ...
+test("カレンダーを開いているとき、予定を登録すると、カレンダーに表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: カレンダーを開いている", async () => {
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 予定を登録する", async () => {
+    // ...
+  });
+
+  // Then
+  await test.step("期待: 登録した予定が表示される", async () => {
+    // ...
+  });
 });
 ```
 
@@ -85,7 +107,7 @@ test("予定を登録すると、カレンダーに表示される", async ({ pa
 - 外側は BDD / ATDD。主要フロー (今日の暦表示、基準切り替え、予定・記念日の追加、エクスポート / インポート、破損時の復旧画面等) をシナリオ化し、Playwright E2E で検証する。E2E は `e2e/` に外置きする。
 - 内側は TDD。暦変換・記念日の発生日・セルの月名表示・データ検証等の核を Vitest 単体で詳細に詰める。単体テストは対象ファイルの隣に並べる (colocation)。
 - 進め方は、機能ごとに受け入れシナリオを決めて E2E を赤くし、内側を単体 TDD で実装して、最後に E2E を緑にする。
-- Cucumber / Gherkin 専用フレームワークは導入しない。Playwright のテスト名と `test.step` を日本語シナリオ形式 (前提 / 操作 / 期待) にする。
+- Cucumber / Gherkin 専用フレームワークは導入しない。Playwright のテスト名と `test.step` を日本語シナリオ形式 (前提 / 操作 / 期待) にする。`test.step` は Given = 前提、When = 操作、Then = 期待に対応させ、各 step の前に `// Given` `// When` `// Then` コメントを付ける。
 
 ## 3. テスト構造
 
@@ -126,28 +148,39 @@ test.describe("月カレンダー", () => {
 });
 ```
 
-### 3.2. Arrange / Act / Assert とコメント
+### 3.2. Given / When / Then とコメント
 
-各テストは可能な限り以下の 3 段階に分けて構成し、対応する明示的なコメント `( // Arrange , // Act , // Assert )` を挿入する。
+ふるまいのテスト (単体・E2E とも) は以下の 3 段階に分けて構成し、対応する明示的なコメント `// Given` `// When` `// Then` を挿入する。各ブロックの役割を分け、混ぜない。Arrange / Act / Assert (3A) とは混ぜず、E2E の前提 / 操作 / 期待と揃えるため Given / When / Then に統一する。表形式 (`test.each` 等) の大量ケースは、タイトルで構造を示し、ブロックは 1 セットでよい。smoke テストは対象外。
 
-1. **Arrange**: 前提条件の準備。
-2. **Act**: 検証対象の操作を実行。
-3. **Assert**: 期待される結果を検証。`Assert` が複数観点に分かれる場合は補足コメントを追記する。
+1. **Given**: 前提条件の準備。入力データ、初期状態、時刻固定など。
+2. **When**: 検証対象の操作を実行する。結果は変数に受ける。
+3. **Then**: 期待される結果を検証する。検証が複数観点に分かれる場合は補足コメントを追記する。
+
+例外を検証する場合は、When で操作を関数として用意し、Then で `expect(act).toThrow(...)` のように検証する。
+
+E2E では `test.step` を Given = 前提、When = 操作、Then = 期待に対応させ、各 step の前にコメントを付ける。
 
 例:
 
 ```ts
-test("予定を登録すると、登録した予定が表示される", async ({ page }) => {
-  // Arrange
-  await page.goto("/");
-  const titleInput = page.getByLabel("タイトル");
+test("カレンダーを開いているとき、予定を登録すると、登録した予定が表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: カレンダーを開いている", async () => {
+    await page.goto("/");
+  });
 
-  // Act
-  await titleInput.fill("買い物");
-  await page.getByRole("button", { name: "追加" }).click();
+  // When
+  await test.step("操作: 予定を登録する", async () => {
+    await page.getByLabel("タイトル").fill("買い物");
+    await page.getByRole("button", { name: "追加" }).click();
+  });
 
-  // Assert (表示が正しいこと)
-  await expect(page.getByText("買い物", { exact: true })).toBeVisible();
+  // Then
+  await test.step("期待: 登録した予定が表示される", async () => {
+    await expect(page.getByText("買い物", { exact: true })).toBeVisible();
+  });
 });
 ```
 
@@ -177,9 +210,9 @@ test("予定を登録すると、登録した予定が表示される", async ({
 
 ### 4.2. Given / When / Then 構造
 
-テストタイトルは可能な限り `Given` 、 `When` 、 `Then` の構造を意識する。
+テストタイトルも `Given` 、 `When` 、 `Then` と同じ構造の文章にする。基本形は「〜のとき、〜すると、〜になる」。
 
-長くなりすぎる場合は自然な日本語表現を優先する。
+長くなりすぎる場合は適宜詰め、自然な日本語表現を優先する。詰める場合も前提・操作・期待のどれが欠けているか分かる形にする。
 
 構造例:
 
