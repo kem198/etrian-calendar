@@ -64,8 +64,12 @@ function assertSolarDate({ year, month, day }: SolarDate): void {
 }
 
 function assertEtrianDate({ year, month, day }: EtrianDate): void {
+  const isValidMonth =
+    month === "year-end" ||
+    (Number.isInteger(month) && month >= 1 && month <= 13);
   const maxDay = month === "year-end" ? 1 : 28;
   if (
+    !isValidMonth ||
     !Number.isInteger(year) ||
     !Number.isInteger(day) ||
     day < 1 ||
@@ -81,7 +85,8 @@ function adjustedDayOfYear({ year, month, day }: SolarDate): number {
   for (let m = 1; m < month; m += 1) {
     total += solarMonthDays(year, m);
   }
-  if (isLeapYear(year) && (month > 2 || (month === 2 && day === 29))) total -= 1;
+  if (isLeapYear(year) && (month > 2 || (month === 2 && day === 29)))
+    total -= 1;
   return total;
 }
 
