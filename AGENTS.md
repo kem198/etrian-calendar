@@ -22,6 +22,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - 回答・説明は日本語で行う。
 - コード作成の基本方針は [Next.js](https://nextjs.org/) のベストプラクティスに揃える。コードの詳細や振る舞いは、[shadcn/ui](https://ui.shadcn.com/) のコンポーネントの設計思想や仕組みを参考にする。
+- コードの振る舞いが変わらない (どちらでもよい) 選択で迷ったり議論が発生したときは、Next.js や shadcn/ui の思想・生成物の形にそろえる。
 - 変更前に既存コード・設計・命名規則・API・実装パターン・テストを確認する。
 - 最小限の変更に限定し、無関係な変更や不要なリファクタリングを避ける。
 - 生成するコードでは、export する関数と意図が読み取りにくい関数に TSDoc を付ける。目的・引数・戻り値・例外を書き、型で分かることの繰り返しは避ける。名前で意図が分かる内部関数とテストコード内の関数は対象外。export する関数の TSDoc 有無は lint (`jsdoc/require-jsdoc`) で担保する。

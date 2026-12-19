@@ -55,8 +55,7 @@ function solarMonthDays(year: number, month: number): number {
   return SOLAR_MONTH_DAYS[month - 1];
 }
 
-function assertSolarDate(date: SolarDate): void {
-  const { year, month, day } = date;
+function assertSolarDate({ year, month, day }: SolarDate): void {
   if (
     !Number.isInteger(year) ||
     !Number.isInteger(month) ||
@@ -74,10 +73,12 @@ function assertSolarDate(date: SolarDate): void {
  * 世界樹歴の日付として妥当か検証する。
  *
  * @param date - 検証する日付
+ * @param date.year - 年
+ * @param date.month - 月 (1〜13 または `"year-end"`)
+ * @param date.day - 日
  * @throws {@link RangeError} 月が 1〜13 でも `"year-end"` でもない、または日が範囲外の場合
  */
-function assertEtrianDate(date: EtrianDate): void {
-  const { year, month, day } = date;
+function assertEtrianDate({ year, month, day }: EtrianDate): void {
   const isValidMonth =
     month === "year-end" ||
     (Number.isInteger(month) && month >= 1 && month <= 13);
@@ -98,10 +99,12 @@ function assertEtrianDate(date: EtrianDate): void {
  * 2 月 28 日と同じ通算日として扱い、3 月以降は 1 日繰り上げる。
  *
  * @param date - 太陽暦の日付 (検証済みであること)
+ * @param date.year - 年
+ * @param date.month - 月
+ * @param date.day - 日
  * @returns 1〜365 の通算日
  */
-function adjustedDayOfYear(date: SolarDate): number {
-  const { year, month, day } = date;
+function adjustedDayOfYear({ year, month, day }: SolarDate): number {
   let total = day;
   for (let m = 1; m < month; m += 1) {
     total += solarMonthDays(year, m);

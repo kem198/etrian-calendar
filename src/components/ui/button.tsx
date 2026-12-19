@@ -42,13 +42,18 @@ const buttonVariants = cva(
 /**
  * shadcn/ui のボタン。variant と size で見た目を切り替える。
  *
- * @param props - ボタンの props (variant、size、className を含む)
+ * @param props - ボタンの props
+ * @param props.className - 追加のクラス名
+ * @param props.variant - 見た目の種類
+ * @param props.size - 大きさ
  * @returns ボタンの表示要素
  */
-function Button(
-  props: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>,
-) {
-  const { className, variant = "default", size = "default", ...rest } = props;
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  ...rest
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
