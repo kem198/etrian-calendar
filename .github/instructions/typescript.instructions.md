@@ -17,6 +17,7 @@ applyTo: "**/*.{ts,tsx}"
 - 目的・引数 (`@param`)・戻り値 (`@returns`)・例外 (`@throws`) を書く。
 - 型で分かることの繰り返しは避け、意味・前提・境界条件を書く。
 - テストコード内の関数は対象外。
+- export する関数の TSDoc 有無は lint (`jsdoc/require-jsdoc`、`publicOnly`) で担保する。意図が読み取りにくい内部関数は lint 対象外のため、文章ルールで付ける。
 
 ## 命名
 
