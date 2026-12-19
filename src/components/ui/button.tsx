@@ -45,17 +45,15 @@ const buttonVariants = cva(
  * @param props - ボタンの props (variant、size、className を含む)
  * @returns ボタンの表示要素
  */
-function Button({
-  className,
-  variant = "default",
-  size = "default",
-  ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+function Button(
+  props: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>,
+) {
+  const { className, variant = "default", size = "default", ...rest } = props;
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
+      {...rest}
     />
   );
 }
