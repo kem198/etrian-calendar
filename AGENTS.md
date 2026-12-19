@@ -34,6 +34,12 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 推測で実装せず、必要な情報が不足している場合は確認する。作業中に微妙な点があれば、その時点で報告してユーザーが判断する。
 - 外部連携や URI のような仕様は、公式ドキュメントで裏を取る。公式に無いものは無いと言う。
 
+## 技術構成
+
+- 開発環境は公式手順の scaffold で確定済み。構成は Next.js、React、TypeScript、Tailwind CSS、shadcn/ui、Prettier、ESLint、Vitest、Playwright。依存更新は Dependabot を使う。
+- 依存を更新する場合は公式手順と最新ドキュメントを確認し、手作業で古いバージョンを写さない。
+- 基本のフォントは sans とし、Noto Sans JP を Web フォントとして自己ホストする。next/font 等で自ドメインから配信し、外部 CDN へは接続しない。ウェイトは必要最小限に絞り、PWA のキャッシュに含めてオフラインでも同じ字形で表示する。フォールバックは sans 系システムフォントとする。
+
 ## ブランチとプルリクエスト
 
 - 開発中のブランチは main と種別接頭辞に分ける。
