@@ -10,7 +10,6 @@ export type EventItem = {
   type: "event";
   title: string;
   date: string;
-  time: string | null;
   memo: string;
 };
 
@@ -57,7 +56,6 @@ const SOLAR_MONTH_DAYS = [
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
-const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_TIME_PATTERN =
   /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(\.\d+)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$/;
 
@@ -187,22 +185,15 @@ function parseItem(value: unknown): CalendarItem | null {
   if (title === null || memo === null) return null;
 
   if (type === "event") {
-    if (!hasOnlyKeys(value, ["id", "type", "title", "date", "time", "memo"])) {
+    if (!hasOnlyKeys(value, ["id", "type", "title", "date", "memo"])) {
       return null;
     }
     if (!parseDateString(value.date)) return null;
-    if (
-      value.time !== null &&
-      (typeof value.time !== "string" || !TIME_PATTERN.test(value.time))
-    ) {
-      return null;
-    }
     return {
       id,
       type,
       title,
       date: value.date as string,
-      time: value.time,
       memo,
     };
   }
@@ -332,14 +323,13 @@ function buildItem<T extends CalendarItem>(
  * 出来事 (§5 出来事) を作る。タイトルは前後の空白を除いて保存する形にし、
  * メモは入力どおりにする。
  *
- * @param input - タイトル、太陽暦の日付 (`YYYY-MM-DD`)、時刻 (`HH:mm`
- * または null)、メモ
+ * @param input - タイトル、太陽暦の日付 (`YYYY-MM-DD`)、メモ
  * @param options - id の指定。既定は UUID 生成
  * @returns 作成した出来事
- * @throws {@link RangeError} 入力が上限や日付・時刻の範囲を外れる場合
+ * @throws {@link RangeError} 入力が上限や日付の範囲を外れる場合
  */
 export function createEventItem(
-  input: Pick<EventItem, "title" | "date" | "time" | "memo">,
+  input: Pick<EventItem, "title" | "date" | "memo">,
   options: CreateItemOptions = {},
 ): EventItem {
   return buildItem<EventItem>({ type: "event", ...input }, options);
@@ -461,8 +451,8 @@ export function anniversaryOccurrenceInYear(
 }
 
 /**
- * 指定日に表示する項目を §7 一覧とセルの表示の並び順 (記念日、時刻ありの
- * 出来事の時刻順、時刻なしの出来事) で返す。
+ * 指定日に表示する項目を §7 一覧とセルの表示の並び順 (記念日、出来事の
+ * 登録順) で返す。
  *
  * @param data - 対象の共通データ
  * @param date - 表示する太陽暦の日付
@@ -484,11 +474,7 @@ export function itemsOnDate(
     (item): item is EventItem =>
       item.type === "event" && item.date === dateText,
   );
-  const timed = events
-    .filter((item) => item.time !== null)
-    .sort((a, b) => (a.time as string).localeCompare(b.time as string));
-  const untimed = events.filter((item) => item.time === null);
-  return [...anniversaries, ...timed, ...untimed];
+  return [...anniversaries, ...events];
 }
 
 export type ExportFile = {

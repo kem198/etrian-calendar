@@ -21,7 +21,6 @@ const eventItem = {
   type: "event",
   title: "樹海を踏破した日",
   date: "2026-12-25",
-  time: "18:00",
   memo: "",
 } as const;
 
@@ -90,7 +89,6 @@ describe("共通データ形式の検証", () => {
     ["タイトルが 101 文字", { title: "あ".repeat(101) }],
     ["メモが 2,001 文字", { memo: "あ".repeat(2001) }],
     ["存在しない日付", { date: "2026-02-29" }],
-    ["時刻が範囲外", { time: "24:00" }],
     ["id が UUID でない", { id: "not-a-uuid" }],
     ["未知のフィールド", { extra: 1 }],
   ])("出来事の%sのとき、検証すると、全体が拒否される", (_label, patch) => {
@@ -179,7 +177,6 @@ describe("出来事と記念日の作成・編集", () => {
       {
         title: "  樹海を踏破した日  ",
         date: "2026-12-25",
-        time: null,
         memo: " メモ ",
       },
       { id: eventItem.id },
@@ -188,7 +185,6 @@ describe("出来事と記念日の作成・編集", () => {
     // Then
     expect(item).toEqual({
       ...eventItem,
-      time: null,
       memo: " メモ ",
     });
   });
@@ -220,7 +216,6 @@ describe("出来事と記念日の作成・編集", () => {
       {
         title: "樹海を踏破した日",
         date: "2026-12-25",
-        time: "18:00",
         memo: "",
       },
       { id: eventItem.id },
@@ -282,16 +277,15 @@ describe("記念日の発生日", () => {
     },
   );
 
-  test("同じ日に記念日と出来事があるとき、一覧を求めると、記念日・時刻ありの出来事・時刻なしの出来事の順になる", () => {
+  test("同じ日に記念日と出来事があるとき、一覧を求めると、記念日・出来事の登録順になる", () => {
     // Given
     const data = validData();
     data.items = [
-      { ...structuredClone(eventItem), time: null, title: "時刻なし" },
+      { ...structuredClone(eventItem), title: "先に登録した出来事" },
       {
         ...structuredClone(eventItem),
         id: "2b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-        time: "09:00",
-        title: "時刻あり",
+        title: "後に登録した出来事",
       },
       {
         ...structuredClone(anniversary),
@@ -310,8 +304,8 @@ describe("記念日の発生日", () => {
     // Then
     expect(result.map((item) => item.title)).toEqual([
       "冒険者の誕生日",
-      "時刻あり",
-      "時刻なし",
+      "先に登録した出来事",
+      "後に登録した出来事",
     ]);
   });
 });
