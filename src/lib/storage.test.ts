@@ -199,6 +199,50 @@ describe("上書きインポートと 1 世代保持", () => {
     expect(storage.values.has(BACKUP_STORAGE_KEY)).toBe(false);
   });
 
+  test("上限を超えるファイルのとき、インポートすると、読み込まずに拒否される", () => {
+    // Given
+    const storage = memoryStorage();
+    const text = " ".repeat(MAX_DATA_LENGTH + 1);
+
+    // When
+    const result = importCalendarData(storage, text);
+
+    // Then
+    expect(result).toMatchObject({ isImported: false, reason: "too-large" });
+    expect(storage.values.has(DATA_STORAGE_KEY)).toBe(false);
+  });
+
+  test("書き込みに失敗するとき、インポートすると、既存の保持分は失われない", () => {
+    // Given
+    const previous = JSON.stringify(dataWithTitle("前回"));
+    const backup = JSON.stringify(dataWithTitle("保持分"));
+    const storage = memoryStorage({
+      [DATA_STORAGE_KEY]: previous,
+      [BACKUP_STORAGE_KEY]: backup,
+    });
+    const failingStorage = {
+      ...storage,
+      setItem: (key: string, value: string) => {
+        if (key === DATA_STORAGE_KEY) throw new Error("容量不足");
+        storage.setItem(key, value);
+      },
+    };
+
+    // When
+    const result = importCalendarData(
+      failingStorage,
+      JSON.stringify(dataWithTitle("ギルド結成日")),
+    );
+
+    // Then
+    expect(result).toMatchObject({
+      isImported: false,
+      reason: "storage-error",
+    });
+    expect(storage.values.get(DATA_STORAGE_KEY)).toBe(previous);
+    expect(storage.values.get(BACKUP_STORAGE_KEY)).toBe(backup);
+  });
+
   test("保持分があるとき、復元すると、本体へ戻り保持分は消える", () => {
     // Given
     const backup = JSON.stringify(dataWithTitle("前回"));

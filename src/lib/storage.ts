@@ -144,6 +144,14 @@ export function importCalendarData(
   text: string,
   now: Date = new Date(),
 ): ImportCalendarDataResult {
+  if (text.length > MAX_DATA_LENGTH) {
+    return {
+      isImported: false,
+      reason: "too-large",
+      size: text.length,
+      limit: MAX_DATA_LENGTH,
+    };
+  }
   const data = parseCalendarDataJson(text);
   if (!data) return { isImported: false, reason: "invalid" };
   const nextData = { ...data, exportedAt: now.toISOString() };
@@ -165,6 +173,7 @@ export function importCalendarData(
     parseCalendarDataJson(previousText) !== null &&
     previousText.length + nextText.length <= MAX_BACKUP_TOTAL_LENGTH;
 
+  const originalBackup = storage.getItem(BACKUP_STORAGE_KEY);
   try {
     if (isBackupKept) {
       storage.setItem(BACKUP_STORAGE_KEY, previousText as string);
@@ -173,6 +182,16 @@ export function importCalendarData(
     }
     storage.setItem(DATA_STORAGE_KEY, nextText);
   } catch {
+    // 失敗時は保持分を開始前の状態へ戻し、既存の復元手段を失わない。
+    try {
+      if (originalBackup !== null) {
+        storage.setItem(BACKUP_STORAGE_KEY, originalBackup);
+      } else {
+        storage.removeItem(BACKUP_STORAGE_KEY);
+      }
+    } catch {
+      // ロールバックも失敗した場合はこれ以上できることがない。
+    }
     return { isImported: false, reason: "storage-error" };
   }
   return {
