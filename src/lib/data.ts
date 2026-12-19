@@ -349,7 +349,11 @@ export function itemsOnDate(
 ): CalendarItem[] {
   const onDate = data.items.filter((item) => {
     const occurrence = itemOccurrenceInYear(item, date.year);
-    return occurrence?.month === date.month && occurrence.day === date.day;
+    return (
+      occurrence !== null &&
+      occurrence.month === date.month &&
+      occurrence.day === date.day
+    );
   });
   return [
     ...onDate.filter((item) => item.repeat),
