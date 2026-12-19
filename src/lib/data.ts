@@ -12,8 +12,6 @@ export type EventItem = {
   date: string;
   time: string | null;
   memo: string;
-  createdAt: string;
-  updatedAt: string;
 };
 
 export type SolarRecurrence = {
@@ -40,8 +38,6 @@ export type AnniversaryItem = {
   title: string;
   recurrence: AnniversaryRecurrence;
   memo: string;
-  createdAt: string;
-  updatedAt: string;
 };
 
 export type CalendarItem = EventItem | AnniversaryItem;
@@ -182,13 +178,8 @@ function parseRecurrence(value: unknown): AnniversaryRecurrence | null {
 
 function parseItem(value: unknown): CalendarItem | null {
   if (!isRecord(value)) return null;
-  const { id, type, createdAt, updatedAt } = value;
-  if (
-    typeof id !== "string" ||
-    !UUID_PATTERN.test(id) ||
-    !isValidDateTimeString(createdAt) ||
-    !isValidDateTimeString(updatedAt)
-  ) {
+  const { id, type } = value;
+  if (typeof id !== "string" || !UUID_PATTERN.test(id)) {
     return null;
   }
   const title = parseTitle(value.title);
@@ -196,18 +187,7 @@ function parseItem(value: unknown): CalendarItem | null {
   if (title === null || memo === null) return null;
 
   if (type === "event") {
-    if (
-      !hasOnlyKeys(value, [
-        "id",
-        "type",
-        "title",
-        "date",
-        "time",
-        "memo",
-        "createdAt",
-        "updatedAt",
-      ])
-    ) {
+    if (!hasOnlyKeys(value, ["id", "type", "title", "date", "time", "memo"])) {
       return null;
     }
     if (!parseDateString(value.date)) return null;
@@ -224,28 +204,16 @@ function parseItem(value: unknown): CalendarItem | null {
       date: value.date as string,
       time: value.time,
       memo,
-      createdAt,
-      updatedAt,
     };
   }
 
   if (type === "anniversary") {
-    if (
-      !hasOnlyKeys(value, [
-        "id",
-        "type",
-        "title",
-        "recurrence",
-        "memo",
-        "createdAt",
-        "updatedAt",
-      ])
-    ) {
+    if (!hasOnlyKeys(value, ["id", "type", "title", "recurrence", "memo"])) {
       return null;
     }
     const recurrence = parseRecurrence(value.recurrence);
     if (!recurrence) return null;
-    return { id, type, title, recurrence, memo, createdAt, updatedAt };
+    return { id, type, title, recurrence, memo };
   }
 
   return null;
@@ -343,19 +311,15 @@ export function serializeCalendarData(
 
 export type CreateItemOptions = {
   id?: string;
-  now?: Date;
 };
 
 function buildItem<T extends CalendarItem>(
-  item: Omit<T, "id" | "createdAt" | "updatedAt">,
+  item: Omit<T, "id">,
   options: CreateItemOptions,
 ): T {
-  const now = (options.now ?? new Date()).toISOString();
   const candidate = {
     ...item,
     id: options.id ?? crypto.randomUUID(),
-    createdAt: now,
-    updatedAt: now,
   };
   const parsed = parseItem(candidate);
   if (!parsed) {
@@ -370,7 +334,7 @@ function buildItem<T extends CalendarItem>(
  *
  * @param input - タイトル、太陽暦の日付 (`YYYY-MM-DD`)、時刻 (`HH:mm`
  * または null)、メモ
- * @param options - id と作成時刻の指定。既定は UUID 生成と現在時刻
+ * @param options - id の指定。既定は UUID 生成
  * @returns 作成した出来事
  * @throws {@link RangeError} 入力が上限や日付・時刻の範囲を外れる場合
  */
@@ -386,7 +350,7 @@ export function createEventItem(
  * し、メモは入力どおりにする。
  *
  * @param input - タイトル、繰り返しの基準と月日、メモ
- * @param options - id と作成時刻の指定。既定は UUID 生成と現在時刻
+ * @param options - id の指定。既定は UUID 生成
  * @returns 作成した記念日
  * @throws {@link RangeError} 入力が上限や月日の範囲を外れる場合
  */
@@ -421,35 +385,24 @@ export function addCalendarItem(
 }
 
 /**
- * 共通データの項目を置き換えた新しいデータを返す。作成時刻は元の項目の
- * ものを保ち、更新時刻を付け直す。元のデータは変えない。
+ * 共通データの項目を置き換えた新しいデータを返す。元のデータは変えない。
  *
  * @param data - 置き換え先の共通データ
  * @param item - 置き換える項目。id で対象を特定する
- * @param now - 更新時刻。既定は現在時刻
  * @returns 置き換え後の共通データ
  * @throws {@link RangeError} 対象が無い場合や項目が不正な場合
  */
 export function replaceCalendarItem(
   data: CalendarData,
   item: CalendarItem,
-  now: Date = new Date(),
 ): CalendarData {
-  const existing = data.items.find((entry) => entry.id === item.id);
-  if (!existing) {
+  const exists = data.items.some((entry) => entry.id === item.id);
+  if (!exists) {
     throw new RangeError(`対象の項目が無い: ${item.id}`);
   }
   return withItems(
     data,
-    data.items.map((entry) =>
-      entry.id === item.id
-        ? {
-            ...item,
-            createdAt: existing.createdAt,
-            updatedAt: now.toISOString(),
-          }
-        : entry,
-    ),
+    data.items.map((entry) => (entry.id === item.id ? item : entry)),
   );
 }
 
