@@ -50,24 +50,11 @@ export function isLeapYear(year: number): boolean {
   return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 }
 
-/**
- * 太陽暦の月の日数を返す。2 月は閏年で 29 日になる。
- *
- * @param year - 年
- * @param month - 月 (1〜12)
- * @returns その月の日数
- */
 function solarMonthDays(year: number, month: number): number {
   if (month === 2 && isLeapYear(year)) return 29;
   return SOLAR_MONTH_DAYS[month - 1];
 }
 
-/**
- * 太陽暦の日付として妥当か検証する。
- *
- * @param date - 検証する日付
- * @throws {@link RangeError} 年・月・日が整数でない、または存在しない日付の場合
- */
 function assertSolarDate(date: SolarDate): void {
   const { year, month, day } = date;
   if (

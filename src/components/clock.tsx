@@ -9,12 +9,6 @@ import {
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
 
-/**
- * 数値を 2 桁にゼロ埋めする。
- *
- * @param value - 整形する数値
- * @returns 2 桁の文字列
- */
 function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }
