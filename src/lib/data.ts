@@ -522,12 +522,11 @@ export function itemsOnDate(
   const dateText = `${String(date.year).padStart(4, "0")}-${String(
     date.month,
   ).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
-  const anniversaries = data.items.filter(
-    (item): item is AnniversaryItem =>
-      item.type === "anniversary" &&
-      anniversaryOccurrenceInYear(item, date.year)?.month === date.month &&
-      anniversaryOccurrenceInYear(item, date.year)?.day === date.day,
-  );
+  const anniversaries = data.items.filter((item): item is AnniversaryItem => {
+    if (item.type !== "anniversary") return false;
+    const occurrence = anniversaryOccurrenceInYear(item, date.year);
+    return occurrence?.month === date.month && occurrence.day === date.day;
+  });
   const schedules = data.items.filter(
     (item): item is ScheduleItem =>
       item.type === "schedule" && item.date === dateText,
