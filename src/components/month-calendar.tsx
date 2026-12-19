@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import {
-  correspondingDateLabels,
   etrianMonthColorClass,
+  formatEtrianDate,
   solarToEtrian,
 } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,6 @@ export function MonthCalendar() {
     day: index + 1,
   }));
   const etrianDates = solarDates.map((date) => solarToEtrian(date));
-  const labels = correspondingDateLabels(etrianDates);
 
   return (
     <section aria-label="月カレンダー" className="w-full max-w-md">
@@ -73,11 +72,11 @@ export function MonthCalendar() {
               <span>{date.day}</span>
               <span
                 className={cn(
-                  "text-xs",
+                  "text-[10px] leading-tight",
                   etrianMonthColorClass(etrianDates[index].month),
                 )}
               >
-                {labels[index]}
+                {formatEtrianDate(etrianDates[index])}
               </span>
             </div>
           );
