@@ -39,6 +39,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - 開発環境は公式手順の scaffold で確定済み。構成は Next.js、React、TypeScript、Tailwind CSS、shadcn/ui、Prettier、ESLint、Vitest、Playwright。依存更新は Dependabot を使う。
 - 依存を更新する場合は公式手順と最新ドキュメントを確認し、手作業で古いバージョンを写さない。
+- 暦変換と項目の発生日計算は、UI と保存から切り離した純粋関数にする。
+- ダークモードに対応する場合は class 方式の ThemeProvider を本リポジトリ内に置く。shadcn/ui 生成物のダーク定義 (`.dark` 変数や `dark:` クラス) は保持する。
 - 基本のフォントは sans とし、Noto Sans JP を Web フォントとして自己ホストする。next/font 等で自ドメインから配信し、外部 CDN へは接続しない。ウェイトは必要最小限に絞り、PWA のキャッシュに含めてオフラインでも同じ字形で表示する。フォールバックは sans 系システムフォントとする。
 
 ## ブランチとプルリクエスト
