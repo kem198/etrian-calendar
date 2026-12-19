@@ -20,7 +20,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## 正本
 
-- 開発文書の正本はリポジトリ内。仕様は [docs/specification.md](docs/specification.md)、作業方針は本ファイルと [.github/instructions/](.github/instructions/) が正本。作業前に、作業に関連する仕様と instructions を確認する。ローカル指示書や外部メモと矛盾したらリポジトリ内を優先し、矛盾は報告する。
+- 開発文書の正本はリポジトリ内。目次は長い文書 (目安 150 行超) のみに付ける。仕様は [docs/specification.md](docs/specification.md)、作業方針は本ファイルと [.github/instructions/](.github/instructions/) が正本。作業前に、作業に関連する仕様と instructions を確認する。ローカル指示書や外部メモと矛盾したらリポジトリ内を優先し、矛盾は報告する。
 
 ## 基本方針
 
