@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { Noto_Sans_JP } from "next/font/google";
+import "./globals.css";
+
+const notoSansJP = Noto_Sans_JP({
+  variable: "--font-noto-sans-jp",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  fallback: ["Hiragino Kaku Gothic ProN", "Yu Gothic", "sans-serif"],
+});
+
+export const metadata: Metadata = {
+  title: "冒険者の暦",
+  description:
+    "世界樹の迷宮シリーズの暦と太陽暦を相互に確認・管理して遊べるウェブアプリ。",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="ja" className={`${notoSansJP.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">{children}</body>
+    </html>
+  );
+}
