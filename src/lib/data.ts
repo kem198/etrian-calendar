@@ -1,45 +1,18 @@
 import {
   etrianToSolar,
   isLeapYear,
+  type EtrianDate,
   type EtrianMonth,
   type SolarDate,
 } from "./calendar";
 
-export type EventItem = {
+export type CalendarItem = {
   id: string;
-  type: "event";
   title: string;
-  date: string;
+  date: EtrianDate;
+  repeat: boolean;
   memo: string;
 };
-
-export type SolarRecurrence = {
-  calendar: "solar";
-  month: number;
-  day: number;
-  repeat: boolean;
-  year?: number;
-};
-
-export type EtrianRecurrence = {
-  calendar: "etrian";
-  month: EtrianMonth;
-  day: number;
-  repeat: boolean;
-  year?: number;
-};
-
-export type AnniversaryRecurrence = SolarRecurrence | EtrianRecurrence;
-
-export type AnniversaryItem = {
-  id: string;
-  type: "anniversary";
-  title: string;
-  recurrence: AnniversaryRecurrence;
-  memo: string;
-};
-
-export type CalendarItem = EventItem | AnniversaryItem;
 
 export type CalendarData = {
   format: "etrian-calendar";
@@ -55,7 +28,6 @@ const SOLAR_MONTH_DAYS = [
 ] as const;
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DATE_TIME_PATTERN =
   /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(\.\d+)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$/;
 
@@ -92,18 +64,6 @@ function isValidSolarDate(year: number, month: number, day: number): boolean {
   );
 }
 
-function parseDateString(value: unknown): SolarDate | null {
-  if (typeof value !== "string") return null;
-  const match = DATE_PATTERN.exec(value);
-  if (!match) return null;
-  const date = {
-    year: Number(match[1]),
-    month: Number(match[2]),
-    day: Number(match[3]),
-  };
-  return isValidSolarDate(date.year, date.month, date.day) ? date : null;
-}
-
 function isValidDateTimeString(value: unknown): value is string {
   if (typeof value !== "string") return false;
   const match = DATE_TIME_PATTERN.exec(value);
@@ -123,91 +83,50 @@ function parseMemo(value: unknown): string | null {
     : null;
 }
 
-function parseRecurrence(value: unknown): AnniversaryRecurrence | null {
+function parseEtrianDate(value: unknown): EtrianDate | null {
   if (!isRecord(value)) return null;
-  if (!hasOnlyKeys(value, ["calendar", "month", "day", "repeat"], ["year"])) {
+  if (!hasOnlyKeys(value, ["year", "month", "day"])) return null;
+  const { year, month, day } = value;
+  const isYearEnd = month === "year-end";
+  const isValidMonth =
+    isYearEnd ||
+    (Number.isInteger(month) &&
+      (month as number) >= 1 &&
+      (month as number) <= 13);
+  const maxDay = isYearEnd ? 1 : 28;
+  if (
+    !Number.isInteger(year) ||
+    !isValidMonth ||
+    !Number.isInteger(day) ||
+    (day as number) < 1 ||
+    (day as number) > maxDay
+  ) {
     return null;
   }
-  const { calendar, month, day, repeat, year } = value;
-  if (typeof repeat !== "boolean" || !Number.isInteger(day)) return null;
-  if (repeat && year !== undefined) return null;
-  if (!repeat && !Number.isInteger(year)) return null;
-  const yearPart = repeat ? {} : { year: year as number };
-
-  if (calendar === "solar") {
-    if (!Number.isInteger(month)) return null;
-    // 2 月 29 日は繰り返し用に受け付ける。繰り返さない場合はその年に
-    // 実在することまで確認する。
-    const checkYear = repeat ? 2028 : (year as number);
-    if (!isValidSolarDate(checkYear, month as number, day as number)) {
-      return null;
-    }
-    return {
-      calendar,
-      month: month as number,
-      day: day as number,
-      repeat,
-      ...yearPart,
-    };
-  }
-
-  if (calendar === "etrian") {
-    const isYearEnd = month === "year-end";
-    const isValidMonth =
-      isYearEnd ||
-      (Number.isInteger(month) &&
-        (month as number) >= 1 &&
-        (month as number) <= 13);
-    const maxDay = isYearEnd ? 1 : 28;
-    if (!isValidMonth || (day as number) < 1 || (day as number) > maxDay) {
-      return null;
-    }
-    return {
-      calendar,
-      month: month as EtrianMonth,
-      day: day as number,
-      repeat,
-      ...yearPart,
-    };
-  }
-
-  return null;
+  return {
+    year: year as number,
+    month: month as EtrianMonth,
+    day: day as number,
+  };
 }
 
 function parseItem(value: unknown): CalendarItem | null {
   if (!isRecord(value)) return null;
-  const { id, type } = value;
+  if (!hasOnlyKeys(value, ["id", "title", "date", "repeat", "memo"])) {
+    return null;
+  }
+  const { id, repeat } = value;
   if (typeof id !== "string" || !UUID_PATTERN.test(id)) {
     return null;
   }
   const title = parseTitle(value.title);
+  const date = parseEtrianDate(value.date);
   const memo = parseMemo(value.memo);
-  if (title === null || memo === null) return null;
-
-  if (type === "event") {
-    if (!hasOnlyKeys(value, ["id", "type", "title", "date", "memo"])) {
-      return null;
-    }
-    if (!parseDateString(value.date)) return null;
-    return {
-      id,
-      type,
-      title,
-      date: value.date as string,
-      memo,
-    };
+  if (title === null || date === null || typeof repeat !== "boolean") {
+    return null;
   }
-
-  if (type === "anniversary") {
-    if (!hasOnlyKeys(value, ["id", "type", "title", "recurrence", "memo"])) {
-      return null;
-    }
-    const recurrence = parseRecurrence(value.recurrence);
-    if (!recurrence) return null;
-    return { id, type, title, recurrence, memo };
-  }
-
-  return null;
+  if (memo === null) return null;
+  return { id, title, date, repeat, memo };
 }
 
 /**
@@ -226,7 +145,7 @@ export function createEmptyCalendarData(now: Date = new Date()): CalendarData {
 }
 
 /**
- * 共通データ形式 (§8.1 共通 JSON) として検証する。§8.2 検証の列挙を
+ * 共通データ形式 (§7.1 共通 JSON) として検証する。§7.2 検証の列挙を
  * 全部確認し、1 件でも外れたら全体を拒否する。タイトルは前後の空白を
  * 除いた値にそろえる。
  *
@@ -304,51 +223,28 @@ export type CreateItemOptions = {
   id?: string;
 };
 
-function buildItem<T extends CalendarItem>(
-  item: Omit<T, "id">,
-  options: CreateItemOptions,
-): T {
+/**
+ * 項目 (§5 項目) を作る。タイトルは前後の空白を除いて保存する形にし、
+ * メモは入力どおりにする。繰り返す項目の日付の年は結成年として残る。
+ *
+ * @param input - タイトル、世界樹歴の日付、繰り返すかどうか、メモ
+ * @param options - id の指定。既定は UUID 生成
+ * @returns 作成した項目
+ * @throws {@link RangeError} 入力が上限や日付の範囲を外れる場合
+ */
+export function createCalendarItem(
+  input: Pick<CalendarItem, "title" | "date" | "repeat" | "memo">,
+  options: CreateItemOptions = {},
+): CalendarItem {
   const candidate = {
-    ...item,
+    ...input,
     id: options.id ?? crypto.randomUUID(),
   };
   const parsed = parseItem(candidate);
   if (!parsed) {
     throw new RangeError("項目の入力が不正");
   }
-  return parsed as T;
-}
-
-/**
- * 出来事 (§5 出来事) を作る。タイトルは前後の空白を除いて保存する形にし、
- * メモは入力どおりにする。
- *
- * @param input - タイトル、太陽暦の日付 (`YYYY-MM-DD`)、メモ
- * @param options - id の指定。既定は UUID 生成
- * @returns 作成した出来事
- * @throws {@link RangeError} 入力が上限や日付の範囲を外れる場合
- */
-export function createEventItem(
-  input: Pick<EventItem, "title" | "date" | "memo">,
-  options: CreateItemOptions = {},
-): EventItem {
-  return buildItem<EventItem>({ type: "event", ...input }, options);
-}
-
-/**
- * 記念日 (§6 記念日) を作る。タイトルは前後の空白を除いて保存する形に
- * し、メモは入力どおりにする。
- *
- * @param input - タイトル、繰り返しの基準と月日、メモ
- * @param options - id の指定。既定は UUID 生成
- * @returns 作成した記念日
- * @throws {@link RangeError} 入力が上限や月日の範囲を外れる場合
- */
-export function createAnniversaryItem(
-  input: Pick<AnniversaryItem, "title" | "recurrence" | "memo">,
-  options: CreateItemOptions = {},
-): AnniversaryItem {
-  return buildItem<AnniversaryItem>({ type: "anniversary", ...input }, options);
+  return parsed;
 }
 
 function withItems(data: CalendarData, items: CalendarItem[]): CalendarData {
@@ -418,41 +314,30 @@ export function removeCalendarItem(
 }
 
 /**
- * 記念日 (§6 記念日) が指定年に表示される太陽暦の日付を求める。
- * 太陽暦 2 月 29 日は平年は 2 月 28 日、世界樹歴天牛ノ月 3 日は閏年でも
- * 2 月 28 日だけ、鬼乎ノ日は 12 月 31 日になる。
+ * 項目 (§5 項目) が指定年に表示される太陽暦の日付を求める。天牛ノ月 3 日
+ * は閏年でも 2 月 28 日だけ、鬼乎ノ日は 12 月 31 日になる。
  *
- * @param item - 対象の記念日
+ * @param item - 対象の項目
  * @param year - 発生日を求める年
- * @returns 表示される太陽暦の日付。繰り返さない記念日で年が違う場合は null
+ * @returns 表示される太陽暦の日付。繰り返さない項目で年が違う場合と、
+ * 繰り返す項目で結成年より前の場合は null
  * @throws {@link RangeError} 年が整数でない場合
  */
-export function anniversaryOccurrenceInYear(
-  item: AnniversaryItem,
+export function itemOccurrenceInYear(
+  item: CalendarItem,
   year: number,
 ): SolarDate | null {
   if (!Number.isInteger(year)) {
     throw new RangeError(`不正な年: ${year}`);
   }
-  const { recurrence } = item;
-  if (!recurrence.repeat && recurrence.year !== year) return null;
-  if (recurrence.calendar === "etrian") {
-    return etrianToSolar({
-      year,
-      month: recurrence.month,
-      day: recurrence.day,
-    });
-  }
-  const day =
-    recurrence.month === 2 && recurrence.day === 29 && !isLeapYear(year)
-      ? 28
-      : recurrence.day;
-  return { year, month: recurrence.month, day };
+  if (!item.repeat && item.date.year !== year) return null;
+  if (item.repeat && year < item.date.year) return null;
+  return etrianToSolar({ ...item.date, year });
 }
 
 /**
- * 指定日に表示する項目を §7 一覧とセルの表示の並び順 (記念日、出来事の
- * 登録順) で返す。
+ * 指定日に表示する項目を §6 一覧とセルの表示の並び順 (繰り返す項目、
+ * 繰り返さない項目の登録順) で返す。
  *
  * @param data - 対象の共通データ
  * @param date - 表示する太陽暦の日付
@@ -462,19 +347,18 @@ export function itemsOnDate(
   data: CalendarData,
   date: SolarDate,
 ): CalendarItem[] {
-  const dateText = `${String(date.year).padStart(4, "0")}-${String(
-    date.month,
-  ).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
-  const anniversaries = data.items.filter((item): item is AnniversaryItem => {
-    if (item.type !== "anniversary") return false;
-    const occurrence = anniversaryOccurrenceInYear(item, date.year);
-    return occurrence?.month === date.month && occurrence.day === date.day;
+  const onDate = data.items.filter((item) => {
+    const occurrence = itemOccurrenceInYear(item, date.year);
+    return (
+      occurrence !== null &&
+      occurrence.month === date.month &&
+      occurrence.day === date.day
+    );
   });
-  const events = data.items.filter(
-    (item): item is EventItem =>
-      item.type === "event" && item.date === dateText,
-  );
-  return [...anniversaries, ...events];
+  return [
+    ...onDate.filter((item) => item.repeat),
+    ...onDate.filter((item) => !item.repeat),
+  ];
 }
 
 export type ExportFile = {
@@ -485,7 +369,7 @@ export type ExportFile = {
 };
 
 /**
- * エクスポート用ファイル (§10 エクスポート/インポート) を作る。
+ * エクスポート用ファイル (§9 エクスポート/インポート) を作る。
  * `exportedAt` は生成時刻で作り直し、ファイル名は生成日のローカル日付で
  * `etrian-calendar-YYYYMMDD.json` の形にする。
  *
@@ -522,7 +406,7 @@ export type ImportInspection =
   | { isValid: false; currentItemCount: number };
 
 /**
- * インポート前にファイルを確認する (§10 エクスポート/インポート)。
+ * インポート前にファイルを確認する (§9 エクスポート/インポート)。
  * 確認画面へ出す現在の件数とファイルの件数、書き出し日時を返す。
  *
  * @param text - ファイルの内容

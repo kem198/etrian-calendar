@@ -1,12 +1,11 @@
 import { describe, expect, test } from "vitest";
 import {
   addCalendarItem,
-  anniversaryOccurrenceInYear,
-  createAnniversaryItem,
+  createCalendarItem,
   createEmptyCalendarData,
   createExportFile,
-  createEventItem,
   inspectImportFile,
+  itemOccurrenceInYear,
   itemsOnDate,
   parseCalendarData,
   parseCalendarDataJson,
@@ -16,19 +15,19 @@ import {
   type CalendarData,
 } from "./data";
 
-const eventItem = {
+const singleItem = {
   id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-  type: "event",
   title: "樹海を踏破した日",
-  date: "2026-12-25",
+  date: { year: 2026, month: 13, day: 23 },
+  repeat: false,
   memo: "",
 } as const;
 
-const anniversary = {
+const repeatingItem = {
   id: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-  type: "anniversary",
   title: "冒険者の誕生日",
-  recurrence: { calendar: "etrian", month: 3, day: 3, repeat: true },
+  date: { year: 2020, month: 3, day: 3 },
+  repeat: true,
   memo: "",
 } as const;
 
@@ -37,7 +36,7 @@ function validData(): CalendarData {
     format: "etrian-calendar",
     version: 1,
     exportedAt: "2026-12-19T03:18:21.000Z",
-    items: [structuredClone(eventItem), structuredClone(anniversary)],
+    items: [structuredClone(singleItem), structuredClone(repeatingItem)],
   } as CalendarData;
 }
 
@@ -88,54 +87,24 @@ describe("共通データ形式の検証", () => {
     ["タイトルが空白のみ", { title: "   " }],
     ["タイトルが 101 文字", { title: "あ".repeat(101) }],
     ["メモが 2,001 文字", { memo: "あ".repeat(2001) }],
-    ["存在しない日付", { date: "2026-02-29" }],
-    ["id が UUID でない", { id: "not-a-uuid" }],
-    ["未知のフィールド", { extra: 1 }],
-  ])("出来事の%sのとき、検証すると、全体が拒否される", (_label, patch) => {
-    // Given
-    const input = validData();
-    input.items = [{ ...structuredClone(eventItem), ...patch }] as never;
-
-    // When
-    const result = parseCalendarData(input);
-
-    // Then
-    expect(result).toBeNull();
-  });
-
-  test.each([
-    [
-      "太陽暦で存在しない月日",
-      { calendar: "solar", month: 4, day: 31, repeat: true },
-    ],
-    [
-      "繰り返さないのに年が無い",
-      { calendar: "solar", month: 2, day: 29, repeat: false },
-    ],
-    [
-      "繰り返すのに年がある",
-      { calendar: "solar", month: 2, day: 29, repeat: true, year: 2020 },
-    ],
-    [
-      "平年の 2 月 29 日で繰り返さない",
-      { calendar: "solar", month: 2, day: 29, repeat: false, year: 2026 },
-    ],
-    [
-      "世界樹歴で日が範囲外",
-      { calendar: "etrian", month: 13, day: 29, repeat: true },
-    ],
+    ["日が範囲外", { date: { year: 2026, month: 13, day: 29 } }],
     [
       "鬼乎ノ日で日が 1 でない",
-      { calendar: "etrian", month: "year-end", day: 2, repeat: true },
+      { date: { year: 2026, month: "year-end", day: 2 } },
     ],
+    ["月が範囲外", { date: { year: 2026, month: 14, day: 1 } }],
+    ["年が整数でない", { date: { year: 2026.5, month: 1, day: 1 } }],
+    ["繰り返しが真偽値でない", { repeat: "yes" }],
+    ["id が UUID でない", { id: "not-a-uuid" }],
+    ["未知のフィールド", { extra: 1 }],
     [
-      "未知のフィールド",
-      { calendar: "etrian", month: 3, day: 3, repeat: true, extra: 1 },
+      "日付に未知のフィールド",
+      { date: { year: 2026, month: 1, day: 1, extra: 1 } },
     ],
-  ])("記念日の%sのとき、検証すると、全体が拒否される", (_label, recurrence) => {
+  ])("項目の%sのとき、検証すると、全体が拒否される", (_label, patch) => {
     // Given
     const input = validData();
-    input.items = [{ ...structuredClone(anniversary), recurrence }] as never;
+    input.items = [{ ...structuredClone(singleItem), ...patch }] as never;
 
     // When
     const result = parseCalendarData(input);
@@ -168,42 +137,39 @@ describe("共通データ形式の検証", () => {
   });
 });
 
-describe("出来事と記念日の作成・編集", () => {
-  test("タイトルに前後の空白があるとき、出来事を作成すると、空白を除いたタイトルで保存できる形になる", () => {
+describe("項目の作成・編集", () => {
+  test("タイトルに前後の空白があるとき、項目を作成すると、空白を除いたタイトルで保存できる形になる", () => {
     // Given
 
     // When
-    const item = createEventItem(
+    const item = createCalendarItem(
       {
         title: "  樹海を踏破した日  ",
-        date: "2026-12-25",
+        date: { year: 2026, month: 13, day: 23 },
+        repeat: false,
         memo: " メモ ",
       },
-      { id: eventItem.id },
+      { id: singleItem.id },
     );
 
     // Then
     expect(item).toEqual({
-      ...eventItem,
+      ...singleItem,
       memo: " メモ ",
     });
   });
 
-  test("上限を超える入力のとき、記念日を作成すると、拒否される", () => {
+  test("上限を超える入力のとき、項目を作成すると、拒否される", () => {
     // Given
     const input = {
       title: "あ".repeat(101),
-      recurrence: {
-        calendar: "solar",
-        month: 2,
-        day: 29,
-        repeat: true,
-      } as const,
+      date: { year: 2020, month: 3, day: 3 } as const,
+      repeat: true,
       memo: "",
     };
 
     // When
-    const act = () => createAnniversaryItem(input);
+    const act = () => createCalendarItem(input);
 
     // Then
     expect(act).toThrow(RangeError);
@@ -212,13 +178,14 @@ describe("出来事と記念日の作成・編集", () => {
   test("既存の項目があるとき、追加・置き換え・削除をすると、元のデータを変えずに新しいデータになる", () => {
     // Given
     const empty = createEmptyCalendarData(new Date("2026-12-19T03:00:00.000Z"));
-    const item = createEventItem(
+    const item = createCalendarItem(
       {
         title: "樹海を踏破した日",
-        date: "2026-12-25",
+        date: { year: 2026, month: 13, day: 23 },
+        repeat: false,
         memo: "",
       },
-      { id: eventItem.id },
+      { id: singleItem.id },
     );
 
     // When
@@ -233,68 +200,60 @@ describe("出来事と記念日の作成・編集", () => {
   });
 });
 
-describe("記念日の発生日", () => {
+describe("項目の発生日", () => {
   test.each([
     [
-      { calendar: "solar", month: 2, day: 29, repeat: true },
+      { date: { year: 2020, month: 3, day: 3 }, repeat: true },
       2026,
       { year: 2026, month: 2, day: 28 },
     ],
     [
-      { calendar: "solar", month: 2, day: 29, repeat: true },
-      2028,
-      { year: 2028, month: 2, day: 29 },
-    ],
-    [
-      { calendar: "etrian", month: 3, day: 3, repeat: true },
+      { date: { year: 2020, month: 3, day: 3 }, repeat: true },
       2028,
       { year: 2028, month: 2, day: 28 },
     ],
     [
-      { calendar: "etrian", month: "year-end", day: 1, repeat: true },
+      { date: { year: 2020, month: "year-end", day: 1 }, repeat: true },
       2026,
       { year: 2026, month: 12, day: 31 },
     ],
     [
-      { calendar: "solar", month: 5, day: 1, repeat: false, year: 2026 },
-      2027,
-      null,
+      { date: { year: 2026, month: 5, day: 1 }, repeat: false },
+      2026,
+      { year: 2026, month: 4, day: 23 },
     ],
+    [{ date: { year: 2026, month: 5, day: 1 }, repeat: false }, 2027, null],
+    [{ date: { year: 2020, month: 3, day: 3 }, repeat: true }, 2019, null],
   ] as const)(
-    "記念日の基準が %o で対象年が %i のとき、発生日を求めると、%o になる",
-    (recurrence, year, expected) => {
+    "項目が %o で対象年が %i のとき、発生日を求めると、%o になる",
+    (input, year, expected) => {
       // Given
-      const item = createAnniversaryItem(
-        { title: "記念日", recurrence, memo: "" },
-        { id: anniversary.id },
+      const item = createCalendarItem(
+        { title: "項目", ...input, memo: "" },
+        { id: repeatingItem.id },
       );
 
       // When
-      const result = anniversaryOccurrenceInYear(item, year);
+      const result = itemOccurrenceInYear(item, year);
 
       // Then
       expect(result).toEqual(expected);
     },
   );
 
-  test("同じ日に記念日と出来事があるとき、一覧を求めると、記念日・出来事の登録順になる", () => {
+  test("同じ日に繰り返す項目と単発の項目があるとき、一覧を求めると、繰り返す項目・単発の登録順になる", () => {
     // Given
     const data = validData();
     data.items = [
-      { ...structuredClone(eventItem), title: "先に登録した出来事" },
+      { ...structuredClone(singleItem), title: "先に登録した単発" },
       {
-        ...structuredClone(eventItem),
+        ...structuredClone(singleItem),
         id: "2b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-        title: "後に登録した出来事",
+        title: "後に登録した単発",
       },
       {
-        ...structuredClone(anniversary),
-        recurrence: {
-          calendar: "solar",
-          month: 12,
-          day: 25,
-          repeat: true,
-        },
+        ...structuredClone(repeatingItem),
+        date: { year: 2020, month: 13, day: 23 },
       },
     ] as CalendarData["items"];
 
@@ -304,8 +263,8 @@ describe("記念日の発生日", () => {
     // Then
     expect(result.map((item) => item.title)).toEqual([
       "冒険者の誕生日",
-      "先に登録した出来事",
-      "後に登録した出来事",
+      "先に登録した単発",
+      "後に登録した単発",
     ]);
   });
 });
