@@ -269,15 +269,18 @@ export function displayMonthForAnchor(
  *
  * @param anchor - 現在の基準日 (太陽暦)
  * @param basis - 表示基準
- * @param delta - 送る月数 (整数)。負数で前月方向。非整数の場合の戻り値は保証しない (太陽暦基準では不正な月を返し得る)
+ * @param delta - 送る月数 (整数)。負数で前月方向
  * @returns 移動先の月の初日 (太陽暦)
- * @throws {@link RangeError} 基準日が存在しない日付の場合
+ * @throws {@link RangeError} 基準日が存在しない日付、または delta が整数でない場合
  */
 export function moveAnchorByMonth(
   anchor: SolarDate,
   basis: CalendarBasis,
   delta: number,
 ): SolarDate {
+  if (!Number.isInteger(delta)) {
+    throw new RangeError(`不正な月送り数: ${delta}`);
+  }
   const current = displayMonthForAnchor(anchor, basis);
   const monthCount = basis === "solar" ? 12 : 13;
   const index = current.year * monthCount + (current.month - 1) + delta;
