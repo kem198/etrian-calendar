@@ -1,10 +1,6 @@
 # 冒険者の暦
 
-冒険者の暦は、世界樹の迷宮シリーズの暦と太陽暦を相互に確認・管理して遊べるウェブアプリです。
-
-- 太陽暦基準と世界樹歴基準の月カレンダーを切り替えて表示します。
-- 日付ごとに予定と記念日を登録できます。
-- 登録内容はブラウザの [localStorage](https://developer.mozilla.org/ja/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API) に保存します。サーバーへは送信しません。
+冒険者の暦は、世界樹の迷宮シリーズの暦と太陽暦を相互に確認・管理して遊べるウェブアプリです。登録内容はブラウザの [localStorage](https://developer.mozilla.org/ja/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API) に保存し、サーバーへは送信しません。
 
 ## 公開予定の URL
 
@@ -19,7 +15,6 @@
 - JSON 形式によるエクスポート・インポート (完全上書き)
 - PWA インストールとオフライン対応
 - サーバー保存版を自分で作るための公開プロンプト (アプリ内ヘルプからコピー可能)
-
 
 仕様の詳細は [仕様書](docs/specification.md) を参照してください。
 

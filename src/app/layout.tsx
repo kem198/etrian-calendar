@@ -15,6 +15,13 @@ export const metadata: Metadata = {
     "世界樹の迷宮シリーズの暦と太陽暦を相互に確認・管理して遊べるウェブアプリ。",
 };
 
+/**
+ * 全ページ共通のルートレイアウト。言語とフォントを設定する。
+ *
+ * @param props - レイアウトの props
+ * @param props.children - ページ内容
+ * @returns html 要素を含む表示要素
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja" className={`${notoSansJP.variable} h-full antialiased`}>
