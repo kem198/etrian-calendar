@@ -40,15 +40,34 @@ const SOLAR_MONTH_DAYS = [
   31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
 ] as const;
 
+/**
+ * 閏年かどうかを判定する。
+ *
+ * @param year - 判定する年
+ * @returns 閏年なら true
+ */
 export function isLeapYear(year: number): boolean {
   return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 }
 
+/**
+ * 太陽暦の月の日数を返す。2 月は閏年で 29 日になる。
+ *
+ * @param year - 年
+ * @param month - 月 (1〜12)
+ * @returns その月の日数
+ */
 function solarMonthDays(year: number, month: number): number {
   if (month === 2 && isLeapYear(year)) return 29;
   return SOLAR_MONTH_DAYS[month - 1];
 }
 
+/**
+ * 太陽暦の日付として妥当か検証する。
+ *
+ * @param date - 検証する日付
+ * @throws {@link RangeError} 年・月・日が整数でない、または存在しない日付の場合
+ */
 function assertSolarDate({ year, month, day }: SolarDate): void {
   if (
     !Number.isInteger(year) ||
@@ -63,6 +82,12 @@ function assertSolarDate({ year, month, day }: SolarDate): void {
   }
 }
 
+/**
+ * 世界樹歴の日付として妥当か検証する。
+ *
+ * @param date - 検証する日付
+ * @throws {@link RangeError} 月が 1〜13 でも `"year-end"` でもない、または日が範囲外の場合
+ */
 function assertEtrianDate({ year, month, day }: EtrianDate): void {
   const isValidMonth =
     month === "year-end" ||
@@ -79,7 +104,13 @@ function assertEtrianDate({ year, month, day }: EtrianDate): void {
   }
 }
 
-/** 年内通算日 (1 始まり)。閏年の 2 月 29 日は 2 月 28 日と同じ通算日として扱う。 */
+/**
+ * 調整後の年内通算日 (1 始まり) を返す。閏年の 2 月 29 日は
+ * 2 月 28 日と同じ通算日として扱い、3 月以降は 1 日繰り上げる。
+ *
+ * @param date - 太陽暦の日付 (検証済みであること)
+ * @returns 1〜365 の通算日
+ */
 function adjustedDayOfYear({ year, month, day }: SolarDate): number {
   let total = day;
   for (let m = 1; m < month; m += 1) {
@@ -90,6 +121,14 @@ function adjustedDayOfYear({ year, month, day }: SolarDate): number {
   return total;
 }
 
+/**
+ * 調整後の年内通算日を太陽暦の日付へ戻す。閏年は 3 月以降が 1 日ずれる。
+ *
+ * @param year - 年
+ * @param adjustedDay - 調整後の通算日 (1〜365)
+ * @returns 対応する太陽暦の日付
+ * @throws {@link RangeError} 通算日が範囲外の場合
+ */
 function solarDateFromAdjustedDayOfYear(
   year: number,
   adjustedDay: number,
@@ -104,6 +143,14 @@ function solarDateFromAdjustedDayOfYear(
   throw new RangeError(`不正な年内通算日: ${year}-${adjustedDay}`);
 }
 
+/**
+ * 太陽暦から世界樹歴へ変換する。1 月 1 日が皇帝ノ月 1 日、
+ * 12 月 31 日が鬼乎ノ日 1 日に対応する。
+ *
+ * @param solar - 変換する太陽暦の日付
+ * @returns 対応する世界樹歴の日付
+ * @throws {@link RangeError} 存在しない日付の場合
+ */
 export function solarToEtrian(solar: SolarDate): EtrianDate {
   assertSolarDate(solar);
   const adjustedDay = adjustedDayOfYear(solar);
@@ -117,9 +164,14 @@ export function solarToEtrian(solar: SolarDate): EtrianDate {
 }
 
 /**
- * 世界樹歴から太陽暦へ変換する。
- * 閏年の天牛ノ月 3 日は 2 月 28 日と 29 日の両方に対応するため、
- * 2 つ目のセルを指す場合は occurrence に "second" を渡す。
+ * 世界樹歴から太陽暦へ変換する。閏年の天牛ノ月 3 日は 2 月 28 日と
+ * 29 日の両方に対応するため、2 つ目のセルを指す場合は
+ * occurrence に `"second"` を渡す。
+ *
+ * @param etrian - 変換する世界樹歴の日付
+ * @param occurrence - 閏年の天牛ノ月 3 日でどちらのセルを指すか。既定は `"first"` (2 月 28 日)
+ * @returns 対応する太陽暦の日付
+ * @throws {@link RangeError} 存在しない日付の場合、または `"second"` が閏年の天牛ノ月 3 日以外に指定された場合
  */
 export function etrianToSolar(
   etrian: EtrianDate,
@@ -137,14 +189,33 @@ export function etrianToSolar(
   return solarDateFromAdjustedDayOfYear(etrian.year, adjustedDay);
 }
 
+/**
+ * 世界樹歴の月の名前を返す。
+ *
+ * @param month - 月 (1〜13 または `"year-end"`)
+ * @returns 月名。鬼乎ノ日は「鬼乎ノ日」
+ */
 export function etrianMonthName(month: EtrianMonth): string {
   return ETRIAN_MONTHS.find((entry) => entry.month === month)!.name;
 }
 
+/**
+ * 世界樹歴の月の文字色クラスを返す。
+ *
+ * @param month - 月 (1〜13 または `"year-end"`)
+ * @returns Tailwind の文字色クラス名
+ */
 export function etrianMonthColorClass(month: EtrianMonth): string {
   return ETRIAN_MONTHS.find((entry) => entry.month === month)!.colorClass;
 }
 
+/**
+ * 世界樹歴の日付を表示用文字列にする。
+ *
+ * @param etrian - 整形する日付
+ * @returns 「怒猪ノ月 17 日」のような文字列
+ * @throws {@link RangeError} 存在しない日付の場合
+ */
 export function formatEtrianDate(etrian: EtrianDate): string {
   assertEtrianDate(etrian);
   return `${etrianMonthName(etrian.month)} ${etrian.day} 日`;
@@ -154,6 +225,11 @@ export function formatEtrianDate(etrian: EtrianDate): string {
  * 基準日を含む表示月を返す。鬼乎ノ日は独立した月ページにせず
  * 怒猪ノ月 (13) のページに置くため、12 月 31 日も 13 を返す。
  * 基準を切り替えても基準日自体は変えないので、往復してもずれない。
+ *
+ * @param anchor - 基準日 (太陽暦)
+ * @param basis - 表示基準
+ * @returns 表示する年と月。月は太陽暦基準で 1〜12、世界樹歴基準で 1〜13
+ * @throws {@link RangeError} 基準日が存在しない日付の場合
  */
 export function displayMonthForAnchor(
   anchor: SolarDate,
@@ -168,7 +244,15 @@ export function displayMonthForAnchor(
   };
 }
 
-/** 月送り後の基準日。移動先の月の初日を基準日にする。 */
+/**
+ * 月送り後の基準日を返す。移動先の月の初日を基準日にする。
+ *
+ * @param anchor - 現在の基準日 (太陽暦)
+ * @param basis - 表示基準
+ * @param delta - 送る月数。負数で前月方向
+ * @returns 移動先の月の初日 (太陽暦)
+ * @throws {@link RangeError} 基準日が存在しない日付の場合
+ */
 export function moveAnchorByMonth(
   anchor: SolarDate,
   basis: CalendarBasis,
@@ -184,9 +268,13 @@ export function moveAnchorByMonth(
 }
 
 /**
- * カレンダーセルの小さい対応日ラベル。月のテキストは、その月が最初に
- * 登場するセルと月が切り替わるセルだけに付け、それ以外は日の数字のみ。
- * 閏年の天牛ノ月 3 日が 2 セル並んでも月名は繰り返さない。
+ * カレンダーセルの小さい対応日ラベルを返す。月のテキストは、その月が
+ * 最初に登場するセルと月が切り替わるセルだけに付け、それ以外は日の
+ * 数字のみ。閏年の天牛ノ月 3 日が 2 セル並んでも月名は繰り返さない。
+ *
+ * @param dates - セルの並び順の世界樹歴の日付
+ * @returns 各セルに対応するラベル文字列
+ * @throws {@link RangeError} 存在しない日付を含む場合
  */
 export function correspondingDateLabels(
   dates: readonly EtrianDate[],

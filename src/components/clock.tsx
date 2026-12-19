@@ -9,10 +9,21 @@ import {
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
 
+/**
+ * 数値を 2 桁にゼロ埋めする。
+ *
+ * @param value - 整形する数値
+ * @returns 2 桁の文字列
+ */
 function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }
 
+/**
+ * 現在の太陽暦日時と世界樹歴を表示する時計。コロンは 1 秒ごとに点滅する。
+ *
+ * @returns 時計の表示要素
+ */
 export function Clock() {
   const [now, setNow] = useState<Date | null>(null);
 
