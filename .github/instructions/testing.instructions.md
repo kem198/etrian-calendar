@@ -81,7 +81,7 @@ E2E テストでは、ユーザーから見える振る舞いを検証する。�
 
 ### 2.3. テストの配分 (ハイブリッド / 二重ループ)
 
-- 外側は BDD / ATDD。主要フロー (今日の暦表示、基準切り替え、予定・記念日の追加、エクスポート / インポート、破損時の復旧画面等) をシナリオ化し、Playwright E2E で検証する。
+- 外側は BDD / ATDD。主要フロー (今日の暦表示、基準切り替え、出来事・記念日の追加、エクスポート / インポート、破損時の復旧画面等) をシナリオ化し、Playwright E2E で検証する。
 - 内側は TDD。暦変換・記念日の発生日・セルの月名表示・データ検証等の核を Vitest 単体で詳細に詰める。
 - 進め方は、機能ごとに受け入れシナリオを決めて E2E を赤くし、内側を単体 TDD で実装して、最後に E2E を緑にする。Cucumber / Gherkin 専用フレームワークは導入しない。
 
@@ -96,8 +96,8 @@ E2E テストでは、ユーザーから見える振る舞いを検証する。�
 
 ```ts
 test.describe("月カレンダー", () => {
-  test.describe("予定の操作", () => {
-    test("予定を登録すると、登録した予定が表示される", async ({ page }) => {
+  test.describe("出来事の操作", () => {
+    test("出来事を登録すると、登録した出来事が表示される", async ({ page }) => {
       // ...
     });
   });
@@ -119,7 +119,7 @@ E2E では `test.step` を Given = 前提、When = 操作、Then = 期待に対�
 例:
 
 ```ts
-test("カレンダーを開いているとき、予定を登録すると、登録した予定が表示される", async ({
+test("カレンダーを開いているとき、出来事を登録すると、登録した出来事が表示される", async ({
   page,
 }) => {
   // Given
@@ -128,14 +128,16 @@ test("カレンダーを開いているとき、予定を登録すると、登�
   });
 
   // When
-  await test.step("操作: 予定を登録する", async () => {
-    await page.getByLabel("タイトル").fill("買い物");
+  await test.step("操作: 出来事を登録する", async () => {
+    await page.getByLabel("タイトル").fill("樹海を踏破した日");
     await page.getByRole("button", { name: "追加" }).click();
   });
 
   // Then
-  await test.step("期待: 登録した予定が表示される", async () => {
-    await expect(page.getByText("買い物", { exact: true })).toBeVisible();
+  await test.step("期待: 登録した出来事が表示される", async () => {
+    await expect(
+      page.getByText("樹海を踏破した日", { exact: true }),
+    ).toBeVisible();
   });
 });
 ```
@@ -177,7 +179,7 @@ test("カレンダーを開いているとき、予定を登録すると、登�
 **良い例:**
 
 ```ts
-test("予定を削除すると、一覧から消える", () => {});
+test("出来事を削除すると、一覧から消える", () => {});
 test("未入力で送信すると、エラーメッセージが表示される", () => {});
 ```
 
