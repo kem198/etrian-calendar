@@ -192,14 +192,30 @@ export function etrianToSolar(
 }
 
 /**
+ * 世界樹歴の月の定義を返す。型の範囲外の月は、他の検証関数と
+ * そろえて RangeError で知らせる。
+ *
+ * @param month - 月 (1〜13 または `"year-end"`)
+ * @returns 月の定義
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
+ */
+function etrianMonthEntry(month: EtrianMonth) {
+  const entry = ETRIAN_MONTHS.find((item) => item.month === month);
+  if (!entry) {
+    throw new RangeError(`不正な世界樹歴の月: ${month}`);
+  }
+  return entry;
+}
+
+/**
  * 世界樹歴の月の名前を返す。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns 月名。鬼乎ノ日は「鬼乎ノ日」
- * @throws {@link TypeError} 型の範囲外の月を渡した場合
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
  */
 export function etrianMonthName(month: EtrianMonth): string {
-  return ETRIAN_MONTHS.find((entry) => entry.month === month)!.name;
+  return etrianMonthEntry(month).name;
 }
 
 /**
@@ -207,10 +223,10 @@ export function etrianMonthName(month: EtrianMonth): string {
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns Tailwind の文字色クラス名
- * @throws {@link TypeError} 型の範囲外の月を渡した場合
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
  */
 export function etrianMonthColorClass(month: EtrianMonth): string {
-  return ETRIAN_MONTHS.find((entry) => entry.month === month)!.colorClass;
+  return etrianMonthEntry(month).colorClass;
 }
 
 /**

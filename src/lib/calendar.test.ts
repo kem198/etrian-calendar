@@ -206,6 +206,19 @@ describe("月名と月色", () => {
       "text-gray-950",
     ]);
   });
+
+  test("存在しない月のとき、名前と色を取得すると、範囲外のエラーになる", () => {
+    // Given
+    const month = 14 as Parameters<typeof etrianMonthName>[0];
+
+    // When
+    const getName = () => etrianMonthName(month);
+    const getColor = () => etrianMonthColorClass(month);
+
+    // Then
+    expect(getName).toThrow(RangeError);
+    expect(getColor).toThrow(RangeError);
+  });
 });
 
 describe("基準日の往復", () => {
