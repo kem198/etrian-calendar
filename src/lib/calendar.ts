@@ -55,6 +55,15 @@ function solarMonthDays(year: number, month: number): number {
   return SOLAR_MONTH_DAYS[month - 1];
 }
 
+/**
+ * 太陽暦の日付として妥当か検証する。
+ *
+ * @param date - 検証する日付
+ * @param date.year - 年
+ * @param date.month - 月 (1〜12)
+ * @param date.day - 日
+ * @throws {@link RangeError} 年・月・日が整数でない、または存在しない日付の場合
+ */
 function assertSolarDate({ year, month, day }: SolarDate): void {
   if (
     !Number.isInteger(year) ||
@@ -183,13 +192,30 @@ export function etrianToSolar(
 }
 
 /**
+ * 世界樹歴の月の定義を返す。型の範囲外の月は、他の検証関数と
+ * そろえて RangeError で知らせる。
+ *
+ * @param month - 月 (1〜13 または `"year-end"`)
+ * @returns 月の定義
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
+ */
+function etrianMonthEntry(month: EtrianMonth) {
+  const entry = ETRIAN_MONTHS.find((item) => item.month === month);
+  if (!entry) {
+    throw new RangeError(`不正な世界樹歴の月: ${month}`);
+  }
+  return entry;
+}
+
+/**
  * 世界樹歴の月の名前を返す。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns 月名。鬼乎ノ日は「鬼乎ノ日」
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
  */
 export function etrianMonthName(month: EtrianMonth): string {
-  return ETRIAN_MONTHS.find((entry) => entry.month === month)!.name;
+  return etrianMonthEntry(month).name;
 }
 
 /**
@@ -197,9 +223,10 @@ export function etrianMonthName(month: EtrianMonth): string {
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns Tailwind の文字色クラス名
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
  */
 export function etrianMonthColorClass(month: EtrianMonth): string {
-  return ETRIAN_MONTHS.find((entry) => entry.month === month)!.colorClass;
+  return etrianMonthEntry(month).colorClass;
 }
 
 /**
@@ -242,15 +269,18 @@ export function displayMonthForAnchor(
  *
  * @param anchor - 現在の基準日 (太陽暦)
  * @param basis - 表示基準
- * @param delta - 送る月数。負数で前月方向
+ * @param delta - 送る月数 (整数)。負数で前月方向
  * @returns 移動先の月の初日 (太陽暦)
- * @throws {@link RangeError} 基準日が存在しない日付の場合
+ * @throws {@link RangeError} 基準日が存在しない日付、または delta が整数でない場合
  */
 export function moveAnchorByMonth(
   anchor: SolarDate,
   basis: CalendarBasis,
   delta: number,
 ): SolarDate {
+  if (!Number.isInteger(delta)) {
+    throw new RangeError(`不正な月送り数: ${delta}`);
+  }
   const current = displayMonthForAnchor(anchor, basis);
   const monthCount = basis === "solar" ? 12 : 13;
   const index = current.year * monthCount + (current.month - 1) + delta;

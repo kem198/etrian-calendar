@@ -206,6 +206,19 @@ describe("月名と月色", () => {
       "text-gray-950",
     ]);
   });
+
+  test("存在しない月のとき、名前と色を取得すると、範囲外のエラーになる", () => {
+    // Given
+    const month = 14 as Parameters<typeof etrianMonthName>[0];
+
+    // When
+    const getName = () => etrianMonthName(month);
+    const getColor = () => etrianMonthColorClass(month);
+
+    // Then
+    expect(getName).toThrow(RangeError);
+    expect(getColor).toThrow(RangeError);
+  });
 });
 
 describe("基準日の往復", () => {
@@ -277,6 +290,17 @@ describe("基準日の往復", () => {
         day: 1,
       },
     ]);
+  });
+
+  test("月送り数が整数でないとき、月送りすると、範囲外のエラーになる", () => {
+    // Given
+    const anchor = { year: 2026, month: 12, day: 15 };
+
+    // When
+    const move = () => moveAnchorByMonth(anchor, "solar", 0.5);
+
+    // Then
+    expect(move).toThrow(RangeError);
   });
 });
 
