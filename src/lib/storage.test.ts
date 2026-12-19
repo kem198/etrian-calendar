@@ -45,7 +45,6 @@ function dataWithTitle(title: string): CalendarData {
         type: "event",
         title,
         date: "2026-12-25",
-        time: "18:00",
         memo: "",
       },
     ],
