@@ -19,7 +19,7 @@ import {
 const schedule = {
   id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
   type: "schedule",
-  title: "打ち合わせ",
+  title: "樹海を踏破した日",
   date: "2026-12-25",
   time: "18:00",
   memo: "",
@@ -30,7 +30,7 @@ const schedule = {
 const anniversary = {
   id: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
   type: "anniversary",
-  title: "誕生日",
+  title: "冒険者の誕生日",
   recurrence: { calendar: "etrian", month: 3, day: 3, repeat: true },
   memo: "",
   createdAt: "2026-12-19T03:18:21.000Z",
@@ -61,14 +61,14 @@ describe("共通データ形式の検証", () => {
   test("タイトルに前後の空白があるとき、検証すると、空白を除いた値で受け付けられる", () => {
     // Given
     const input = validData();
-    input.items[0].title = "  打ち合わせ  ";
+    input.items[0].title = "  樹海を踏破した日  ";
     input.items[0].memo = "  メモ  ";
 
     // When
     const result = parseCalendarData(input);
 
     // Then
-    expect(result?.items[0].title).toBe("打ち合わせ");
+    expect(result?.items[0].title).toBe("樹海を踏破した日");
     expect(result?.items[0].memo).toBe("  メモ  ");
   });
 
@@ -183,7 +183,7 @@ describe("予定と記念日の作成・編集", () => {
     // When
     const item = createScheduleItem(
       {
-        title: "  打ち合わせ  ",
+        title: "  樹海を踏破した日  ",
         date: "2026-12-25",
         time: null,
         memo: " メモ ",
@@ -225,7 +225,12 @@ describe("予定と記念日の作成・編集", () => {
     // Given
     const empty = createEmptyCalendarData(new Date("2026-12-19T03:00:00.000Z"));
     const item = createScheduleItem(
-      { title: "打ち合わせ", date: "2026-12-25", time: "18:00", memo: "" },
+      {
+        title: "樹海を踏破した日",
+        date: "2026-12-25",
+        time: "18:00",
+        memo: "",
+      },
       { id: schedule.id, now: new Date("2026-12-19T03:00:00.000Z") },
     );
 
@@ -320,7 +325,7 @@ describe("記念日の発生日", () => {
 
     // Then
     expect(result.map((item) => item.title)).toEqual([
-      "誕生日",
+      "冒険者の誕生日",
       "時刻あり",
       "時刻なし",
     ]);
