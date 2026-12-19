@@ -291,6 +291,17 @@ describe("基準日の往復", () => {
       },
     ]);
   });
+
+  test("月送り数が整数でないとき、月送りすると、範囲外のエラーになる", () => {
+    // Given
+    const anchor = { year: 2026, month: 12, day: 15 };
+
+    // When
+    const move = () => moveAnchorByMonth(anchor, "solar", 0.5);
+
+    // Then
+    expect(move).toThrow(RangeError);
+  });
 });
 
 describe("セルの対応日ラベル", () => {
