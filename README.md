@@ -1,2 +1,101 @@
-# etrian-calendar
-冒険者の暦 - 世界樹歴の月カレンダーに予定と記念日を登録できるウェブアプリ。データはブラウザ内に保存
+# 冒険者の暦
+
+冒険者の暦は、現在の太陽暦の日付・時刻と、対応する世界樹歴を表示するカレンダーアプリです。
+
+- 太陽暦基準と世界樹歴基準の月カレンダーを切り替えて表示します。
+- 日付ごとに予定と記念日を登録できます。
+- 登録内容はブラウザの [localStorage](https://developer.mozilla.org/ja/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API) に保存します。サーバーへは送信しません。
+
+## 公開予定の URL
+
+- <https://etrian-calendar.kem198.net> (準備中)
+
+## 主な機能
+
+- 現在の太陽暦と世界樹歴の表示 (拡大表示つき)
+- 太陽暦基準 / 世界樹歴基準の月カレンダー
+- 予定の作成・編集・削除
+- 記念日の作成・編集・削除 (毎年繰り返し、太陽暦 / 世界樹歴のどちらでも指定可能)
+- JSON 形式によるエクスポート・インポート (完全上書き)
+- PWA インストールとオフライン対応
+- サーバー保存版を自分で作るための公開プロンプト (アプリ内ヘルプからコピー可能)
+
+
+## データの扱い
+
+- 予定と記念日は利用者のブラウザ内にのみ保存され、サーバーへ送信されません。
+- ブラウザのデータ削除や長期間の未使用で消える可能性があるため、定期的なエクスポートをおすすめします。
+- 端末間同期が欲しい場合は、公開プロンプトを使って自分の Muse などにサーバー保存版のミニアプリを作らせることができます。ウェブ版とミニアプリ版は共通の JSON 形式でデータを移せます。
+
+## ローカル環境での実行
+
+### 必須
+
+- [Node.js](https://nodejs.org/ja) v24.x.x 以上
+
+### 推奨
+
+- [Volta](https://volta.sh/)
+- Unix 系 OS (WSL / Linux / macOS)
+
+### 実行までの手順
+
+```shell
+# リポジトリの Clone
+git clone git@github.com:kem198/etrian-calendar.git
+cd etrian-calendar
+
+# パッケージのインストール
+npm install
+
+# 単体テスト
+npm run test
+
+# 開発用ローカルサーバの起動
+npm run dev
+
+# E2E テスト
+npm run e2e
+
+# 本番用ビルド・本番用ローカルサーバの起動
+npm run build
+npm run start
+```
+
+## 使用技術
+
+### 言語
+
+- [TypeScript](https://www.typescriptlang.org/)
+
+### フレームワーク
+
+- [Next.js](https://nextjs.org/)
+
+### UI 構築
+
+- [React](https://react.dev/)
+- [shadcn/ui](https://ui.shadcn.com/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) (自己ホスト)
+
+### テスト・CI
+
+- [Vitest](https://vitest.dev/)
+- [Playwright](https://playwright.dev/)
+- [GitHub Actions](https://github.com/features/actions)
+
+### コードレビュー
+
+- [Gemini Code Assist on GitHub](https://docs.cloud.google.com/gemini/docs/code-review/review-repo-code?hl=ja)
+
+### ドメイン管理・ホスティング
+
+- [Xserver Domain](https://www.xdomain.ne.jp/)
+- [Vercel](https://vercel.com/)
+
+## ライセンス
+
+[MIT License](LICENSE)
+
+MIT License は本リポジトリのコードと文書に適用されるもので、暦の名称そのものの権利を主張するものではありません。
