@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 import {
+  calendarMonthCells,
   correspondingDateLabels,
+  correspondingSolarDateLabels,
   displayMonthForAnchor,
   etrianMonthColorClass,
   etrianMonthName,
@@ -339,5 +341,104 @@ describe("セルの対応日ラベル", () => {
 
     // Then
     expect(labels).toEqual(["天牛ノ月 2 日", "3", "3", "4"]);
+  });
+});
+
+describe("表示月のセル", () => {
+  test("基準日が 2026-12-19 で太陽暦基準のとき、表示月のセルを作ると、12 月の全日が並ぶ", () => {
+    // Given
+    const anchor = { year: 2026, month: 12, day: 19 };
+
+    // When
+    const cells = calendarMonthCells(anchor, "solar");
+
+    // Then
+    expect(cells).toHaveLength(31);
+    expect(cells[0].solar).toEqual({ year: 2026, month: 12, day: 1 });
+    expect(cells[30].solar).toEqual({ year: 2026, month: 12, day: 31 });
+    expect(formatEtrianDate(cells[30].etrian)).toBe("鬼乎ノ日 1 日");
+  });
+
+  test("基準日が 2026-12-31 で世界樹歴基準のとき、表示月のセルを作ると、怒猪ノ月の次に鬼乎ノ日が並ぶ", () => {
+    // Given
+    const anchor = { year: 2026, month: 12, day: 31 };
+
+    // When
+    const cells = calendarMonthCells(anchor, "etrian");
+
+    // Then
+    expect(cells).toHaveLength(29);
+    expect(formatEtrianDate(cells[27].etrian)).toBe("怒猪ノ月 28 日");
+    expect(formatEtrianDate(cells[28].etrian)).toBe("鬼乎ノ日 1 日");
+    expect(cells[28].solar).toEqual({ year: 2026, month: 12, day: 31 });
+  });
+
+  test("基準日が 2020-02-28 で世界樹歴基準のとき、表示月のセルを作ると、天牛ノ月 3 日が 2 つ並ぶ", () => {
+    // Given
+    const anchor = { year: 2020, month: 2, day: 28 };
+
+    // When
+    const cells = calendarMonthCells(anchor, "etrian");
+
+    // Then
+    expect(cells).toHaveLength(29);
+    expect(formatEtrianDate(cells[2].etrian)).toBe("天牛ノ月 3 日");
+    expect(cells[2].solar).toEqual({ year: 2020, month: 2, day: 28 });
+    expect(formatEtrianDate(cells[3].etrian)).toBe("天牛ノ月 3 日");
+    expect(cells[3].solar).toEqual({ year: 2020, month: 2, day: 29 });
+    expect(formatEtrianDate(cells[4].etrian)).toBe("天牛ノ月 4 日");
+  });
+
+  test("基準日が 2020-02-29 で太陽暦基準のとき、表示月のセルを作ると、2 月 29 日まで並ぶ", () => {
+    // Given
+    const anchor = { year: 2020, month: 2, day: 29 };
+
+    // When
+    const cells = calendarMonthCells(anchor, "solar");
+
+    // Then
+    expect(cells).toHaveLength(29);
+    expect(cells[28].solar).toEqual({ year: 2020, month: 2, day: 29 });
+  });
+});
+
+describe("セルの太陽暦対応日ラベル", () => {
+  test("世界樹歴 2026 年怒猪ノ月のセルのとき、対応日ラベルを作ると、初出だけ月が付く", () => {
+    // Given
+    const cells = calendarMonthCells(
+      { year: 2026, month: 12, day: 19 },
+      "etrian",
+    );
+
+    // When
+    const labels = correspondingSolarDateLabels(
+      cells.map((cell) => cell.solar),
+    );
+
+    // Then
+    expect(labels[0]).toBe("12 月 3 日");
+    expect(labels[1]).toBe("4");
+    expect(labels[27]).toBe("30");
+    expect(labels[28]).toBe("31");
+  });
+
+  test("太陽暦の月をまたぐセルのとき、対応日ラベルを作ると、月替わりで月が付く", () => {
+    // Given
+    const cells = calendarMonthCells(
+      { year: 2020, month: 2, day: 28 },
+      "etrian",
+    );
+
+    // When
+    const labels = correspondingSolarDateLabels(
+      cells.map((cell) => cell.solar),
+    );
+
+    // Then
+    expect(labels[0]).toBe("2 月 26 日");
+    expect(labels[2]).toBe("28");
+    expect(labels[3]).toBe("29");
+    expect(labels[4]).toBe("3 月 1 日");
+    expect(labels[5]).toBe("2");
   });
 });

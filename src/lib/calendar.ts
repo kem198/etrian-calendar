@@ -312,3 +312,71 @@ export function correspondingDateLabels(
     return isFirstAppearance ? formatEtrianDate(date) : String(date.day);
   });
 }
+
+/** 月カレンダーの 1 セル。太陽暦と世界樹歴の両方の日付を持つ。 */
+export type CalendarMonthCell = {
+  solar: SolarDate;
+  etrian: EtrianDate;
+};
+
+/**
+ * 基準日を含む表示月のセルを並び順に返す。世界樹歴基準では閏年の
+ * 天牛ノ月 3 日を 2 セル並べ、怒猪ノ月の末尾に鬼乎ノ日を置く
+ * (§4.4 閏年と年末日の配置)。
+ *
+ * @param anchor - 基準日 (太陽暦)
+ * @param basis - 表示基準
+ * @returns 表示月のセル
+ * @throws {@link RangeError} 基準日が存在しない日付の場合
+ */
+export function calendarMonthCells(
+  anchor: SolarDate,
+  basis: CalendarBasis,
+): CalendarMonthCell[] {
+  const { year, month } = displayMonthForAnchor(anchor, basis);
+  if (basis === "solar") {
+    return Array.from({ length: solarMonthDays(year, month) }, (_, index) => {
+      const solar = { year, month, day: index + 1 };
+      return { solar, etrian: solarToEtrian(solar) };
+    });
+  }
+  const cells: CalendarMonthCell[] = [];
+  for (let day = 1; day <= 28; day += 1) {
+    const etrian = { year, month: month as EtrianMonth, day };
+    cells.push({ solar: etrianToSolar(etrian), etrian });
+    if (month === 3 && day === 3 && isLeapYear(year)) {
+      cells.push({ solar: etrianToSolar(etrian, "second"), etrian });
+    }
+  }
+  if (month === 13) {
+    const etrian = { year, month: "year-end" as const, day: 1 };
+    cells.push({ solar: etrianToSolar(etrian), etrian });
+  }
+  return cells;
+}
+
+/**
+ * 世界樹歴基準セルの小さい太陽暦対応日ラベルを返す。月のテキストは、
+ * その月が最初に登場するセルと月が切り替わるセルだけに付け、それ以外は
+ * 日の数字のみ (§4.3 セルの対応日表示)。書式は表示の細部として
+ * コードとテストを正本とし、仕様書には書かない。
+ *
+ * @param dates - セルの並び順の太陽暦の日付
+ * @returns 各セルに対応するラベル文字列
+ * @throws {@link RangeError} 存在しない日付を含む場合
+ */
+export function correspondingSolarDateLabels(
+  dates: readonly SolarDate[],
+): string[] {
+  return dates.map((date, index) => {
+    assertSolarDate(date);
+    const previous = dates[index - 1];
+    const isFirstAppearance =
+      previous === undefined ||
+      previous.year !== date.year ||
+      previous.month !== date.month;
+    return isFirstAppearance
+      ? `${date.month} 月 ${date.day} 日`
+      : String(date.day);
+  });
+}
