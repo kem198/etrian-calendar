@@ -72,7 +72,7 @@ describe("本体データの保存と読み込み", () => {
   test("日時が 2026-12-19 12:00 のとき、保存して読み込むと、同じ内容が戻る", () => {
     // Given
     const storage = memoryStorage();
-    const data = dataWithTitle("打ち合わせ");
+    const data = dataWithTitle("樹海を踏破した日");
 
     // When
     const saved = saveCalendarData(
@@ -86,7 +86,7 @@ describe("本体データの保存と読み込み", () => {
     expect(saved.isSaved).toBe(true);
     expect(loaded.status).toBe("ok");
     if (loaded.status === "ok") {
-      expect(loaded.data.items[0].title).toBe("打ち合わせ");
+      expect(loaded.data.items[0].title).toBe("樹海を踏破した日");
       expect(loaded.data.exportedAt).toBe("2026-12-19T03:00:00.000Z");
     }
   });
@@ -114,7 +114,7 @@ describe("本体データの保存と読み込み", () => {
   test("上限を超えるデータのとき、保存すると、書き込まれずに拒否される", () => {
     // Given
     const storage = memoryStorage();
-    const data = dataWithTitle("打ち合わせ");
+    const data = dataWithTitle("樹海を踏破した日");
     data.items = Array.from({ length: 1200 }, (_, index) => ({
       ...data.items[0],
       id: `9b1deb4d-3b7d-4bad-9bdd-${String(index).padStart(12, "0")}`,
@@ -138,7 +138,7 @@ describe("上書きインポートと 1 世代保持", () => {
     // Given
     const previous = JSON.stringify(dataWithTitle("前回"));
     const storage = memoryStorage({ [DATA_STORAGE_KEY]: previous });
-    const next = JSON.stringify(dataWithTitle("新しい予定"));
+    const next = JSON.stringify(dataWithTitle("ギルド結成日"));
 
     // When
     const result = importCalendarData(
@@ -153,7 +153,7 @@ describe("上書きインポートと 1 世代保持", () => {
     const loaded = loadCalendarData(storage);
     expect(loaded.status).toBe("ok");
     if (loaded.status === "ok") {
-      expect(loaded.data.items[0].title).toBe("新しい予定");
+      expect(loaded.data.items[0].title).toBe("ギルド結成日");
     }
   });
 
@@ -184,7 +184,7 @@ describe("上書きインポートと 1 世代保持", () => {
       [DATA_STORAGE_KEY]: previous,
       [BACKUP_STORAGE_KEY]: JSON.stringify(dataWithTitle("古い保持分")),
     });
-    const nextData = dataWithTitle("新しい予定");
+    const nextData = dataWithTitle("ギルド結成日");
     nextData.items[0].memo = "あ".repeat(2000);
     nextData.items = Array.from({ length: 700 }, (_, index) => ({
       ...nextData.items[0],
