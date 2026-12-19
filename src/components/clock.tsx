@@ -13,6 +13,11 @@ function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }
 
+/**
+ * 現在の太陽暦日時と世界樹歴を表示する時計。コロンは 1 秒ごとに点滅する。
+ *
+ * @returns 時計の表示要素
+ */
 export function Clock() {
   const [now, setNow] = useState<Date | null>(null);
 
