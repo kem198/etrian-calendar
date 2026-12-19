@@ -319,7 +319,8 @@ export function removeCalendarItem(
  *
  * @param item - 対象の項目
  * @param year - 発生日を求める年
- * @returns 表示される太陽暦の日付。繰り返さない項目で年が違う場合は null
+ * @returns 表示される太陽暦の日付。繰り返さない項目で年が違う場合と、
+ * 繰り返す項目で結成年より前の場合は null
  * @throws {@link RangeError} 年が整数でない場合
  */
 export function itemOccurrenceInYear(
@@ -330,6 +331,7 @@ export function itemOccurrenceInYear(
     throw new RangeError(`不正な年: ${year}`);
   }
   if (!item.repeat && item.date.year !== year) return null;
+  if (item.repeat && year < item.date.year) return null;
   return etrianToSolar({ ...item.date, year });
 }
 

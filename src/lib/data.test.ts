@@ -223,6 +223,7 @@ describe("項目の発生日", () => {
       { year: 2026, month: 4, day: 23 },
     ],
     [{ date: { year: 2026, month: 5, day: 1 }, repeat: false }, 2027, null],
+    [{ date: { year: 2020, month: 3, day: 3 }, repeat: true }, 2019, null],
   ] as const)(
     "項目が %o で対象年が %i のとき、発生日を求めると、%o になる",
     (input, year, expected) => {
