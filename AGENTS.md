@@ -18,6 +18,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # AI Agent Instructions
 
+## 正本
+
+- 開発文書の正本はリポジトリ内。仕様は [docs/specification.md](docs/specification.md)、作業方針は本ファイルと [.github/instructions/](.github/instructions/) が正本。作業前に、作業に関連する仕様と instructions を確認する。ローカル指示書や外部メモと矛盾したらリポジトリ内を優先し、矛盾は報告する。
+
 ## 基本方針
 
 - 回答・説明は日本語で行う。
@@ -28,7 +32,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 生成するコードでは、export する関数と意図が読み取りにくい関数に TSDoc を付ける。目的・引数・戻り値・例外を書き、型で分かることの繰り返しは避ける。名前で意図が分かる内部関数とテストコード内の関数は対象外。export する関数の TSDoc 有無は lint (`jsdoc/require-jsdoc`) で担保する。
 - 推測で実装せず、必要な情報が不足している場合は確認する。作業中に微妙な点があれば、その時点で報告してユーザーが判断する。
 - 外部連携や URI のような仕様は、公式ドキュメントで裏を取る。公式に無いものは無いと言う。
-- 開発文書の正本はリポジトリ内。仕様は [docs/specification.md](docs/specification.md)、作業方針は本ファイルと [.github/instructions/](.github/instructions/) が正本。作業前に、作業に関連する仕様と instructions を確認する。ローカル指示書や外部メモと矛盾したらリポジトリ内を優先し、矛盾は報告する。
 
 ## ブランチとプルリクエスト
 
