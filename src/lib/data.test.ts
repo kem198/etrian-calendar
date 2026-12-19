@@ -23,8 +23,6 @@ const eventItem = {
   date: "2026-12-25",
   time: "18:00",
   memo: "",
-  createdAt: "2026-12-19T03:18:21.000Z",
-  updatedAt: "2026-12-19T03:18:21.000Z",
 } as const;
 
 const anniversary = {
@@ -33,8 +31,6 @@ const anniversary = {
   title: "冒険者の誕生日",
   recurrence: { calendar: "etrian", month: 3, day: 3, repeat: true },
   memo: "",
-  createdAt: "2026-12-19T03:18:21.000Z",
-  updatedAt: "2026-12-19T03:18:21.000Z",
 } as const;
 
 function validData(): CalendarData {
@@ -96,7 +92,6 @@ describe("共通データ形式の検証", () => {
     ["存在しない日付", { date: "2026-02-29" }],
     ["時刻が範囲外", { time: "24:00" }],
     ["id が UUID でない", { id: "not-a-uuid" }],
-    ["作成日時が不正", { createdAt: "2026-12-19" }],
     ["未知のフィールド", { extra: 1 }],
   ])("出来事の%sのとき、検証すると、全体が拒否される", (_label, patch) => {
     // Given
@@ -176,9 +171,8 @@ describe("共通データ形式の検証", () => {
 });
 
 describe("出来事と記念日の作成・編集", () => {
-  test("日時が 2026-12-19 12:00 のとき、出来事を作成すると、空白を除いたタイトルで保存できる形になる", () => {
+  test("タイトルに前後の空白があるとき、出来事を作成すると、空白を除いたタイトルで保存できる形になる", () => {
     // Given
-    const now = new Date("2026-12-19T03:00:00.000Z");
 
     // When
     const item = createEventItem(
@@ -188,7 +182,7 @@ describe("出来事と記念日の作成・編集", () => {
         time: null,
         memo: " メモ ",
       },
-      { id: eventItem.id, now },
+      { id: eventItem.id },
     );
 
     // Then
@@ -196,8 +190,6 @@ describe("出来事と記念日の作成・編集", () => {
       ...eventItem,
       time: null,
       memo: " メモ ",
-      createdAt: "2026-12-19T03:00:00.000Z",
-      updatedAt: "2026-12-19T03:00:00.000Z",
     });
   });
 
@@ -231,25 +223,17 @@ describe("出来事と記念日の作成・編集", () => {
         time: "18:00",
         memo: "",
       },
-      { id: eventItem.id, now: new Date("2026-12-19T03:00:00.000Z") },
+      { id: eventItem.id },
     );
 
     // When
     const added = addCalendarItem(empty, item);
-    const replaced = replaceCalendarItem(
-      added,
-      { ...item, title: "変更後" },
-      new Date("2026-12-19T04:00:00.000Z"),
-    );
+    const replaced = replaceCalendarItem(added, { ...item, title: "変更後" });
     const removed = removeCalendarItem(replaced, item.id);
 
     // Then
     expect(empty.items).toEqual([]);
-    expect(replaced.items[0]).toMatchObject({
-      title: "変更後",
-      createdAt: "2026-12-19T03:00:00.000Z",
-      updatedAt: "2026-12-19T04:00:00.000Z",
-    });
+    expect(replaced.items[0]).toEqual({ ...item, title: "変更後" });
     expect(removed.items).toEqual([]);
   });
 });
@@ -287,7 +271,7 @@ describe("記念日の発生日", () => {
       // Given
       const item = createAnniversaryItem(
         { title: "記念日", recurrence, memo: "" },
-        { id: anniversary.id, now: new Date("2026-12-19T03:00:00.000Z") },
+        { id: anniversary.id },
       );
 
       // When

@@ -47,8 +47,6 @@ function dataWithTitle(title: string): CalendarData {
         date: "2026-12-25",
         time: "18:00",
         memo: "",
-        createdAt: "2026-12-19T03:18:21.000Z",
-        updatedAt: "2026-12-19T03:18:21.000Z",
       },
     ],
   };
