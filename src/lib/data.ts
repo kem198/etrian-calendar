@@ -396,8 +396,8 @@ export function replaceCalendarItem(
   data: CalendarData,
   item: CalendarItem,
 ): CalendarData {
-  const existing = data.items.find((entry) => entry.id === item.id);
-  if (!existing) {
+  const exists = data.items.some((entry) => entry.id === item.id);
+  if (!exists) {
     throw new RangeError(`対象の項目が無い: ${item.id}`);
   }
   return withItems(
