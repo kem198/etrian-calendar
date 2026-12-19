@@ -101,6 +101,9 @@ describe("世界樹歴から太陽暦への変換", () => {
     expect(() =>
       etrianToSolar({ year: 2026, month: "year-end", day: 2 }),
     ).toThrow(RangeError);
+    expect(() =>
+      etrianToSolar({ year: 2026, month: 14 as never, day: 1 }),
+    ).toThrow(RangeError);
   });
 });
 
