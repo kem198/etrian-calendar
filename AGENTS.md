@@ -15,3 +15,46 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# AI Agent Instructions
+
+## 基本方針
+
+- 回答・説明は日本語で行う。
+- コード作成の基本方針は [Next.js](https://nextjs.org/) のベストプラクティスに揃える。コードの詳細や振る舞いは、[shadcn/ui](https://ui.shadcn.com/) のコンポーネントの設計思想や仕組みを参考にする。
+- 変更前に既存コード・設計・命名規則・API・実装パターン・テストを確認する。
+- 最小限の変更に限定し、無関係な変更や不要なリファクタリングを避ける。
+- 推測で実装せず、必要な情報が不足している場合は確認する。作業中に微妙な点があれば、その時点で報告してユーザーが判断する。
+- 外部連携や URI のような仕様は、公式ドキュメントで裏を取る。公式に無いものは無いと言う。
+- 仕様の正は [docs/specification.md](docs/specification.md)。作業前に、作業に関連する仕様と [.github/instructions/](.github/instructions/) を確認する。
+
+## ブランチとプルリクエスト
+
+- 開発中のブランチは main と feature/○○ に統一する。docs/ や chore/ 等の接頭辞は使わない。
+- ブランチ上の作業でプルリクエストの内容と差分が出た場合は、プルリクエスト本文も自動で更新する。軽微な差分であれば不要。
+- プルリクエスト本文やレビューコメントへリンクを無理に付けない。最新情報を当たった場合など、必要な時のみ公式ドキュメント等へのリンクを掲載する。
+- As-Is / To-Be は利用者から見える変化で書く。比較に意味がない変更では「該当なし」と書く。検証は済・未を分け、未実行は未実行と書く。
+
+## テスト方針
+
+- テスト方針はハイブリッド (二重ループ)。外側は BDD / ATDD で、利用者の振る舞いをシナリオ化し [Playwright](https://playwright.dev/) E2E で検証する。対象は主要フロー (今日の暦表示、基準切り替え、予定・記念日の追加、エクスポート / インポート、破損時の復旧画面等) に絞る。
+- 内側は TDD で、暦変換・記念日の発生日・セルの月名表示・データ検証等の核を [Vitest](https://vitest.dev/) 単体で詳細に詰める。
+- 進め方は、機能ごとに受け入れシナリオを決めて E2E を赤くし、内側を単体 TDD で実装して、最後に E2E を緑にする。Cucumber / Gherkin 専用フレームワークは導入せず、Playwright のテスト名と test.step を日本語シナリオ形式 (前提 / 操作 / 期待) にする。
+- 単体テストは対象ファイルの隣に並べる (colocation)。例: src/lib/calendar.ts に対して src/lib/calendar.test.ts。E2E は e2e/ に外置きする。
+- Assert を不当に弱めたり、テストを削除・スキップしたりしない。未実行のテストを成功済みと報告しない。
+
+## レビュー体制
+
+- AI レビューは gemini-code-assist。PR 作成時に自動で付く。
+- レビューに対する再レビュー依頼、質問、回答は assistant 自身で行う。
+- レビュースレッドで返信をもらうには @gemini-code-assist のメンションが必要。メインコメントでは /gemini review 等のコマンドを使う。
+- 指摘は妥当性を検証してから対応する。前提が古い指摘には、必要に応じて公式根拠 URL を添えて反論する。リンクが散らばる場合はリスト形式にしてよい。
+- 合意したレビュースレッドの Resolve は assistant が行わず、議論の URL を渡してユーザーが確認して閉じる。
+
+## 完了時
+
+変更後は以下を簡潔に説明する。
+
+- 変更したファイル
+- 変更内容
+- 実行したテストと結果 (済・未を分ける)
