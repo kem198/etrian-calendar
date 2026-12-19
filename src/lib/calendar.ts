@@ -55,6 +55,15 @@ function solarMonthDays(year: number, month: number): number {
   return SOLAR_MONTH_DAYS[month - 1];
 }
 
+/**
+ * 太陽暦の日付として妥当か検証する。
+ *
+ * @param date - 検証する日付
+ * @param date.year - 年
+ * @param date.month - 月 (1〜12)
+ * @param date.day - 日
+ * @throws {@link RangeError} 年・月・日が整数でない、または存在しない日付の場合
+ */
 function assertSolarDate({ year, month, day }: SolarDate): void {
   if (
     !Number.isInteger(year) ||
@@ -187,6 +196,7 @@ export function etrianToSolar(
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns 月名。鬼乎ノ日は「鬼乎ノ日」
+ * @throws {@link TypeError} 型の範囲外の月を渡した場合
  */
 export function etrianMonthName(month: EtrianMonth): string {
   return ETRIAN_MONTHS.find((entry) => entry.month === month)!.name;
@@ -197,6 +207,7 @@ export function etrianMonthName(month: EtrianMonth): string {
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns Tailwind の文字色クラス名
+ * @throws {@link TypeError} 型の範囲外の月を渡した場合
  */
 export function etrianMonthColorClass(month: EtrianMonth): string {
   return ETRIAN_MONTHS.find((entry) => entry.month === month)!.colorClass;
@@ -242,7 +253,7 @@ export function displayMonthForAnchor(
  *
  * @param anchor - 現在の基準日 (太陽暦)
  * @param basis - 表示基準
- * @param delta - 送る月数。負数で前月方向
+ * @param delta - 送る月数 (整数)。負数で前月方向。非整数の場合の戻り値は保証しない (太陽暦基準では不正な月を返し得る)
  * @returns 移動先の月の初日 (太陽暦)
  * @throws {@link RangeError} 基準日が存在しない日付の場合
  */
