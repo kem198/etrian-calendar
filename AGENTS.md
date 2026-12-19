@@ -41,6 +41,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 内側は TDD で、暦変換・記念日の発生日・セルの月名表示・データ検証等の核を [Vitest](https://vitest.dev/) 単体で詳細に詰める。
 - 進め方は、機能ごとに受け入れシナリオを決めて E2E を赤くし、内側を単体 TDD で実装して、最後に E2E を緑にする。Cucumber / Gherkin 専用フレームワークは導入せず、Playwright のテスト名と test.step を日本語シナリオ形式 (前提 / 操作 / 期待) にする。
 - 単体テストは対象ファイルの隣に並べる (colocation)。例: src/lib/calendar.ts に対して src/lib/calendar.test.ts。E2E は e2e/ に外置きする。
+- ふるまいのテスト (単体・E2E とも) は `// Given` `// When` `// Then` コメントでブロックを分け、各ブロックの役割を分ける。テストタイトルも同じ構造の文章にする。長くなりすぎる場合は適宜詰める。E2E の `test.step` は Given = 前提、When = 操作、Then = 期待に対応させる。 Arrange / Act / Assert (3A) とは混ぜず、Given / When / Then に統一する。表形式 (test.each 等) の大量ケースは、タイトルで構造を示し、ブロックは 1 セットでよい。smoke テストは対象外。
 - Assert を不当に弱めたり、テストを削除・スキップしたりしない。未実行のテストを成功済みと報告しない。
 
 ## レビュー体制
