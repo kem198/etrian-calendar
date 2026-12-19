@@ -57,7 +57,10 @@ export function MonthCalendar() {
           <div key={`blank-${index}`} aria-hidden="true" />
         ))}
         {solarDates.map((date, index) => {
-          const isToday = date.day === today.getDate();
+          const isToday =
+            date.year === today.getFullYear() &&
+            date.month === today.getMonth() + 1 &&
+            date.day === today.getDate();
           return (
             <div
               key={date.day}
