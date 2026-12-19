@@ -235,9 +235,7 @@
       "title": "樹海を踏破した日",
       "date": "2026-12-25",
       "time": "18:00",
-      "memo": "",
-      "createdAt": "2026-12-19T03:18:21.000Z",
-      "updatedAt": "2026-12-19T03:18:21.000Z"
+      "memo": ""
     },
     {
       "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
@@ -249,9 +247,7 @@
         "day": 3,
         "repeat": true
       },
-      "memo": "",
-      "createdAt": "2026-12-19T03:18:21.000Z",
-      "updatedAt": "2026-12-19T03:18:21.000Z"
+      "memo": ""
     }
   ]
 }
@@ -261,7 +257,7 @@
 - 記念日は `recurrence.calendar` で太陽暦 (`solar`) と世界樹歴 (`etrian`) を区別する
 - 世界樹歴の月は 1〜13 の数値。鬼乎ノ日は `"month": "year-end", "day": 1`
 - 記念日の `recurrence.repeat` で毎年繰り返すかを表す。繰り返さない場合は `recurrence.year` にその年を持ち、繰り返す場合は `recurrence.year` を持たない
-- `id` は UUID。将来の拡張に備えて `createdAt` と `updatedAt` を持つ
+- `id` は UUID
 - `exportedAt` はファイル生成時刻。エクスポート時に現在時刻で作り直し、本体保存時も保存時刻で更新するが画面には出さない
 - テーマや表示基準などの設定は含めない
 
@@ -273,7 +269,7 @@
   - 出来事の日付は実在する日付のみ。時刻は `00:00`〜`23:59` または `null`
   - 記念日は、太陽暦が月 1〜12・実在する日 (2 月 29 日可)、世界樹歴が月 1〜13・日 1〜28 または鬼乎ノ日 (`"month": "year-end", "day": 1`)
   - 繰り返さない記念日は `recurrence.year` 必須、繰り返す記念日は `recurrence.year` 禁止
-  - `id` は UUID 形式で重複禁止。`createdAt`、`updatedAt`、`exportedAt` は有効な日時文字列
+  - `id` は UUID 形式で重複禁止。`exportedAt` は有効な日時文字列
 - 部分的な取り込みや、修復して空データで上書きする経路を作らない
 
 ## 9. 保存
