@@ -29,7 +29,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - コードの振る舞いが変わらない (どちらでもよい) 選択で迷ったり議論が発生したときは、Next.js や shadcn/ui の思想・生成物の形にそろえる。
 - 変更前に既存コード・設計・命名規則・API・実装パターン・テストを確認する。
 - 最小限の変更に限定し、無関係な変更や不要なリファクタリングを避ける。
-- 生成するコードでは、export する関数と意図が読み取りにくい関数に TSDoc を付ける。目的・引数・戻り値・例外を書き、型で分かることの繰り返しは避ける。名前で意図が分かる内部関数とテストコード内の関数は対象外。export する関数の TSDoc 有無は lint (`jsdoc/require-jsdoc`) で担保する。
+- TSDoc は export する関数と意図が読み取りにくい関数に付ける。詳細は [.github/instructions/typescript.instructions.md](.github/instructions/typescript.instructions.md) を正とする。
 - 推測で実装せず、必要な情報が不足している場合は確認する。作業中に微妙な点があれば、その時点で報告してユーザーが判断する。
 - 外部連携や URI のような仕様は、公式ドキュメントで裏を取る。公式に無いものは無いと言う。
 
@@ -46,11 +46,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## テスト方針
 
-- テスト方針はハイブリッド (二重ループ)。外側は BDD / ATDD で、利用者の振る舞いをシナリオ化し [Playwright](https://playwright.dev/) E2E で検証する。対象は主要フロー (今日の暦表示、基準切り替え、予定・記念日の追加、エクスポート / インポート、破損時の復旧画面等) に絞る。
-- 内側は TDD で、暦変換・記念日の発生日・セルの月名表示・データ検証等の核を [Vitest](https://vitest.dev/) 単体で詳細に詰める。
-- 進め方は、機能ごとに受け入れシナリオを決めて E2E を赤くし、内側を単体 TDD で実装して、最後に E2E を緑にする。Cucumber / Gherkin 専用フレームワークは導入せず、Playwright のテスト名と test.step を日本語シナリオ形式 (前提 / 操作 / 期待) にする。
-- 単体テストは対象ファイルの隣に並べる (colocation)。例: src/lib/calendar.ts に対して src/lib/calendar.test.ts。E2E は e2e/ に外置きする。
-- ふるまいのテスト (単体・E2E とも) は `// Given` `// When` `// Then` コメントでブロックを分け、各ブロックの役割を分ける。テストタイトルも同じ構造の文章にする。長くなりすぎる場合は適宜詰める。E2E の `test.step` は Given = 前提、When = 操作、Then = 期待に対応させる。 Arrange / Act / Assert (3A) とは混ぜず、Given / When / Then に統一する。表形式 (test.each 等) の大量ケースは、タイトルで構造を示し、ブロックは 1 セットでよい。smoke テストは対象外。タイトルの日時は `YYYY-MM-DD HH:mm` 形式で詰める。例:「日時が 2026-12-19 16:49 のとき、トップページを開くと、今日の太陽暦と世界樹歴が表示される」。
+詳細は [.github/instructions/testing.instructions.md](.github/instructions/testing.instructions.md) を正とする。要点のみ以下に置く。
+
+- ハイブリッド (二重ループ): 外側は BDD / ATDD で主要フローを [Playwright](https://playwright.dev/) E2E、内側は TDD で核のロジックを [Vitest](https://vitest.dev/) 単体で検証する。機能ごとに E2E を赤くし、単体 TDD で実装して E2E を緑にする。
+- 単体テストは colocation (対象ファイルの隣)、E2E は e2e/ に外置きする。
+- ふるまいのテストは `// Given` `// When` `// Then` でブロックを分け、タイトルも同じ構造にする (3A と混ぜない)。
 - Assert を不当に弱めたり、テストを削除・スキップしたりしない。未実行のテストを成功済みと報告しない。
 
 ## レビュー体制
