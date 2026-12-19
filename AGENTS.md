@@ -29,6 +29,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - コードの振る舞いが変わらない (どちらでもよい) 選択で迷ったり議論が発生したときは、Next.js や shadcn/ui の思想・生成物の形にそろえる。
 - 変更前に既存コード・設計・命名規則・API・実装パターン・テストを確認する。
 - 最小限の変更に限定し、無関係な変更や不要なリファクタリングを避ける。
+- 必要になるまで作らない (YAGNI)。将来の拡張を理由にフィールド、型、抽象を先行させない。使うシナリオが無いものは削除候補として記録し、導線ごとの必要性確認を経て削る。
 - TSDoc は export する関数と意図が読み取りにくい関数に付ける。詳細は [.github/instructions/typescript.instructions.md](.github/instructions/typescript.instructions.md) を正とする。
 - 推測で実装せず、必要な情報が不足している場合は確認する。作業中に微妙な点があれば、その時点で報告してユーザーが判断する。
 - 外部連携や URI のような仕様は、公式ドキュメントで裏を取る。公式に無いものは無いと言う。
