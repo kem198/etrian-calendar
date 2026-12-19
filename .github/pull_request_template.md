@@ -21,6 +21,7 @@
 
 - lint:
 - typecheck:
+- format:check:
 - 単体テスト:
 - build:
 - E2E / CI: <!-- 未実行なら未実行と書く -->
