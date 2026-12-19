@@ -21,7 +21,8 @@ export const metadata: Metadata = {
  * @param props - レイアウトの props
  * @returns html 要素を含む表示要素
  */
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout(props: LayoutProps<"/">) {
+  const { children } = props;
   return (
     <html lang="ja" className={`${notoSansJP.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
