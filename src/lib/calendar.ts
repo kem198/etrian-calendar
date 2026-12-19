@@ -270,6 +270,7 @@ export function correspondingDateLabels(
   dates: readonly EtrianDate[],
 ): string[] {
   return dates.map((date, index) => {
+    assertEtrianDate(date);
     const previous = dates[index - 1];
     const isFirstAppearance =
       previous === undefined ||
