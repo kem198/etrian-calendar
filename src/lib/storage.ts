@@ -1,8 +1,8 @@
 import type { CalendarBasis } from "./calendar";
 import {
   createEmptyCalendarData,
+  parseCalendarData,
   parseCalendarDataJson,
-  serializeCalendarData,
   type CalendarData,
 } from "./data";
 
@@ -103,7 +103,14 @@ export function saveCalendarData(
   data: CalendarData,
   now: Date = new Date(),
 ): SaveCalendarDataResult {
-  const text = serializeCalendarData(data, now);
+  const normalized = parseCalendarData({
+    ...data,
+    exportedAt: now.toISOString(),
+  });
+  if (!normalized) {
+    throw new RangeError("共通データ形式として不正なデータ");
+  }
+  const text = JSON.stringify(normalized);
   if (text.length > MAX_DATA_LENGTH) {
     return {
       isSaved: false,
@@ -117,7 +124,7 @@ export function saveCalendarData(
   } catch {
     return { isSaved: false, reason: "storage-error" };
   }
-  return { isSaved: true, data: parseCalendarDataJson(text) as CalendarData };
+  return { isSaved: true, data: normalized };
 }
 
 /**
@@ -139,7 +146,8 @@ export function importCalendarData(
 ): ImportCalendarDataResult {
   const data = parseCalendarDataJson(text);
   if (!data) return { isImported: false, reason: "invalid" };
-  const nextText = serializeCalendarData(data, now);
+  const nextData = { ...data, exportedAt: now.toISOString() };
+  const nextText = JSON.stringify(nextData);
   if (nextText.length > MAX_DATA_LENGTH) {
     return {
       isImported: false,
@@ -169,7 +177,7 @@ export function importCalendarData(
   }
   return {
     isImported: true,
-    data: parseCalendarDataJson(nextText) as CalendarData,
+    data: nextData,
     isBackupKept,
   };
 }
