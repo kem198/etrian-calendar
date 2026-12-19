@@ -4,11 +4,11 @@
 
 レビューを開始する前に、以下とそのリンク先を確認してください。
 
-- [仕様書](/docs/specification.md)
-- [.github/instructions/](/.github/instructions/)
-- [AI Agent Instructions](/AGENTS.md)
+- [仕様書](../docs/specification.md)
+- [.github/instructions/](../.github/instructions/)
+- [AI Agent Instructions](../AGENTS.md)
 
-仕様書の要件・振る舞いを基準に、変更が仕様に適合しているか確認し、AGENTS.md と.github/instructions/ の指示に従ってレビューしてください。公式手順の生成物 (create-next-app / shadcn init 等) への指摘では現在のバージョンの公式仕様を確認し、生成物の形式そのものを古い前提で指摘しないでください。ルールが競合する場合は、より具体的に対象へ適用される指示を優先してください。
+仕様書の要件・振る舞いを基準に、変更が仕様に適合しているか確認し、AGENTS.md と .github/instructions/ の指示に従ってレビューしてください。公式手順の生成物 (create-next-app / shadcn init 等) への指摘では現在のバージョンの公式仕様を確認し、生成物の形式そのものを古い前提で指摘しないでください。ルールが競合する場合は、より具体的に対象へ適用される指示を優先してください。
 
 ## 基本方針
 

@@ -1,6 +1,6 @@
 # 冒険者の暦
 
-冒険者の暦は、世界樹の迷宮シリーズの暦と太陽暦を相互に確認・管理して遊べるウェブアプリです。登録内容はブラウザの [localStorage](https://developer.mozilla.org/ja/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API) に保存し、サーバーへは送信しません。
+冒険者の暦は、世界樹の迷宮シリーズの暦と太陽暦を相互に確認・管理して遊べるウェブアプリです。現在は開発中で、実装済みの機能は下記のとおりです。登録内容はブラウザの [localStorage](https://developer.mozilla.org/ja/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API) に保存する予定で、サーバーへは送信しません。
 
 ## 公開予定の URL
 
@@ -8,7 +8,14 @@
 
 ## 主な機能
 
-- 現在の太陽暦と世界樹歴の表示 (拡大表示つき)
+実装済み:
+
+- 現在の太陽暦と世界樹歴の表示
+- 太陽暦と世界樹歴の相互変換
+
+実装予定:
+
+- 現在の太陽暦と世界樹歴の拡大表示
 - 太陽暦基準 / 世界樹歴基準の月カレンダー
 - 予定の作成・編集・削除
 - 記念日の作成・編集・削除 (毎年繰り返し、太陽暦 / 世界樹歴のどちらでも指定可能)
@@ -19,6 +26,8 @@
 仕様の詳細は [仕様書](docs/specification.md) を参照してください。
 
 ## データの扱い
+
+以下は実装予定の機能に関する説明です。
 
 - 予定と記念日は利用者のブラウザ内にのみ保存され、サーバーへ送信されません。
 - ブラウザのデータ削除や長期間の未使用で消える可能性があるため、定期的なエクスポートをおすすめします。
@@ -39,22 +48,35 @@
 
 ```shell
 # リポジトリの Clone
-git clone git@github.com:kem198/etrian-calendar.git
+git clone https://github.com/kem198/etrian-calendar.git
 cd etrian-calendar
 
 # パッケージのインストール
-npm install
+npm ci
 
-# 単体テスト
+# 検証 (lint・型・整形・単体テスト)
+npm run lint
+npm run typecheck
+npm run format:check
 npm run test
+```
 
-# 開発用ローカルサーバの起動
-npm run dev
+E2E テストは、初回のみ Playwright のブラウザをインストールしてから実行します。
 
-# E2E テスト
+```shell
+npx playwright install chromium
 npm run e2e
+```
 
-# 本番用ビルド・本番用ローカルサーバの起動
+開発用ローカルサーバは常駐するため、検証コマンドとは分けて実行します。
+
+```shell
+npm run dev
+```
+
+本番用ビルドと本番用ローカルサーバの起動も同様に分けて実行します。
+
+```shell
 npm run build
 npm run start
 ```
@@ -80,6 +102,8 @@ npm run start
 
 - [Vitest](https://vitest.dev/)
 - [Playwright](https://playwright.dev/)
+- [ESLint](https://eslint.org/)
+- [Prettier](https://prettier.io/)
 - [GitHub Actions](https://github.com/features/actions)
 
 ### コードレビュー
