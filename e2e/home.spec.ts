@@ -20,3 +20,28 @@ test("日時が 2026-12-19 16:49 のとき、トップページを開くと、�
     await expect(page.getByText("怒猪ノ月 17 日")).toBeVisible();
   });
 });
+
+test("日時が 2026-12-19 16:49 のとき、トップページを開くと、今月の太陽暦基準カレンダーが表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: 今月の見出しと対応する世界樹歴、今日のセルが表示される", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(calendar).toBeVisible();
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+    ).toBeVisible();
+    await expect(calendar.getByText("怒猪ノ月 1 日")).toBeVisible();
+    await expect(calendar.locator('[aria-current="date"]')).toContainText("19");
+  });
+});
