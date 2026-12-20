@@ -8,16 +8,16 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground enabled:hover:bg-primary/80",
+          "bg-primary text-primary-foreground [&:not(:disabled)]:hover:bg-primary/80",
         outline:
-          "border-border bg-background enabled:hover:bg-muted enabled:hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:enabled:hover:bg-input/50",
+          "border-border bg-background [&:not(:disabled)]:hover:bg-muted [&:not(:disabled)]:hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:[&:not(:disabled)]:hover:bg-input/50",
         secondary:
-          "bg-secondary text-secondary-foreground enabled:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary text-secondary-foreground [&:not(:disabled)]:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
-          "enabled:hover:bg-muted enabled:hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:enabled:hover:bg-muted/50",
+          "[&:not(:disabled)]:hover:bg-muted [&:not(:disabled)]:hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:[&:not(:disabled)]:hover:bg-muted/50",
         destructive:
-          "bg-destructive/10 text-destructive enabled:hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:enabled:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 enabled:hover:underline",
+          "bg-destructive/10 text-destructive [&:not(:disabled)]:hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:[&:not(:disabled)]:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+        link: "text-primary underline-offset-4 [&:not(:disabled)]:hover:underline",
       },
       size: {
         default:
