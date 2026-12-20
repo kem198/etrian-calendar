@@ -658,7 +658,7 @@ export function MonthCalendar() {
       '[aria-current="date"]',
     );
     if (todayCell) {
-      container.scrollTop = Math.max(0, todayCell.offsetTop - 64 * 2);
+      container.scrollTop = Math.max(0, todayCell.offsetTop - 64);
     }
   };
 
@@ -775,7 +775,7 @@ export function MonthCalendar() {
                 '[aria-current="date"]',
               );
               if (todayCell) {
-                element.scrollTop = Math.max(0, todayCell.offsetTop - 64 * 2);
+                element.scrollTop = Math.max(0, todayCell.offsetTop - 64);
               }
             }
           }}
