@@ -16,6 +16,7 @@ import {
   type EtrianMonth,
   type SolarDate,
 } from "@/lib/calendar";
+import { loadCalendarBasis, saveCalendarBasis } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
@@ -112,14 +113,26 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
  * 月カレンダー。表示基準を太陽暦と世界樹歴で切り替えられ、
  * 各セルに対応する暦の日付を小さく添え、今日のセルが分かるようにする。
  * 基準日は切り替えで変えず、表示月だけを基準に応じて導出する。
- * 前月/次月と「今日」で基準日を更新する。表示基準の保存はしない。
+ * 前月/次月と「今日」で基準日を更新する。表示基準は保存し、
+ * 開いた時に復元する。
  *
  * @returns 月カレンダーの表示要素
  */
 export function MonthCalendar() {
   const [today, setToday] = useState<Date | null>(null);
   const [anchor, setAnchor] = useState<SolarDate | null>(null);
-  const [basis, setBasis] = useState<CalendarBasis>("solar");
+  // 保存された表示基準を初期値にする。サーバーと初回描画では
+  // 今日が未確定でプレースホルダーだけが出るため、表示基準の
+  // 違いが hydration のずれや一瞬の切り替わりにはならない
+  const [basis, setBasis] = useState<CalendarBasis>(() => {
+    if (typeof window === "undefined") return "solar";
+    try {
+      return loadCalendarBasis(window.localStorage);
+    } catch {
+      // 保存先が使えない場合は初期値の太陽暦基準で表示する
+      return "solar";
+    }
+  });
 
   useEffect(() => {
     const update = () => {
@@ -159,6 +172,14 @@ export function MonthCalendar() {
     );
   };
   const handleGoToday = () => setAnchor(toSolarDate(today));
+  const handleChangeBasis = (nextBasis: CalendarBasis) => {
+    setBasis(nextBasis);
+    try {
+      saveCalendarBasis(window.localStorage, nextBasis);
+    } catch {
+      // 保存できなくても表示の切り替え自体は止めない
+    }
+  };
 
   return (
     <section aria-label="月カレンダー" className="w-full max-w-md">
@@ -172,7 +193,7 @@ export function MonthCalendar() {
           variant={basis === "solar" ? "default" : "outline"}
           size="sm"
           aria-pressed={basis === "solar"}
-          onClick={() => setBasis("solar")}
+          onClick={() => handleChangeBasis("solar")}
         >
           太陽暦
         </Button>
@@ -181,7 +202,7 @@ export function MonthCalendar() {
           variant={basis === "etrian" ? "default" : "outline"}
           size="sm"
           aria-pressed={basis === "etrian"}
-          onClick={() => setBasis("etrian")}
+          onClick={() => handleChangeBasis("etrian")}
         >
           世界樹歴
         </Button>
