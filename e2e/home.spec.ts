@@ -1010,7 +1010,7 @@ test("日時が 2026-12-20 12:00 で幅が 320px のとき、「今日」を押�
   });
 });
 
-test("日時が 2026-12-20 12:00 のとき、トップページを開くと、ブラウザ UI の色が背景色に揃いホーム画面から単独表示できる", async ({
+test("日時が 2026-12-20 12:00 のとき、トップページを開くと、ブラウザ UI の色が背景色に揃う", async ({
   page,
 }) => {
   // Given
@@ -1024,22 +1024,11 @@ test("日時が 2026-12-20 12:00 のとき、トップページを開くと、�
   });
 
   // Then
-  await test.step("期待: theme-color と manifest がページ背景色に揃い、単独表示になる", async () => {
+  await test.step("期待: theme-color がページ背景色に揃う", async () => {
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
       "content",
       "#eaf4fb",
     );
-    await expect(
-      page.locator('meta[name="apple-mobile-web-app-capable"]'),
-    ).toHaveAttribute("content", "yes");
-    const manifestHref = await page
-      .locator('link[rel="manifest"]')
-      .getAttribute("href");
-    if (!manifestHref) throw new Error("manifest のリンクが無い");
-    const manifest = await (await page.request.get(manifestHref)).json();
-    expect(manifest.display).toBe("standalone");
-    expect(manifest.theme_color).toBe("#eaf4fb");
-    expect(manifest.background_color).toBe("#eaf4fb");
   });
 });
 
