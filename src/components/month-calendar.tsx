@@ -447,9 +447,9 @@ function BasisSwitch({
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-full bg-[#8FE0E8] transition-transform duration-200 motion-reduce:transition-none",
+          "absolute inset-y-1 left-1 w-[calc(50%_-_0.375rem)] rounded-full bg-[#8FE0E8] transition-transform duration-200 motion-reduce:transition-none",
           basis === "etrian"
-            ? "translate-x-[calc(100%+0.25rem)]"
+            ? "translate-x-[calc(100%_+_0.25rem)]"
             : "translate-x-0",
         )}
       />
