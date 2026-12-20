@@ -289,26 +289,3 @@ export function moveAnchorByMonth(
   if (basis === "solar") return { year, month, day: 1 };
   return etrianToSolar({ year, month: month as EtrianMonth, day: 1 });
 }
-
-/**
- * カレンダーセルの小さい対応日ラベルを返す。月のテキストは、その月が
- * 最初に登場するセルと月が切り替わるセルだけに付け、それ以外は日の
- * 数字のみ。閏年の天牛ノ月 3 日が 2 セル並んでも月名は繰り返さない。
- *
- * @param dates - セルの並び順の世界樹歴の日付
- * @returns 各セルに対応するラベル文字列
- * @throws {@link RangeError} 存在しない日付を含む場合
- */
-export function correspondingDateLabels(
-  dates: readonly EtrianDate[],
-): string[] {
-  return dates.map((date, index) => {
-    assertEtrianDate(date);
-    const previous = dates[index - 1];
-    const isFirstAppearance =
-      previous === undefined ||
-      previous.year !== date.year ||
-      previous.month !== date.month;
-    return isFirstAppearance ? formatEtrianDate(date) : String(date.day);
-  });
-}

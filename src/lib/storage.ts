@@ -10,7 +10,7 @@ export const DATA_STORAGE_KEY = "etrian-calendar:data:v1";
 export const BACKUP_STORAGE_KEY = "etrian-calendar:backup:v1";
 export const SETTINGS_STORAGE_KEY = "etrian-calendar:settings:v1";
 export const MAX_DATA_LENGTH = 2_000_000;
-export const MAX_BACKUP_TOTAL_LENGTH = 2_400_000;
+const MAX_BACKUP_TOTAL_LENGTH = 2_400_000;
 
 /** localStorage と同じ形のキー・バリュー保存先。 */
 export type KeyValueStorage = Pick<
