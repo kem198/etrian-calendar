@@ -407,34 +407,16 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     // 鬼乎ノ日だけは時計部全体を鬼乎色にして大晦日の特別感を出す
     const clockEtrian = page.locator("header p").nth(1);
-    await expect
-      .poll(() =>
-        clockEtrian.evaluate((element) => getComputedStyle(element).color),
-      )
-      .toBe("rgb(240, 90, 156)");
+    await expect(clockEtrian).toHaveCSS("color", "rgb(240, 90, 156)");
     const clockBar = page.locator("header div[aria-hidden='true']");
-    await expect
-      .poll(() =>
-        clockBar.evaluate(
-          (element) => getComputedStyle(element).backgroundColor,
-        ),
-      )
-      .toBe("rgb(240, 90, 156)");
+    await expect(clockBar).toHaveCSS("background-color", "rgb(240, 90, 156)");
     const solarDay = calendar.getByText("31", { exact: true });
     await expect(solarDay).toBeVisible();
-    await expect
-      .poll(() =>
-        solarDay.evaluate((element) => getComputedStyle(element).color),
-      )
-      .toBe("rgb(227, 13, 115)");
+    await expect(solarDay).toHaveCSS("color", "rgb(227, 13, 115)");
     await calendar.getByRole("button", { name: "世界樹歴" }).click();
     const summoner = calendar.getByText("鬼乎ノ日", { exact: true });
     await expect(summoner).toBeVisible();
-    await expect
-      .poll(() =>
-        summoner.evaluate((element) => getComputedStyle(element).color),
-      )
-      .toBe("rgb(227, 13, 115)");
+    await expect(summoner).toHaveCSS("color", "rgb(227, 13, 115)");
   });
 });
 
@@ -516,20 +498,20 @@ test("日時が 2026-12-19 16:49 のとき、無限スクロール表示を開�
     const scrollArea = calendar.locator("[data-infinite-scroll]");
     await expect
       .poll(() =>
-        page.evaluate(() => [
-          document.documentElement.scrollHeight <= window.innerHeight,
-          getComputedStyle(document.body).overflowY,
-        ]),
+        page.evaluate(
+          () => document.documentElement.scrollHeight <= window.innerHeight,
+        ),
       )
-      .toEqual([true, "hidden"]);
+      .toBe(true);
+    await expect(page.locator("body")).toHaveCSS("overflow-y", "hidden");
+    await expect(scrollArea).toHaveCSS("scrollbar-width", "none");
     await expect
       .poll(() =>
-        scrollArea.evaluate((element) => [
-          getComputedStyle(element).scrollbarWidth,
-          element.scrollHeight > element.clientHeight,
-        ]),
+        scrollArea.evaluate(
+          (element) => element.scrollHeight > element.clientHeight,
+        ),
       )
-      .toEqual(["none", true]);
+      .toBe(true);
     // 下へスクロールすると見出しが見えている月へ追随する
     await scrollArea.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
@@ -574,27 +556,24 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
     const todayCell = calendar.locator('[aria-current="date"]');
     const backgroundOf = (cell: typeof todayCell) =>
       cell.evaluate((element) => getComputedStyle(element).backgroundColor);
-    await expect
-      .poll(() => backgroundOf(todayCell))
-      .not.toBe(todayBackgroundBefore);
+    await expect(todayCell).not.toHaveCSS(
+      "background-color",
+      todayBackgroundBefore,
+    );
     const todayBackground = await backgroundOf(todayCell);
     // 今日の強調は下バーと太字で残り、セルにポインターは付かない
-    await expect
-      .poll(() =>
-        todayCell.evaluate((element) => {
-          const style = getComputedStyle(element);
-          return [style.borderBottomWidth, style.fontWeight, style.cursor];
-        }),
-      )
-      .toEqual(["3px", "700", "auto"]);
+    await expect(todayCell).toHaveCSS("border-bottom-width", "3px");
+    await expect(todayCell).toHaveCSS("font-weight", "700");
+    await expect(todayCell).toHaveCSS("cursor", "auto");
     // 翌月の皇帝ノ月の日は、その月の色になる
     const nextMonthCell = calendar
       .getByText("翌月 皇帝ノ月 1 日", { exact: true })
       .locator("xpath=../..");
     await nextMonthCell.hover();
-    await expect
-      .poll(() => backgroundOf(nextMonthCell))
-      .not.toBe("rgba(0, 0, 0, 0)");
+    await expect(nextMonthCell).not.toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+    );
     expect(await backgroundOf(nextMonthCell)).not.toBe(todayBackground);
     // 世界樹歴基準の鬼乎ノ日は赤系の薄い地になる
     await calendar.getByRole("button", { name: "世界樹歴" }).click();
@@ -602,39 +581,36 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
       .getByText("鬼乎ノ日", { exact: true })
       .locator("xpath=..");
     await summonerCell.hover();
-    await expect
-      .poll(() => backgroundOf(summonerCell))
-      .not.toBe("rgba(0, 0, 0, 0)");
+    await expect(summonerCell).not.toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+    );
     expect(await backgroundOf(summonerCell)).not.toBe(todayBackground);
     // 切り替えボタンは ITEM / SKILL の色で、形は簡素なピル型になる
     const solarButton = calendar.getByRole("button", { name: "太陽暦" });
     const etrianButton = calendar.getByRole("button", { name: "世界樹歴" });
-    const buttonStyle = (button: typeof solarButton) =>
-      button.evaluate((element) => {
-        const style = getComputedStyle(element);
-        return [
-          style.backgroundColor,
-          style.clipPath,
-          parseFloat(style.borderTopLeftRadius) >= 18,
-          style.cursor,
-        ];
-      });
-    await expect
-      .poll(() => buttonStyle(solarButton))
-      .toEqual(["rgb(20, 105, 97)", "none", true, "pointer"]);
-    await expect
-      .poll(() => buttonStyle(etrianButton))
-      .toEqual(["rgb(143, 224, 232)", "none", true, "pointer"]);
+    await expect(solarButton).toHaveCSS("background-color", "rgb(20, 105, 97)");
+    await expect(etrianButton).toHaveCSS(
+      "background-color",
+      "rgb(143, 224, 232)",
+    );
+    for (const button of [solarButton, etrianButton]) {
+      await expect(button).toHaveCSS("clip-path", "none");
+      await expect(button).toHaveCSS("cursor", "pointer");
+      // 角丸の大きさは下限で見るため、実測値を読む
+      await expect
+        .poll(() =>
+          button.evaluate(
+            (element) =>
+              parseFloat(getComputedStyle(element).borderTopLeftRadius) >= 18,
+          ),
+        )
+        .toBe(true);
+    }
     // 2 つのピルは濃い紺の地で包んで一つの塊にする
     const basisGroup = calendar.getByRole("group", { name: "表示基準" });
-    await expect
-      .poll(() =>
-        basisGroup.evaluate((element) => {
-          const style = getComputedStyle(element);
-          return [style.backgroundColor, style.paddingTop];
-        }),
-      )
-      .toEqual(["rgb(10, 35, 72)", "4px"]);
+    await expect(basisGroup).toHaveCSS("background-color", "rgb(10, 35, 72)");
+    await expect(basisGroup).toHaveCSS("padding-top", "4px");
   });
 });
 
@@ -674,18 +650,11 @@ test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替え�
       .toBeGreaterThan(3);
     // 時計部は月が変わっても怒猪ノ月の色 #88DAED で固定する
     const clockEtrian = page.locator("header p").nth(1);
-    await expect
-      .poll(() =>
-        clockEtrian.evaluate((element) => getComputedStyle(element).color),
-      )
-      .toBe("rgb(136, 218, 237)");
-    await expect
-      .poll(() =>
-        calendar
-          .locator('[aria-current="date"]')
-          .evaluate((element) => getComputedStyle(element).boxShadow),
-      )
-      .toBe("none");
+    await expect(clockEtrian).toHaveCSS("color", "rgb(136, 218, 237)");
+    await expect(calendar.locator('[aria-current="date"]')).toHaveCSS(
+      "box-shadow",
+      "none",
+    );
     // 無限スクロール試作の月見出しでも年と月の間に空白が空く
     await page.goto("/?view=infinite");
     const infiniteHeading = calendar.getByRole("heading", {
