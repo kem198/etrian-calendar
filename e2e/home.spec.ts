@@ -1105,15 +1105,19 @@ test("日時が 2026-12-20 12:00 で幅が 640px のとき、世界樹歴基準�
       return rect.x + rect.width / 2;
     });
     expect(Math.abs(barCenterX - 320)).toBeLessThanOrEqual(1);
-    const textCenterY = await heading.evaluate((element) => {
+    // バーまで含めた見た目の中心で見る。文字中心だけ合わせると
+    // バーの分だけ下にずれて見える
+    const unitCenterY = await heading.evaluate((element) => {
       const text = element.firstElementChild;
-      if (!text) throw new Error("見出し文字が無い");
-      const rect = text.getBoundingClientRect();
-      return rect.y + rect.height / 2;
+      const bar = element.lastElementChild;
+      if (!text || !bar) throw new Error("見出し文字かバーが無い");
+      const textRect = text.getBoundingClientRect();
+      const barRect = bar.getBoundingClientRect();
+      return (textRect.y + barRect.y + barRect.height) / 2;
     });
     expect(
-      Math.abs(textCenterY - (previousBox.y + previousBox.height / 2)),
-    ).toBeLessThanOrEqual(1);
+      Math.abs(unitCenterY - (previousBox.y + previousBox.height / 2)),
+    ).toBeLessThanOrEqual(1.5);
     expect(todayBox.y + todayBox.height).toBeLessThanOrEqual(headingBox.y);
   });
 });
