@@ -157,16 +157,16 @@ function adjacentCells(
         key: `${direction}-${solarDate.year}-${solarDate.month}-${solarDate.day}`,
         primaryLabel: String(solarDate.day),
         primaryColorClass: isYearEnd
-          ? "text-[#E30D73]/50"
-          : "text-muted-foreground/60",
+          ? "text-[#E30D73]/40"
+          : "text-muted-foreground/50",
         secondaryLabel: `${label} ${formatEtrianDate(etrianDate)}`,
         secondaryLines: [
           etrianMonthName(etrianDate.month),
           `${etrianDate.day} 日`,
         ],
         secondaryColorClass: isYearEnd
-          ? "text-[#E30D73]/50"
-          : "text-muted-foreground/60",
+          ? "text-[#E30D73]/40"
+          : "text-muted-foreground/50",
         solarDate,
         isAdjacentMonth: true,
         adjacentLabel: label,
@@ -178,10 +178,10 @@ function adjacentCells(
         ? etrianMonthName("year-end")
         : String(etrianDate.day),
       primaryColorClass: isYearEnd
-        ? "text-[#E30D73]/50"
-        : "text-muted-foreground/60",
+        ? "text-[#E30D73]/40"
+        : "text-muted-foreground/50",
       secondaryLabel: `${label} ${formatSolarDate(solarDate)}`,
-      secondaryColorClass: "text-muted-foreground/60",
+      secondaryColorClass: "text-muted-foreground/50",
       solarDate,
       isAdjacentMonth: true,
       adjacentLabel: label,
@@ -284,7 +284,7 @@ export function MonthCalendar() {
   const basisButtonClass = (selected: boolean) =>
     selected
       ? "h-9 rounded-lg border-2 border-[#FAF75D] bg-[#166A70] px-5 text-[15px] text-white shadow-sm hover:bg-[#1D7F86] focus-visible:ring-[#166A70]/60"
-      : "h-9 rounded-lg border border-[#5B7FA6] bg-[#2D4B79] px-5 text-[15px] text-[#BFE3F5] hover:bg-[#35598C] hover:text-white focus-visible:ring-[#2D4B79]/60";
+      : "h-9 rounded-lg border-2 border-[#5B7FA6] bg-[#2D4B79] px-5 text-[15px] text-[#BFE3F5] hover:bg-[#35598C] hover:text-white focus-visible:ring-[#2D4B79]/60";
 
   return (
     <section
@@ -391,7 +391,7 @@ export function MonthCalendar() {
               className={cn(
                 "flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
                 isToday &&
-                  "bg-sky-100 font-bold text-sky-950 ring-1 ring-sky-500 shadow-[inset_0_-3px_0_#0284c7]",
+                  "border-b-[3px] border-sky-600 bg-sky-100 font-bold text-sky-950 ring-1 ring-sky-500",
               )}
             >
               <span
