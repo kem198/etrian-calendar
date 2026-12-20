@@ -1,0 +1,32 @@
+import {
+  etrianMonthName,
+  etrianMonthReading,
+  type EtrianMonth,
+} from "@/lib/calendar";
+
+/**
+ * ルビ付きの月名。漢字部分だけに読みを振り、「ノ月」「ノ日」には
+ * 振らない。読み上げが二重にならないよう視覚表示として隠し、
+ * 呼び出し側が aria-label で月名の読みを保つ前提にする。
+ *
+ * @param props - 表示する月
+ * @param props.month - 月 (1〜13 または `"year-end"`)
+ * @returns ルビ付き月名の表示要素
+ */
+export function EtrianMonthName({ month }: { month: EtrianMonth }) {
+  const name = etrianMonthName(month);
+  // 月名は「漢字 2 文字 + ノ月 / ノ日」の形でそろっている
+  const kanji = name.slice(0, 2);
+  const suffix = name.slice(2);
+  return (
+    <span aria-hidden="true">
+      <ruby>
+        {kanji}
+        <rt className="text-[0.4em] leading-none font-normal tracking-wide">
+          {etrianMonthReading(month)}
+        </rt>
+      </ruby>
+      {suffix}
+    </span>
+  );
+}
