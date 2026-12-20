@@ -17,8 +17,8 @@ test("日時が 2026-12-19 16:49 のとき、トップページを開くと、�
   await test.step("期待: 太陽暦の日時と世界樹歴が表示される", async () => {
     await expect(page.getByText("12 月 19 日 (土)")).toBeVisible();
     await expect(page.getByText("16:49")).toBeVisible();
-    // 月カレンダーのセルにも同じ日付が出るため、時計側 (先頭) を見る
-    await expect(page.getByText("怒猪ノ月 17 日").first()).toBeVisible();
+    // 時計の世界樹歴はルビ付き表示のため、読みは aria-label で保つ
+    await expect(page.getByLabel("怒猪ノ月 17 日").first()).toBeVisible();
   });
 });
 
@@ -370,5 +370,39 @@ test("トップページを開くと、favicon の link が出る", async ({ pag
     const response = await page.request.get(href as string);
     expect(response.ok()).toBe(true);
     expect(response.headers()["content-type"]).toContain("image/svg+xml");
+  });
+});
+
+test("日時が 2026-12-31 12:00 のとき、トップページを開くと、鬼乎ノ日の日付が赤く表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-31 12:00 である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 31, 12, 0, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: 太陽暦基準の 31 日と、世界樹歴基準の鬼乎ノ日が赤い", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const solarDay = calendar.getByText("31", { exact: true });
+    await expect(solarDay).toBeVisible();
+    await expect
+      .poll(() =>
+        solarDay.evaluate((element) => getComputedStyle(element).color),
+      )
+      .toBe("rgb(227, 13, 115)");
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+    const summoner = calendar.getByText("鬼乎ノ日", { exact: true });
+    await expect(summoner).toBeVisible();
+    await expect
+      .poll(() =>
+        summoner.evaluate((element) => getComputedStyle(element).color),
+      )
+      .toBe("rgb(227, 13, 115)");
   });
 });
