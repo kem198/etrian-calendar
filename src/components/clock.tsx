@@ -60,12 +60,12 @@ export function Clock() {
         </span>
       </p>
       <p
-        role="text"
-        aria-label={formatEtrianDate(etrian)}
         className={`mt-1 text-[35px] leading-[1.35] font-bold ${etrianMonthColorClassOnDark(etrian.month)}`}
       >
-        <EtrianMonthName month={etrian.month} />
-        <span aria-hidden="true"> {etrian.day} 日</span>
+        <span className="sr-only">{formatEtrianDate(etrian)}</span>
+        <span aria-hidden="true">
+          <EtrianMonthName month={etrian.month} /> {etrian.day} 日
+        </span>
       </p>
       <div
         aria-hidden="true"

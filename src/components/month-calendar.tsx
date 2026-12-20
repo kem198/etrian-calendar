@@ -406,13 +406,12 @@ export function MonthCalendar() {
               </span>
               {cell.secondaryLines ? (
                 <span
-                  role="text"
-                  aria-label={cell.secondaryLabel}
                   className={cn(
                     "flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight",
                     cell.secondaryColorClass ?? "text-muted-foreground",
                   )}
                 >
+                  <span className="sr-only">{cell.secondaryLabel}</span>
                   {cell.secondaryLines.map((line) => (
                     <span
                       key={line}
@@ -425,23 +424,24 @@ export function MonthCalendar() {
                 </span>
               ) : (
                 <span
-                  role={cell.isAdjacentMonth ? "text" : undefined}
-                  aria-label={
-                    cell.isAdjacentMonth ? cell.secondaryLabel : undefined
-                  }
                   className={cn(
                     "flex min-h-[25px] items-center text-[10px] leading-tight whitespace-nowrap",
                     cell.secondaryColorClass ?? "text-muted-foreground",
                   )}
                 >
-                  <span aria-hidden={cell.isAdjacentMonth || undefined}>
-                    {cell.isAdjacentMonth
-                      ? cell.secondaryLabel.replace(
+                  {cell.isAdjacentMonth ? (
+                    <>
+                      <span className="sr-only">{cell.secondaryLabel}</span>
+                      <span aria-hidden="true">
+                        {cell.secondaryLabel.replace(
                           `${cell.adjacentLabel} `,
                           "",
-                        )
-                      : cell.secondaryLabel}
-                  </span>
+                        )}
+                      </span>
+                    </>
+                  ) : (
+                    cell.secondaryLabel
+                  )}
                 </span>
               )}
             </div>

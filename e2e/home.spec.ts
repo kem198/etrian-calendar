@@ -17,8 +17,10 @@ test("日時が 2026-12-19 16:49 のとき、トップページを開くと、�
   await test.step("期待: 太陽暦の日時と世界樹歴が表示される", async () => {
     await expect(page.getByText("12 月 19 日 (土)")).toBeVisible();
     await expect(page.getByText("16:49")).toBeVisible();
-    // 時計の世界樹歴はルビ付き表示のため、読みは aria-label で保つ
-    await expect(page.getByLabel("怒猪ノ月 17 日").first()).toBeVisible();
+    // 時計の世界樹歴はルビ付き表示のため、読みは sr-only テキストで保つ
+    await expect(
+      page.getByText("怒猪ノ月 17 日", { exact: true }).first(),
+    ).toBeVisible();
   });
 });
 
@@ -42,9 +44,13 @@ test("日時が 2026-12-19 16:49 のとき、トップページを開くと、�
     await expect(
       calendar.getByRole("heading", { name: /2026 年 12 月/ }),
     ).toBeVisible();
-    await expect(calendar.getByLabel("怒猪ノ月 1 日")).toBeVisible();
+    await expect(
+      calendar.getByText("怒猪ノ月 1 日", { exact: true }),
+    ).toBeVisible();
     // 月の切り替わりでない日にも月名が付く
-    await expect(calendar.getByLabel("怒猪ノ月 20 日")).toBeVisible();
+    await expect(
+      calendar.getByText("怒猪ノ月 20 日", { exact: true }),
+    ).toBeVisible();
     // 対応日は月名と日で改行して表示される
     await expect(
       calendar.getByText("怒猪ノ月", { exact: true }).first(),
@@ -75,7 +81,9 @@ test("日時が 2026-12-19 16:49 のとき、次月へ送ると、翌年 1 月�
     await expect(
       calendar.getByRole("heading", { name: /2027 年 1 月/ }),
     ).toBeVisible();
-    await expect(calendar.getByLabel("皇帝ノ月 1 日")).toBeVisible();
+    await expect(
+      calendar.getByText("皇帝ノ月 1 日", { exact: true }),
+    ).toBeVisible();
     await expect(calendar.locator('[aria-current="date"]')).toHaveCount(0);
   });
 });
@@ -101,7 +109,9 @@ test("日時が 2026-12-19 16:49 のとき、前月へ送ると、前月のカ�
     await expect(
       calendar.getByRole("heading", { name: /2026 年 11 月/ }),
     ).toBeVisible();
-    await expect(calendar.getByLabel("火鳥ノ月 25 日")).toBeVisible();
+    await expect(
+      calendar.getByText("火鳥ノ月 25 日", { exact: true }),
+    ).toBeVisible();
     await expect(calendar.locator('[aria-current="date"]')).toHaveCount(0);
   });
 });
@@ -419,8 +429,8 @@ test("日時が 2026-12-19 16:49 のとき、月を移動したり基準を切�
   // When
   await test.step("操作: 前後の月の日を確認し、週数の違う月へ移動して基準を切り替える", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
-    await expect(calendar.getByLabel(/前月/).first()).toBeVisible();
-    await expect(calendar.getByLabel(/翌月/).first()).toBeVisible();
+    await expect(calendar.getByText(/前月/).first()).toBeVisible();
+    await expect(calendar.getByText(/翌月/).first()).toBeVisible();
     const height = await calendar.evaluate(
       (element) => element.getBoundingClientRect().height,
     );
@@ -445,7 +455,7 @@ test("日時が 2026-12-19 16:49 のとき、月を移動したり基準を切�
   // Then
   await test.step("期待: 高さが変わらず、前後の月の日も表示される", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
-    await expect(calendar.getByLabel(/前月/).first()).toBeVisible();
-    await expect(calendar.getByLabel(/翌月/).first()).toBeVisible();
+    await expect(calendar.getByText(/前月/).first()).toBeVisible();
+    await expect(calendar.getByText(/翌月/).first()).toBeVisible();
   });
 });
