@@ -6,14 +6,27 @@ import { Button } from "@/components/ui/button";
 import {
   displayMonthForAnchor,
   etrianMonthColorClass,
+  etrianMonthName,
+  etrianToSolar,
   formatEtrianDate,
+  isLeapYear,
   moveAnchorByMonth,
   solarToEtrian,
+  type CalendarBasis,
+  type EtrianMonth,
   type SolarDate,
 } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
+
+type CalendarCell = {
+  key: string;
+  primaryLabel: string;
+  secondaryLabel: string;
+  secondaryColorClass?: string;
+  solarDate: SolarDate;
+};
 
 function toSolarDate(date: Date): SolarDate {
   return {
@@ -23,16 +36,90 @@ function toSolarDate(date: Date): SolarDate {
   };
 }
 
+function formatSolarDate(date: SolarDate): string {
+  return `${date.month} 月 ${date.day} 日`;
+}
+
 /**
- * 太陽暦基準の月カレンダー。各セルに対応する世界樹歴の日付を
- * 小さく添え、今日のセルが分かるようにする。前月/次月と「今日」で
- * 基準日を更新し、表示月を切り替える。
+ * 太陽暦基準のセルを作る。各セルに対応する世界樹歴を添える。
+ *
+ * @param year - 表示する年
+ * @param month - 表示する月 (1〜12)
+ * @returns セルの並び
+ */
+function solarBasisCells(year: number, month: number): CalendarCell[] {
+  const daysInMonth = new Date(year, month, 0).getDate();
+  return Array.from({ length: daysInMonth }, (_, index) => {
+    const solarDate = { year, month, day: index + 1 };
+    const etrianDate = solarToEtrian(solarDate);
+    return {
+      key: `solar-${solarDate.day}`,
+      primaryLabel: String(solarDate.day),
+      secondaryLabel: formatEtrianDate(etrianDate),
+      secondaryColorClass: etrianMonthColorClass(etrianDate.month),
+      solarDate,
+    };
+  });
+}
+
+/**
+ * 世界樹歴基準のセルを作る。各セルに対応する太陽暦を添える。
+ * 閏年の天牛ノ月 3 日は 2 月 28 日と 29 日で 2 セル並べ、
+ * 鬼乎ノ日は怒猪ノ月 28 日の次のセルに置く。
+ *
+ * @param year - 表示する年
+ * @param month - 表示する月 (1〜13)
+ * @returns セルの並び
+ */
+function etrianBasisCells(year: number, month: number): CalendarCell[] {
+  const etrianMonth = month as EtrianMonth;
+  const cells: CalendarCell[] = [];
+  for (let day = 1; day <= 28; day += 1) {
+    const solarDate = etrianToSolar({ year, month: etrianMonth, day });
+    cells.push({
+      key: `etrian-${day}`,
+      primaryLabel: String(day),
+      secondaryLabel: formatSolarDate(solarDate),
+      solarDate,
+    });
+    if (month === 3 && day === 3 && isLeapYear(year)) {
+      const secondSolarDate = etrianToSolar(
+        { year, month: etrianMonth, day },
+        "second",
+      );
+      cells.push({
+        key: "etrian-3-second",
+        primaryLabel: String(day),
+        secondaryLabel: formatSolarDate(secondSolarDate),
+        solarDate: secondSolarDate,
+      });
+    }
+  }
+  if (month === 13) {
+    const solarDate = etrianToSolar({ year, month: "year-end", day: 1 });
+    cells.push({
+      key: "etrian-year-end",
+      primaryLabel: etrianMonthName("year-end"),
+      secondaryLabel: formatSolarDate(solarDate),
+      secondaryColorClass: etrianMonthColorClass("year-end"),
+      solarDate,
+    });
+  }
+  return cells;
+}
+
+/**
+ * 月カレンダー。表示基準を太陽暦と世界樹歴で切り替えられ、
+ * 各セルに対応する暦の日付を小さく添え、今日のセルが分かるようにする。
+ * 基準日は切り替えで変えず、表示月だけを基準に応じて導出する。
+ * 前月/次月と「今日」で基準日を更新する。表示基準の保存はしない。
  *
  * @returns 月カレンダーの表示要素
  */
 export function MonthCalendar() {
   const [today, setToday] = useState<Date | null>(null);
   const [anchor, setAnchor] = useState<SolarDate | null>(null);
+  const [basis, setBasis] = useState<CalendarBasis>("solar");
 
   useEffect(() => {
     const update = () => {
@@ -50,27 +137,55 @@ export function MonthCalendar() {
     return <div aria-hidden="true" className="min-h-80 w-full max-w-md" />;
   }
 
-  const { year, month } = displayMonthForAnchor(anchor, "solar");
-  const daysInMonth = new Date(year, month, 0).getDate();
-  const firstWeekday = new Date(year, month - 1, 1).getDay();
-  const solarDates = Array.from({ length: daysInMonth }, (_, index) => ({
-    year,
-    month,
-    day: index + 1,
-  }));
-  const etrianDates = solarDates.map((date) => solarToEtrian(date));
+  const { year, month } = displayMonthForAnchor(anchor, basis);
+  const cells =
+    basis === "solar"
+      ? solarBasisCells(year, month)
+      : etrianBasisCells(year, month);
+  const firstCellDate = cells[0].solarDate;
+  const firstWeekday = new Date(
+    firstCellDate.year,
+    firstCellDate.month - 1,
+    firstCellDate.day,
+  ).getDay();
+  const heading =
+    basis === "solar"
+      ? `${year} 年 ${month} 月`
+      : `${year} 年 ${etrianMonthName(month as EtrianMonth)}`;
 
   const handleMoveMonth = (delta: number) => {
     setAnchor((previous) =>
-      previous === null
-        ? previous
-        : moveAnchorByMonth(previous, "solar", delta),
+      previous === null ? previous : moveAnchorByMonth(previous, basis, delta),
     );
   };
   const handleGoToday = () => setAnchor(toSolarDate(today));
 
   return (
     <section aria-label="月カレンダー" className="w-full max-w-md">
+      <div
+        role="group"
+        aria-label="表示基準"
+        className="mb-2 flex justify-center gap-1"
+      >
+        <Button
+          type="button"
+          variant={basis === "solar" ? "default" : "outline"}
+          size="sm"
+          aria-pressed={basis === "solar"}
+          onClick={() => setBasis("solar")}
+        >
+          太陽暦
+        </Button>
+        <Button
+          type="button"
+          variant={basis === "etrian" ? "default" : "outline"}
+          size="sm"
+          aria-pressed={basis === "etrian"}
+          onClick={() => setBasis("etrian")}
+        >
+          世界樹歴
+        </Button>
+      </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center">
         <div className="flex items-center gap-1 justify-self-start">
           <Button
@@ -83,8 +198,13 @@ export function MonthCalendar() {
             <ChevronLeft />
           </Button>
         </div>
-        <h2 className="text-center text-lg font-bold">
-          {year} 年 {month} 月
+        <h2
+          className={cn(
+            "text-center text-lg font-bold",
+            basis === "etrian" && etrianMonthColorClass(month as EtrianMonth),
+          )}
+        >
+          {heading}
         </h2>
         <div className="flex items-center gap-1 justify-self-end">
           <Button
@@ -115,28 +235,28 @@ export function MonthCalendar() {
         {Array.from({ length: firstWeekday }, (_, index) => (
           <div key={`blank-${index}`} aria-hidden="true" />
         ))}
-        {solarDates.map((date, index) => {
+        {cells.map((cell) => {
           const isToday =
-            date.year === today.getFullYear() &&
-            date.month === today.getMonth() + 1 &&
-            date.day === today.getDate();
+            cell.solarDate.year === today.getFullYear() &&
+            cell.solarDate.month === today.getMonth() + 1 &&
+            cell.solarDate.day === today.getDate();
           return (
             <div
-              key={date.day}
+              key={cell.key}
               aria-current={isToday ? "date" : undefined}
               className={cn(
                 "flex min-h-12 flex-col items-center justify-center rounded-md py-1",
                 isToday && "bg-accent font-bold ring-1 ring-ring",
               )}
             >
-              <span>{date.day}</span>
+              <span>{cell.primaryLabel}</span>
               <span
                 className={cn(
                   "text-[10px] leading-tight",
-                  etrianMonthColorClass(etrianDates[index].month),
+                  cell.secondaryColorClass ?? "text-muted-foreground",
                 )}
               >
-                {formatEtrianDate(etrianDates[index])}
+                {cell.secondaryLabel}
               </span>
             </div>
           );
