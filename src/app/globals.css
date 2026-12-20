@@ -139,37 +139,6 @@
     background-size: 28px 28px;
   }
 
-  /* 無限スクロール試作ではページ全体をスクロールさせず、
-     カレンダーの内部だけをスクロールさせる */
-  body:has([data-infinite-calendar]) {
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  .etrian-page-background:has([data-infinite-calendar]) {
-    flex: 0 0 auto;
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
-    justify-content: flex-start;
-    padding-block: 12px;
-  }
-
-  .etrian-page-background:has([data-infinite-calendar]) > div {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .etrian-infinite-scroll {
-    scrollbar-width: none;
-  }
-
-  .etrian-infinite-scroll::-webkit-scrollbar {
-    display: none;
-  }
-
   /* 時計の上部パネル。深い青のグラデーションだけにする */
   .etrian-status-panel {
     background-image: linear-gradient(
