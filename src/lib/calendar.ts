@@ -32,7 +32,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#318078]",
     darkColorClass: "text-[#6FD2C8]",
     accentColor: "#6FD2C8",
-    hoverBackgroundClass: "hover:bg-[#6FD2C8]/25",
+    hoverBackgroundClass: "hover:bg-[#6FD2C8]/15",
   },
   {
     month: 2,
@@ -41,7 +41,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#398160]",
     darkColorClass: "text-[#80D8AF]",
     accentColor: "#80D8AF",
-    hoverBackgroundClass: "hover:bg-[#80D8AF]/25",
+    hoverBackgroundClass: "hover:bg-[#80D8AF]/15",
   },
   {
     month: 3,
@@ -50,7 +50,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#368355]",
     darkColorClass: "text-[#89F3B4]",
     accentColor: "#89F3B4",
-    hoverBackgroundClass: "hover:bg-[#89F3B4]/25",
+    hoverBackgroundClass: "hover:bg-[#89F3B4]/15",
   },
   {
     month: 4,
@@ -59,7 +59,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#38834E]",
     darkColorClass: "text-[#90F8AF]",
     accentColor: "#90F8AF",
-    hoverBackgroundClass: "hover:bg-[#90F8AF]/25",
+    hoverBackgroundClass: "hover:bg-[#90F8AF]/15",
   },
   {
     month: 5,
@@ -68,7 +68,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#49811C]",
     darkColorClass: "text-[#9AEC57]",
     accentColor: "#9AEC57",
-    hoverBackgroundClass: "hover:bg-[#9AEC57]/25",
+    hoverBackgroundClass: "hover:bg-[#9AEC57]/15",
   },
   {
     month: 6,
@@ -77,7 +77,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#41811C]",
     darkColorClass: "text-[#8AE755]",
     accentColor: "#8AE755",
-    hoverBackgroundClass: "hover:bg-[#8AE755]/25",
+    hoverBackgroundClass: "hover:bg-[#8AE755]/15",
   },
   {
     month: 7,
@@ -86,7 +86,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#4D801C]",
     darkColorClass: "text-[#A0EB57]",
     accentColor: "#A0EB57",
-    hoverBackgroundClass: "hover:bg-[#A0EB57]/25",
+    hoverBackgroundClass: "hover:bg-[#A0EB57]/15",
   },
   {
     month: 8,
@@ -95,7 +95,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#976C12]",
     darkColorClass: "text-[#F3B942]",
     accentColor: "#F3B942",
-    hoverBackgroundClass: "hover:bg-[#F3B942]/25",
+    hoverBackgroundClass: "hover:bg-[#F3B942]/15",
   },
   {
     month: 9,
@@ -104,7 +104,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#946D15]",
     darkColorClass: "text-[#E1B042]",
     accentColor: "#E1B042",
-    hoverBackgroundClass: "hover:bg-[#E1B042]/25",
+    hoverBackgroundClass: "hover:bg-[#E1B042]/15",
   },
   {
     month: 10,
@@ -113,7 +113,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#927119]",
     darkColorClass: "text-[#DFB547]",
     accentColor: "#DFB547",
-    hoverBackgroundClass: "hover:bg-[#DFB547]/25",
+    hoverBackgroundClass: "hover:bg-[#DFB547]/15",
   },
   {
     month: 11,
@@ -122,7 +122,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#3B7C92]",
     darkColorClass: "text-[#87D8F3]",
     accentColor: "#87D8F3",
-    hoverBackgroundClass: "hover:bg-[#87D8F3]/25",
+    hoverBackgroundClass: "hover:bg-[#87D8F3]/15",
   },
   {
     month: 12,
@@ -131,7 +131,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#3A7B8D]",
     darkColorClass: "text-[#88DCF3]",
     accentColor: "#88DCF3",
-    hoverBackgroundClass: "hover:bg-[#88DCF3]/25",
+    hoverBackgroundClass: "hover:bg-[#88DCF3]/15",
   },
   {
     month: 13,
@@ -140,7 +140,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#3B7D8C]",
     darkColorClass: "text-[#88DAED]",
     accentColor: "#88DAED",
-    hoverBackgroundClass: "hover:bg-[#88DAED]/25",
+    hoverBackgroundClass: "hover:bg-[#88DAED]/15",
   },
   {
     month: "year-end",
@@ -149,7 +149,7 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#E30D73]",
     darkColorClass: "text-[#F05A9C]",
     accentColor: "#F05A9C",
-    hoverBackgroundClass: "hover:bg-[#F05A9C]/20",
+    hoverBackgroundClass: "hover:bg-[#F05A9C]/12",
   },
 ] as const satisfies readonly {
   month: EtrianMonth;
