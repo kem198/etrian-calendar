@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sprout, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { EtrianMonthName } from "@/components/etrian-month-name";
 import { Button } from "@/components/ui/button";
@@ -440,7 +440,7 @@ function BasisSwitch({
 }) {
   const buttonClass = (selected: boolean) =>
     cn(
-      "relative z-10 h-9 flex-1 cursor-pointer rounded-full bg-transparent px-5 text-[15px] font-bold",
+      "relative z-10 h-9 flex-1 cursor-pointer rounded-full bg-transparent px-5 text-sm font-bold sm:text-[15px]",
       selected
         ? isYearEnd
           ? "text-[#6B1038] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#6B1038]"
@@ -454,14 +454,14 @@ function BasisSwitch({
       role="group"
       aria-label="表示基準"
       className={cn(
-        "relative flex w-full max-w-[18rem] justify-center gap-1 rounded-full p-1 shadow-sm",
+        "relative flex w-full max-w-[16rem] justify-center gap-1 rounded-full p-0.5 shadow-sm sm:max-w-[18rem] sm:p-1",
         isYearEnd ? "bg-[#6B1038]" : "bg-[#0A2348]",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-1 left-1 w-[calc(50%_-_0.375rem)] rounded-full transition-transform duration-200 motion-reduce:transition-none",
+          "absolute inset-y-0.5 left-0.5 w-[calc(50%_-_0.25rem)] rounded-full transition-transform duration-200 motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[calc(50%_-_0.375rem)]",
           isYearEnd ? "bg-[#F7C6DD]" : "bg-[#8FE0E8]",
           basis === "etrian"
             ? "translate-x-[calc(100%_+_0.25rem)]"
@@ -476,6 +476,7 @@ function BasisSwitch({
         aria-pressed={basis === "solar"}
         onClick={() => onChange("solar")}
       >
+        <Sun aria-hidden="true" className="size-4" />
         太陽暦
       </Button>
       <Button
@@ -486,6 +487,7 @@ function BasisSwitch({
         aria-pressed={basis === "etrian"}
         onClick={() => onChange("etrian")}
       >
+        <Sprout aria-hidden="true" className="size-4" />
         世界樹歴
       </Button>
     </div>
@@ -568,11 +570,11 @@ export function MonthCalendar() {
     <section
       aria-label="月カレンダー"
       className={cn(
-        "w-full border-t-4 bg-card px-2 py-5 sm:px-4",
+        "w-full border-t-4 bg-card px-2 py-4 sm:px-4 sm:py-5",
         isYearEndToday ? "border-[#A8436F]" : "border-sky-200",
       )}
     >
-      <div className="mb-5 flex justify-center">
+      <div className="mb-4 flex justify-center sm:mb-5">
         <BasisSwitch
           basis={basis}
           onChange={handleChangeBasis}
