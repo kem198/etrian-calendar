@@ -633,3 +633,80 @@ test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、ピ�
     ).toHaveAttribute("aria-pressed", "true");
   });
 });
+
+test("日時が 2026-12-19 16:49 のとき、表示基準のボタンにホバーしても、選択中が読めて全ボタンが押せる見た目になる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 選択中と未選択の表示基準ボタンに順にホバーする", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const selected = calendar.getByRole("button", { name: "太陽暦" });
+    const unselected = calendar.getByRole("button", { name: "世界樹歴" });
+    await expect(selected).toHaveAttribute("aria-pressed", "true");
+    const styleOf = (button: typeof selected) =>
+      button.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { background: style.backgroundColor, color: style.color };
+      });
+    const selectedBefore = await styleOf(selected);
+    const unselectedBefore = await styleOf(unselected);
+    // 選択中と未選択は文字色で見分けられる
+    expect(selectedBefore.color).not.toBe(unselectedBefore.color);
+
+    await selected.hover();
+    // 選択中はホバーで面も文字も変わらず、読めるままになる
+    expect(await styleOf(selected)).toEqual(selectedBefore);
+
+    await unselected.hover();
+    const unselectedHover = await styleOf(unselected);
+    // 未選択は薄い面が出るが、選択中の文字色にはならない
+    expect(unselectedHover.background).not.toBe(unselectedBefore.background);
+    expect(unselectedHover.color).not.toBe(selectedBefore.color);
+  });
+
+  // Then
+  await test.step("期待: 全ボタンでポインターになる", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    for (const name of ["太陽暦", "世界樹歴", "前月", "今日", "次月"]) {
+      await expect(calendar.getByRole("button", { name })).toHaveCSS(
+        "cursor",
+        "pointer",
+      );
+    }
+  });
+});
+
+test("日時が 2026-12-31 12:00 のとき、トップページを開くと、今日の鬼乎ノ日セルに赤い下バーが付く", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-31 12:00 である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 31, 12, 0, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: 今日セルの下バーが鬼乎ノ日の赤で、枠や影は付かない", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const todayCell = calendar.locator('[aria-current="date"]');
+    await expect(todayCell).toHaveCSS("border-bottom-width", "0px");
+    await expect(todayCell).toHaveCSS("box-shadow", "none");
+    const bar = todayCell.locator(":scope > span").last();
+    const labelColor = await todayCell
+      .locator(":scope > span")
+      .first()
+      .evaluate((element) => getComputedStyle(element).color);
+    await expect(bar).toHaveCSS("background-color", labelColor);
+    await expect(bar).toHaveCSS("height", "3px");
+  });
+});
