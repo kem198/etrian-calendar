@@ -792,3 +792,28 @@ test("日時が 2026-12-20 18:20 で幅が 320px のとき、世界樹歴基準�
     }
   });
 });
+
+test("日時が 2026-12-31 12:00 のとき、トップページを開くと、時計パネル全体が通常時と違う鬼乎色になる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-31 12:00 である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 31, 12, 0, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: パネル背景が鬼乎色系で、通常時の青ではない", async () => {
+    const panel = page.locator("header");
+    const background = await panel.evaluate(
+      (element) => getComputedStyle(element).backgroundImage,
+    );
+    // 通常時の深い青グラデーションの色が含まれない
+    expect(background).not.toContain("13, 90, 148");
+    expect(background).not.toBe("none");
+  });
+});
