@@ -4,6 +4,7 @@ import {
   etrianMonthColorClass,
   etrianMonthAccentColor,
   etrianMonthColorClassOnDark,
+  etrianMonthHoverBackgroundClass,
   etrianMonthName,
   etrianMonthReading,
   etrianToSolar,
@@ -177,6 +178,9 @@ describe("月名と月色", () => {
     );
     const accentColors = months.map((month) => etrianMonthAccentColor(month));
     const readings = months.map((month) => etrianMonthReading(month));
+    const hoverColors = months.map((month) =>
+      etrianMonthHoverBackgroundClass(month),
+    );
 
     // Then
     expect(names).toEqual([
@@ -244,6 +248,23 @@ describe("月名と月色", () => {
       "#88DCF3",
       "#88DAED",
       "#F05A9C",
+    ]);
+    // ホバー地はアクセント色を薄くした色。春は pink、鬼乎ノ日は赤系
+    expect(hoverColors).toEqual([
+      "hover:bg-[#6FD2C8]/25",
+      "hover:bg-[#F9A8D4]/35",
+      "hover:bg-[#F9A8D4]/35",
+      "hover:bg-[#F9A8D4]/35",
+      "hover:bg-[#9AEC57]/25",
+      "hover:bg-[#8AE755]/25",
+      "hover:bg-[#A0EB57]/25",
+      "hover:bg-[#F3B942]/25",
+      "hover:bg-[#E1B042]/25",
+      "hover:bg-[#DFB547]/25",
+      "hover:bg-[#87D8F3]/25",
+      "hover:bg-[#88DCF3]/25",
+      "hover:bg-[#88DAED]/25",
+      "hover:bg-[#F05A9C]/20",
     ]);
     // ルビは SQ 用語辞典の読み (出典は『世界樹の迷宮IV』公式マスターズガイド)
     expect(readings).toEqual([
