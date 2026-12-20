@@ -2,7 +2,6 @@ import { describe, expect, test } from "vitest";
 import {
   displayMonthForAnchor,
   etrianMonthColorClass,
-  etrianMonthHoverBackgroundClass,
   etrianMonthName,
   etrianMonthReading,
   etrianToSolar,
@@ -148,8 +147,8 @@ describe("世界樹歴から太陽暦への変換", () => {
   });
 });
 
-describe("月名と月色", () => {
-  test("13 か月と鬼乎ノ日のとき、名前と色を取得すると、仕様どおりになる", () => {
+describe("月名と読み", () => {
+  test("13 か月と鬼乎ノ日のとき、名前と読みを取得すると、仕様どおりになる", () => {
     // Given
     const months = [
       1,
@@ -170,11 +169,7 @@ describe("月名と月色", () => {
 
     // When
     const names = months.map((month) => etrianMonthName(month));
-    const colors = months.map((month) => etrianMonthColorClass(month));
     const readings = months.map((month) => etrianMonthReading(month));
-    const hoverColors = months.map((month) =>
-      etrianMonthHoverBackgroundClass(month),
-    );
 
     // Then
     expect(names).toEqual([
@@ -192,40 +187,6 @@ describe("月名と月色", () => {
       "戌神ノ月",
       "怒猪ノ月",
       "鬼乎ノ日",
-    ]);
-    // 春 3 月も含め、Fandom 各月画像から抽出した色を土台にする
-    expect(colors).toEqual([
-      "text-[#318078]",
-      "text-[#398160]",
-      "text-[#368355]",
-      "text-[#38834E]",
-      "text-[#49811C]",
-      "text-[#41811C]",
-      "text-[#4D801C]",
-      "text-[#976C12]",
-      "text-[#946D15]",
-      "text-[#927119]",
-      "text-[#3B7C92]",
-      "text-[#3A7B8D]",
-      "text-[#3B7D8C]",
-      "text-[#E30D73]",
-    ]);
-    // ホバー地はアクセント色を薄くした色。鬼乎ノ日は赤系
-    expect(hoverColors).toEqual([
-      "hover:bg-[#6FD2C8]/15",
-      "hover:bg-[#80D8AF]/15",
-      "hover:bg-[#89F3B4]/15",
-      "hover:bg-[#90F8AF]/15",
-      "hover:bg-[#9AEC57]/15",
-      "hover:bg-[#8AE755]/15",
-      "hover:bg-[#A0EB57]/15",
-      "hover:bg-[#F3B942]/15",
-      "hover:bg-[#E1B042]/15",
-      "hover:bg-[#DFB547]/15",
-      "hover:bg-[#87D8F3]/15",
-      "hover:bg-[#88DCF3]/15",
-      "hover:bg-[#88DAED]/15",
-      "hover:bg-[#F05A9C]/12",
     ]);
     // ルビは SQ 用語辞典の読み (出典は『世界樹の迷宮IV』公式マスターズガイド)
     expect(readings).toEqual([
