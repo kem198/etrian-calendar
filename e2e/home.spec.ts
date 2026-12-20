@@ -492,3 +492,75 @@ test("日時が 2026-12-19 16:49 のとき、無限スクロール表示を開�
     ).toBeAttached();
   });
 });
+
+test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると、その月の薄い月色が付き、切り替えボタンは濃い紺の塊に入る", async ({
+  page,
+}) => {
+  let todayBackgroundBefore = "";
+  // Given
+  await test.step("前提: 日時が 2026-12-20 12:00 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
+    await page.goto("/");
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    todayBackgroundBefore = await calendar
+      .locator('[aria-current="date"]')
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+  });
+
+  // When
+  await test.step("操作: 今日のセルにホバーする", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const todayCell = calendar.locator('[aria-current="date"]');
+    await todayCell.hover();
+  });
+
+  // Then
+  await test.step("期待: 怒猪ノ月の薄い月色が付き、今日の強調と切り替えの塊が保たれる", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const todayCell = calendar.locator('[aria-current="date"]');
+    const backgroundOf = (cell: typeof todayCell) =>
+      cell.evaluate((element) => getComputedStyle(element).backgroundColor);
+    await expect
+      .poll(() => backgroundOf(todayCell))
+      .not.toBe(todayBackgroundBefore);
+    const todayBackground = await backgroundOf(todayCell);
+    // 今日の強調は下バーと太字で残り、セルにポインターは付かない
+    await expect
+      .poll(() =>
+        todayCell.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return [style.borderBottomWidth, style.fontWeight, style.cursor];
+        }),
+      )
+      .toEqual(["3px", "700", "auto"]);
+    // 翌月の皇帝ノ月の日は、その月の色になる
+    const nextMonthCell = calendar
+      .getByText("翌月 皇帝ノ月 1 日", { exact: true })
+      .locator("xpath=../..");
+    await nextMonthCell.hover();
+    await expect
+      .poll(() => backgroundOf(nextMonthCell))
+      .not.toBe("rgba(0, 0, 0, 0)");
+    expect(await backgroundOf(nextMonthCell)).not.toBe(todayBackground);
+    // 世界樹歴基準の鬼乎ノ日は赤系の薄い地になる
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+    const summonerCell = calendar
+      .getByText("鬼乎ノ日", { exact: true })
+      .locator("xpath=..");
+    await summonerCell.hover();
+    await expect
+      .poll(() => backgroundOf(summonerCell))
+      .not.toBe("rgba(0, 0, 0, 0)");
+    expect(await backgroundOf(summonerCell)).not.toBe(todayBackground);
+    // 切り替えボタンは濃い紺のコンテナに包まれる
+    const basisGroup = calendar.getByRole("group", { name: "表示基準" });
+    await expect
+      .poll(() =>
+        basisGroup.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return [style.backgroundColor, style.borderTopLeftRadius];
+        }),
+      )
+      .toEqual(["rgb(10, 35, 72)", "12px"]);
+  });
+});
