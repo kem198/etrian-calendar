@@ -20,12 +20,14 @@ export function EtrianMonthName({ month }: { month: EtrianMonth }) {
   const suffix = name.slice(2);
   return (
     <span aria-hidden="true">
-      <ruby>
-        {kanji}
-        <rt className="text-[0.4em] leading-none font-normal tracking-wide">
+      {/* ネイティブ ruby は Safari と Chromium で縦位置がずれるため、
+          読みを漢字の上に重ねる縦並びで間隔を固定する */}
+      <span className="relative inline-block">
+        <span className="absolute -top-[0.6em] left-1/2 -translate-x-1/2 text-[0.4em] leading-none font-normal tracking-wide whitespace-nowrap">
           {etrianMonthReading(month)}
-        </rt>
-      </ruby>
+        </span>
+        {kanji}
+      </span>
       {suffix}
     </span>
   );
