@@ -262,7 +262,7 @@ function MonthGrid({
               "flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
               cell.hoverBackgroundClass,
               isToday &&
-                "border-b-[3px] border-sky-600 bg-sky-100 font-bold text-sky-950 ring-1 ring-sky-500",
+                "border-b-[3px] border-sky-600 bg-sky-100 font-bold text-sky-950",
             )}
           >
             <span
@@ -347,11 +347,11 @@ function MonthHeading({
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
-      className="flex h-[34px] items-end justify-center border-b-[3px] border-sky-200 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950"
+      className="flex h-[34px] items-end justify-center gap-[0.25em] border-b-[3px] border-sky-200 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950"
     >
       {basis === "etrian" ? (
         <>
-          <span aria-hidden="true">{year} 年 </span>
+          <span aria-hidden="true">{year} 年</span>
           <span className={etrianMonthColorClass(month as EtrianMonth)}>
             <EtrianMonthName month={month as EtrianMonth} />
           </span>
