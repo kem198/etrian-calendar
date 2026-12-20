@@ -416,6 +416,8 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
     await calendar.getByRole("button", { name: "世界樹歴" }).click();
     const summoner = calendar.getByText("鬼乎ノ日", { exact: true });
     await expect(summoner).toBeVisible();
+    const normalEtrianDay = calendar.getByText("28", { exact: true }).first();
+    expect(await colorOf(summoner)).not.toBe(await colorOf(normalEtrianDay));
   });
 });
 
