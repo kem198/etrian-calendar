@@ -30,7 +30,7 @@ export function Clock() {
   }, []);
 
   if (now === null) {
-    return <div aria-hidden="true" className="min-h-[4.5625rem]" />;
+    return <div aria-hidden="true" className="min-h-[5.5625rem]" />;
   }
 
   const etrian = solarToEtrian({
