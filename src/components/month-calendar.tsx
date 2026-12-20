@@ -49,9 +49,11 @@ function toSolarDate(date: Date): SolarDate {
 }
 
 function formatSolarDate(date: SolarDate): string {
-  const month = String(date.month).padStart(2, "0");
-  const day = String(date.day).padStart(2, "0");
-  return `${month}/${day}`;
+  return `${date.month} 月 ${date.day} 日`;
+}
+
+function solarDateLines(date: SolarDate): string[] {
+  return [`${date.month} 月`, `${date.day} 日`];
 }
 
 /**
@@ -107,7 +109,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
       key: `etrian-${day}`,
       primaryLabel: String(day),
       secondaryLabel: formatSolarDate(solarDate),
-      secondaryLines: [formatSolarDate(solarDate)],
+      secondaryLines: solarDateLines(solarDate),
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
       solarDate,
     });
@@ -120,7 +122,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
         key: "etrian-3-second",
         primaryLabel: String(day),
         secondaryLabel: formatSolarDate(secondSolarDate),
-        secondaryLines: [formatSolarDate(secondSolarDate)],
+        secondaryLines: solarDateLines(secondSolarDate),
         hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
         solarDate: secondSolarDate,
       });
@@ -133,7 +135,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
       primaryLabel: etrianMonthName("year-end"),
       primaryColorClass: etrianMonthColorClass("year-end"),
       secondaryLabel: formatSolarDate(solarDate),
-      secondaryLines: [formatSolarDate(solarDate)],
+      secondaryLines: solarDateLines(solarDate),
       secondaryColorClass: etrianMonthColorClass("year-end"),
       hoverBackgroundClass: etrianMonthHoverBackgroundClass("year-end"),
       solarDate,
@@ -200,7 +202,7 @@ function adjacentCells(
         ? "text-[#A8436F]/40"
         : "text-muted-foreground/50",
       secondaryLabel: `${label} ${formatSolarDate(solarDate)}`,
-      secondaryLines: [formatSolarDate(solarDate)],
+      secondaryLines: solarDateLines(solarDate),
       secondaryColorClass: "text-muted-foreground/50",
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
       solarDate,
@@ -394,7 +396,7 @@ function MonthHeading({
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
-      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-1.5 text-center text-[20px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:text-[22px]"
+      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-2 text-center text-[20px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:pb-1.5 sm:text-[22px]"
     >
       {basis === "etrian" ? (
         <>
@@ -453,8 +455,11 @@ function BasisSwitch({
     <div
       role="group"
       aria-label="表示基準"
+      // トグルとして包み全体を押せるようにし、選択中の側や
+      // 余白を押しても反対側へ切り替える
+      onClick={() => onChange(basis === "solar" ? "etrian" : "solar")}
       className={cn(
-        "relative flex w-full max-w-[16rem] justify-center gap-1 rounded-full p-0.5 shadow-sm sm:max-w-[18rem] sm:p-1",
+        "relative flex w-full max-w-[16rem] cursor-pointer justify-center gap-1 rounded-full p-0.5 shadow-sm sm:max-w-[18rem] sm:p-1",
         isYearEnd ? "bg-[#6B1038]" : "bg-[#0A2348]",
       )}
     >
@@ -474,7 +479,6 @@ function BasisSwitch({
         size="sm"
         className={buttonClass(basis === "solar")}
         aria-pressed={basis === "solar"}
-        onClick={() => onChange("solar")}
       >
         <Sun aria-hidden="true" className="size-4" />
         太陽暦
@@ -485,7 +489,6 @@ function BasisSwitch({
         size="sm"
         className={buttonClass(basis === "etrian")}
         aria-pressed={basis === "etrian"}
-        onClick={() => onChange("etrian")}
       >
         <Sprout aria-hidden="true" className="size-4" />
         世界樹歴
