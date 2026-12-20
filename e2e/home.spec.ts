@@ -974,3 +974,61 @@ test("日時が 2026-12-20 12:00 で幅が 640px のとき、世界樹歴基準�
     expect(todayBox.y + todayBox.height).toBeLessThanOrEqual(headingBox.y);
   });
 });
+
+test("日時が 2026-12-20 23:59 のとき、日付が変わると、今日の強調が翌日へ移る", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 23:59:30 でトップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 20, 23, 59, 30) });
+    await page.goto("/");
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(calendar.locator('[aria-current="date"]')).toContainText("20");
+  });
+
+  // When
+  await test.step("操作: 1 分進めて日付をまたぐ", async () => {
+    await page.clock.fastForward(60_000);
+  });
+
+  // Then
+  await test.step("期待: 時計の日付と今日の強調が 21 日へ移る", async () => {
+    await expect(page.getByText("12 月 21 日 (月)")).toBeVisible();
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(calendar.locator('[aria-current="date"]')).toContainText("21");
+  });
+});
+
+test("日時が 2026-12-20 12:00 で幅が 639px のとき、トップページを開くと、スマホ版の配置で見出しが中央に来る", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 12:00 で、幅 639px である", async () => {
+    await page.setViewportSize({ width: 639, height: 900 });
+    await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開いて世界樹歴基準へ切り替える", async () => {
+    await page.goto("/");
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // Then
+  await test.step("期待: 年移動と今日が表示され、見出しの中心が画面中央に合い、横にはみ出さない", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    for (const name of ["前年", "前月", "次月", "翌年", "今日"]) {
+      await expect(calendar.getByRole("button", { name })).toBeVisible();
+    }
+    const headingBox = await calendar.getByRole("heading").boundingBox();
+    if (!headingBox) throw new Error("見出しの位置が取れない");
+    expect(
+      Math.abs(headingBox.x + headingBox.width / 2 - 639 / 2),
+    ).toBeLessThanOrEqual(1);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
