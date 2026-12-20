@@ -253,7 +253,7 @@ export function MonthCalendar() {
               <span
                 className={cn(
                   "text-[10px] leading-tight",
-                  cell.secondaryColorClass,
+                  cell.secondaryColorClass ?? "text-muted-foreground",
                 )}
               >
                 {cell.secondaryLabel}
