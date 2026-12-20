@@ -6,6 +6,7 @@ import {
   etrianMonthColorClassOnDark,
   etrianMonthName,
   etrianMonthPanelBackgroundColor,
+  etrianMonthReading,
   etrianToSolar,
   formatEtrianDate,
   moveAnchorByMonth,
@@ -179,6 +180,7 @@ describe("月名と月色", () => {
     const panelBackgroundColors = months.map((month) =>
       etrianMonthPanelBackgroundColor(month),
     );
+    const readings = months.map((month) => etrianMonthReading(month));
 
     // Then
     expect(names).toEqual([
@@ -263,6 +265,23 @@ describe("月名と月色", () => {
       "#23323F",
       "#23323F",
       "#2A1C21",
+    ]);
+    // ルビは SQ 用語辞典の読み (出典は『世界樹の迷宮IV』公式マスターズガイド)
+    expect(readings).toEqual([
+      "こうてい",
+      "ふえねずみ",
+      "てんぎゅう",
+      "おうこ",
+      "すうさぎ",
+      "にじりゅう",
+      "しろへび",
+      "ふうま",
+      "きんよう",
+      "ひろう",
+      "かちょう",
+      "いぬがみ",
+      "どちょ",
+      "ものか",
     ]);
   });
 
