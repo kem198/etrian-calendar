@@ -403,7 +403,7 @@ function MonthHeading({
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
-      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-[10px] text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:pb-[7px] sm:text-[22px]"
+      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-[14px] text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:pb-[11px] sm:text-[22px]"
     >
       {basis === "etrian" ? (
         <>
@@ -418,7 +418,7 @@ function MonthHeading({
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-x-0 bottom-0 h-[3px] rounded-full",
+          "absolute inset-x-0 bottom-[4px] h-[3px] rounded-full",
           etrianMonthBarClass(headingMonth),
         )}
       />
