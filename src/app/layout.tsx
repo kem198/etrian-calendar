@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 
@@ -12,6 +12,22 @@ const notoSansJP = Noto_Sans_JP({
 export const metadata: Metadata = {
   title: "冒険者の暦",
   description: "今日は何ノ月？",
+  // ホーム画面へ追加した時は URL バーの無い単独表示で開く
+  appleWebApp: {
+    capable: true,
+    title: "冒険者の暦",
+    statusBarStyle: "default",
+  },
+  other: {
+    // Next.js が出す mobile-web-app-capable に加え、旧 iOS 向けにも出す
+    "apple-mobile-web-app-capable": "yes",
+  },
+};
+
+// ブラウザ UI の色はページ背景色に揃える。鬼乎ノ日の日は
+// Clock が淡ピンクへ差し替える
+export const viewport: Viewport = {
+  themeColor: "#eaf4fb",
 };
 
 /**

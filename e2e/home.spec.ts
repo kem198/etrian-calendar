@@ -635,8 +635,26 @@ test("日時が 2026-12-19 16:49 のとき、表示基準のボタンにホバ�
     expect(await styleOf(selected)).toEqual(selectedBefore);
 
     await unselected.hover();
+    const alphaOf = (background: string) =>
+      background.includes("/")
+        ? Number(background.match(/\/\s*([\d.]+)/)?.[1])
+        : background.startsWith("rgba")
+          ? Number(background.match(/[\d.]+/g)?.[3])
+          : 1;
+    const lightnessOf = (color: string) =>
+      color.startsWith("oklch") || color.startsWith("oklab")
+        ? Number(color.match(/[\d.]+/)?.[0])
+        : color
+            .match(/[\d.]+/g)!
+            .slice(0, 3)
+            .reduce((sum, channel) => sum + Number(channel), 0) /
+          (3 * 255);
+    // 色の遷移が終わるまで待ってから、未選択が選択中のように
+    // 明るい面にならず、文字も濃い包みの上で読めることを確かめる
+    await page.waitForTimeout(300);
     const unselectedHover = await styleOf(unselected);
-    // 未選択は薄い面が出るが、選択中の文字色にはならない
+    expect(alphaOf(unselectedHover.background)).toBeLessThanOrEqual(0.15);
+    expect(lightnessOf(unselectedHover.color)).toBeGreaterThan(0.7);
     expect(unselectedHover.background).not.toBe(unselectedBefore.background);
     expect(unselectedHover.color).not.toBe(selectedBefore.color);
   });
@@ -953,5 +971,149 @@ test("日時が 2026-12-20 12:00 で幅が 320px のとき、トップページ�
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test("日時が 2026-12-20 12:00 で幅が 320px のとき、「今日」を押し込むと、文字で分かり位置は大きく跳ねない", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 12:00 で、幅 320px でトップページを開いている", async () => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  const calendar = page.getByRole("region", { name: "月カレンダー" });
+  const todayButton = calendar.getByRole("button", { name: "今日" });
+  const switchGroup = calendar.getByRole("group", { name: "表示基準" });
+  const before = await todayButton.boundingBox();
+  const switchBox = await switchGroup.boundingBox();
+  if (!before || !switchBox) throw new Error("今日ボタンの位置が取れない");
+  let during = before;
+  await test.step("操作: 「今日」を押し込む", async () => {
+    await page.mouse.move(
+      before.x + before.width / 2,
+      before.y + before.height / 2,
+    );
+    await page.mouse.down();
+    during = (await todayButton.boundingBox()) ?? before;
+    await page.mouse.up();
+  });
+
+  // Then
+  await test.step("期待: 「今日」の文字が見え、切り替えに重ならず、押し込みで大きく跳ねない", async () => {
+    await expect(todayButton).toHaveText("今日");
+    expect(before.x).toBeGreaterThanOrEqual(switchBox.x + switchBox.width);
+    expect(Math.abs(during.y - before.y)).toBeLessThanOrEqual(1);
+  });
+});
+
+test("日時が 2026-12-20 12:00 のとき、トップページを開くと、ブラウザ UI の色が背景色に揃いホーム画面から単独表示できる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 12:00 である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: theme-color と manifest がページ背景色に揃い、単独表示になる", async () => {
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      "content",
+      "#eaf4fb",
+    );
+    await expect(
+      page.locator('meta[name="apple-mobile-web-app-capable"]'),
+    ).toHaveAttribute("content", "yes");
+    const manifestHref = await page
+      .locator('link[rel="manifest"]')
+      .getAttribute("href");
+    if (!manifestHref) throw new Error("manifest のリンクが無い");
+    const manifest = await (await page.request.get(manifestHref)).json();
+    expect(manifest.display).toBe("standalone");
+    expect(manifest.theme_color).toBe("#eaf4fb");
+    expect(manifest.background_color).toBe("#eaf4fb");
+  });
+});
+
+test("日時が 2026-12-31 12:00 のとき、トップページを開くと、ブラウザ UI の色が鬼乎ノ日の背景色に揃う", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-31 12:00 である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 31, 12, 0, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: theme-color が淡ピンクのページ背景色になる", async () => {
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      "content",
+      "#fbeef3",
+    );
+  });
+});
+
+test("日時が 2026-12-20 12:00 で幅が 640px のとき、世界樹歴基準へ切り替えると、見出しとバーが中央に来て矢印と縦位置が揃う", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 12:00 で、幅 640px でトップページを開いている", async () => {
+    await page.setViewportSize({ width: 640, height: 900 });
+    await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 世界樹歴基準へ切り替える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // Then
+  await test.step("期待: 見出しとバーが画面中央に来て、文字と矢印の中心が揃い、「今日」は切り替え行にある", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const heading = calendar.getByRole("heading");
+    const headingBox = await heading.boundingBox();
+    const todayBox = await calendar
+      .getByRole("button", { name: "今日" })
+      .boundingBox();
+    const previousBox = await calendar
+      .getByRole("button", { name: "前月" })
+      .boundingBox();
+    if (!headingBox || !todayBox || !previousBox) {
+      throw new Error("見出しの位置が取れない");
+    }
+    expect(
+      Math.abs(headingBox.x + headingBox.width / 2 - 320),
+    ).toBeLessThanOrEqual(1);
+    const barCenterX = await heading.evaluate((element) => {
+      const bar = element.lastElementChild;
+      if (!bar) throw new Error("あしらいバーが無い");
+      const rect = bar.getBoundingClientRect();
+      return rect.x + rect.width / 2;
+    });
+    expect(Math.abs(barCenterX - 320)).toBeLessThanOrEqual(1);
+    const textCenterY = await heading.evaluate((element) => {
+      const text = element.firstElementChild;
+      if (!text) throw new Error("見出し文字が無い");
+      const rect = text.getBoundingClientRect();
+      return rect.y + rect.height / 2;
+    });
+    expect(
+      Math.abs(textCenterY - (previousBox.y + previousBox.height / 2)),
+    ).toBeLessThanOrEqual(1);
+    expect(todayBox.y + todayBox.height).toBeLessThanOrEqual(headingBox.y);
   });
 });
