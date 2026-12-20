@@ -385,12 +385,15 @@ export function displayMonthForAnchor(
 }
 
 /**
- * 月送り後の基準日を返す。移動先の月の初日を基準日にする。
+ * 月送り後の基準日を返す。移動先の月の半ばの日を基準日にする。
+ * 初日にすると、基準を切り替えたときに表示していた月と対応しない
+ * 前の月が出る場合があるため (例: 太陽暦 12 月から切り替えると
+ * 鬼乎ノ日を含む怒猪ノ月ではなく戌神ノ月になる)。
  *
  * @param anchor - 現在の基準日 (太陽暦)
  * @param basis - 表示基準
  * @param delta - 送る月数 (整数)。負数で前月方向
- * @returns 移動先の月の初日 (太陽暦)
+ * @returns 移動先の月の半ばの日 (太陽暦)
  * @throws {@link RangeError} 基準日が存在しない日付、または delta が整数でない場合
  */
 export function moveAnchorByMonth(
@@ -406,8 +409,8 @@ export function moveAnchorByMonth(
   const index = current.year * monthCount + (current.month - 1) + delta;
   const year = Math.floor(index / monthCount);
   const month = index - year * monthCount + 1;
-  if (basis === "solar") return { year, month, day: 1 };
-  return etrianToSolar({ year, month: month as EtrianMonth, day: 1 });
+  if (basis === "solar") return { year, month, day: 15 };
+  return etrianToSolar({ year, month: month as EtrianMonth, day: 14 });
 }
 
 /**
