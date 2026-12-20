@@ -818,3 +818,40 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
     expect(background).not.toBe("none");
   });
 });
+
+test("日時が 2026-12-20 18:20 のとき、月を送って戻してから基準を切り替えると、12 月 31 日を含む月が表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 18:20 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 20, 18, 20, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 次月へ送って前月で戻し、世界樹歴基準へ切り替える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "次月" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2027 年 1 月/ }),
+    ).toBeVisible();
+    await calendar.getByRole("button", { name: "前月" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+    ).toBeVisible();
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // Then
+  await test.step("期待: 鬼乎ノ日を含む怒猪ノ月が表示され、戻すと 12 月になる", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+      /怒猪ノ月/,
+    );
+    await expect(calendar.getByText("鬼乎ノ日", { exact: true })).toBeVisible();
+    await calendar.getByRole("button", { name: "太陽暦" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+    ).toBeVisible();
+  });
+});
