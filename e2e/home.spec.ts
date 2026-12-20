@@ -410,6 +410,13 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
     await expect(clockEtrian).toHaveCSS("color", "rgb(240, 90, 156)");
     const clockBar = page.locator("header div[aria-hidden='true']");
     await expect(clockBar).toHaveCSS("background-color", "rgb(240, 90, 156)");
+    // 太陽暦基準の対応日ラベルは「鬼乎ノ日」だけで「1 日」は付かない
+    await expect(
+      calendar.getByText("鬼乎ノ日", { exact: true }).first(),
+    ).toBeAttached();
+    await expect(
+      calendar.getByText("鬼乎ノ日 1 日", { exact: true }),
+    ).toHaveCount(0);
     const solarDay = calendar.getByText("31", { exact: true });
     await expect(solarDay).toBeVisible();
     await expect(solarDay).toHaveCSS("color", "rgb(227, 13, 115)");
