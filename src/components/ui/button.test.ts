@@ -16,8 +16,12 @@ describe("ボタンのホバー表示", () => {
       const classes = buttonVariants({ variant });
 
       // When
-      const hasEnabledHover = classes.includes("enabled:hover:");
-      const hasBareHover = /(^|\s)(dark:)?hover:/.test(classes);
+      const hasEnabledHover = classes.includes("[&:not(:disabled)]:hover:");
+      const remainingClasses = classes.replace(
+        /\[&:not\(:disabled\)\]:hover:/g,
+        "",
+      );
+      const hasBareHover = /(^|\s)(dark:)?hover:/.test(remainingClasses);
 
       // Then
       expect(hasEnabledHover).toBe(true);
