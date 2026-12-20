@@ -18,10 +18,10 @@ describe("太陽暦から世界樹歴への変換", () => {
     [{ year: 2020, month: 2, day: 28 }, "天牛ノ月 3 日"],
     [{ year: 2020, month: 2, day: 29 }, "天牛ノ月 3 日"],
     [{ year: 2020, month: 3, day: 1 }, "天牛ノ月 4 日"],
-    [{ year: 2020, month: 12, day: 31 }, "鬼乎ノ日 1 日"],
+    [{ year: 2020, month: 12, day: 31 }, "鬼乎ノ日"],
     [{ year: 2026, month: 12, day: 16 }, "怒猪ノ月 14 日"],
     [{ year: 2026, month: 12, day: 30 }, "怒猪ノ月 28 日"],
-    [{ year: 2026, month: 12, day: 31 }, "鬼乎ノ日 1 日"],
+    [{ year: 2026, month: 12, day: 31 }, "鬼乎ノ日"],
   ] as const)(
     "受け入れ例の太陽暦 %o のとき、世界樹歴へ変換すると、%s になる",
     (solar, expected) => {
