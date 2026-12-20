@@ -592,6 +592,16 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
     await expect
       .poll(() => buttonStyle(etrianButton))
       .toEqual(["rgb(143, 224, 232)", "none", true, "pointer"]);
+    // 2 つのピルは濃い紺の地で包んで一つの塊にする
+    const basisGroup = calendar.getByRole("group", { name: "表示基準" });
+    await expect
+      .poll(() =>
+        basisGroup.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return [style.backgroundColor, style.paddingTop];
+        }),
+      )
+      .toEqual(["rgb(10, 35, 72)", "6px"]);
   });
 });
 
