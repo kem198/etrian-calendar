@@ -13,7 +13,8 @@ function pad2(value: number): string {
 /**
  * 現在の太陽暦日時と世界樹歴を表示する時計。コロンは 1 秒ごとに点滅する。
  * 上部パネルごと持ち、世界樹歴の文字色は通常月は怒猪ノ月の色で固定し、
- * 鬼乎ノ日だけ鬼乎色にして大晦日の特別感を出す。
+ * 鬼乎ノ日だけ背景と文字を含めたパネル全体を鬼乎色にして
+ * 大晦日の特別感を出す。
  *
  * @returns 時計の表示要素
  */
@@ -42,14 +43,21 @@ export function Clock() {
     day: now.getDate(),
   });
   const isColonVisible = now.getSeconds() % 2 === 0;
-  // 時計部は月色で変えず怒猪ノ月の色で固定し、鬼乎ノ日だけ鬼乎色にする
-  const clockColorClass =
-    etrian.month === "year-end" ? "text-[#F05A9C]" : "text-[#88DAED]";
-  const clockAccentColor = etrian.month === "year-end" ? "#F05A9C" : "#88DAED";
+  // 時計部は月色で変えず怒猪ノ月の色で固定し、鬼乎ノ日だけ
+  // 背景と文字を含めたパネル全体を鬼乎色にする
+  const isYearEnd = etrian.month === "year-end";
+  const clockColorClass = isYearEnd ? "text-[#F05A9C]" : "text-[#88DAED]";
+  const clockAccentColor = isYearEnd ? "#F05A9C" : "#88DAED";
   return (
-    <header className="etrian-status-panel flex flex-col items-center px-4 pt-7 pb-7 text-center text-white">
+    <header
+      className={`etrian-status-panel flex flex-col items-center px-4 pt-7 pb-7 text-center text-white ${
+        isYearEnd ? "etrian-status-panel-year-end" : ""
+      }`}
+    >
       <h1 className="sr-only">冒険者の暦</h1>
-      <p className="text-lg text-white/85">
+      <p
+        className={`text-lg ${isYearEnd ? "text-[#FFD7E8]" : "text-white/85"}`}
+      >
         <span>
           {now.getMonth() + 1} 月 {now.getDate()} 日 ({WEEKDAYS[now.getDay()]})
         </span>
