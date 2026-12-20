@@ -139,24 +139,18 @@
     background-size: 28px 28px;
   }
 
-  /* 時計の上部パネル。現在の月の背景色を土台に、グラデーションと格子を重ねる */
+  /* 時計の上部パネル。深い青のグラデーションに格子を重ねる */
   .etrian-status-panel {
-    --etrian-panel-background: #23323f;
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--etrian-panel-background) 84%, white) 0%,
-        var(--etrian-panel-background) 48%,
-        color-mix(in srgb, var(--etrian-panel-background) 68%, black) 100%
-      );
+      linear-gradient(rgba(125, 211, 252, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(125, 211, 252, 0.16) 1px, transparent 1px),
+      linear-gradient(180deg, #0d5a94 0%, #07406e 48%, #032f56 100%);
     background-size:
       28px 28px,
       28px 28px,
       auto;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.3),
-      inset 0 -18px 30px rgba(0, 0, 0, 0.3);
+      inset 0 1px 0 rgba(186, 230, 253, 0.35),
+      inset 0 -18px 30px rgba(2, 32, 62, 0.35);
   }
 }
