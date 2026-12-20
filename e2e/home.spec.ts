@@ -459,3 +459,36 @@ test("日時が 2026-12-19 16:49 のとき、月を移動したり基準を切�
     await expect(calendar.getByText(/翌月/).first()).toBeVisible();
   });
 });
+
+test("日時が 2026-12-19 16:49 のとき、無限スクロール表示を開くと、前後の月が縦に積まれて表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+  });
+
+  // When
+  await test.step("操作: ?view=infinite で開く", async () => {
+    await page.goto("/?view=infinite");
+  });
+
+  // Then
+  await test.step("期待: 当月と前後の月の見出しが並び、基準切り替えと今日が使える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 11 月/ }),
+    ).toBeAttached();
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+    ).toBeVisible();
+    await expect(
+      calendar.getByRole("heading", { name: /2027 年 1 月/ }),
+    ).toBeAttached();
+    await expect(calendar.getByRole("button", { name: "今日" })).toBeVisible();
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+    ).toBeAttached();
+  });
+});
