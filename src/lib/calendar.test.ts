@@ -208,7 +208,7 @@ describe("月名と月色", () => {
       "text-[#3B7C92]",
       "text-[#3A7B8D]",
       "text-[#3B7D8C]",
-      "text-[#E30D73]",
+      "text-[#A8436F]",
     ]);
     // ホバー地はアクセント色を薄くした色。鬼乎ノ日は赤系
     expect(hoverColors).toEqual([
@@ -225,7 +225,7 @@ describe("月名と月色", () => {
       "hover:bg-[#87D8F3]/15",
       "hover:bg-[#88DCF3]/15",
       "hover:bg-[#88DAED]/15",
-      "hover:bg-[#F05A9C]/12",
+      "hover:bg-[#A8436F]/12",
     ]);
     // ルビは SQ 用語辞典の読み (出典は『世界樹の迷宮IV』公式マスターズガイド)
     expect(readings).toEqual([

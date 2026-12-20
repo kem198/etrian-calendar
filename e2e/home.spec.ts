@@ -407,9 +407,9 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     // 鬼乎ノ日だけは時計部全体を鬼乎色にして大晦日の特別感を出す
     const clockEtrian = page.locator("header p").nth(1);
-    await expect(clockEtrian).toHaveCSS("color", "rgb(240, 90, 156)");
+    await expect(clockEtrian).toHaveCSS("color", "rgb(247, 198, 221)");
     const clockBar = page.locator("header div[aria-hidden='true']");
-    await expect(clockBar).toHaveCSS("background-color", "rgb(240, 90, 156)");
+    await expect(clockBar).toHaveCSS("background-color", "rgb(247, 198, 221)");
     // 太陽暦基準の対応日ラベルは「鬼乎ノ日」だけで「1 日」は付かない
     await expect(
       calendar.getByText("鬼乎ノ日", { exact: true }).first(),
@@ -419,11 +419,11 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
     ).toHaveCount(0);
     const solarDay = calendar.getByText("31", { exact: true });
     await expect(solarDay).toBeVisible();
-    await expect(solarDay).toHaveCSS("color", "rgb(227, 13, 115)");
+    await expect(solarDay).toHaveCSS("color", "rgb(168, 67, 111)");
     await calendar.getByRole("button", { name: "世界樹歴" }).click();
     const summoner = calendar.getByText("鬼乎ノ日", { exact: true });
     await expect(summoner).toBeVisible();
-    await expect(summoner).toHaveCSS("color", "rgb(227, 13, 115)");
+    await expect(summoner).toHaveCSS("color", "rgb(168, 67, 111)");
   });
 });
 
@@ -502,7 +502,7 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
       todayBackgroundBefore,
     );
     const todayBackground = await backgroundOf(todayCell);
-    // 今日の強調は下バーと太字で残り、セルにポインターは付かない
+    // 今日の強調は淡い地色と太字で残り、セルにポインターは付かない
     await expect(todayCell).toHaveCSS("font-weight", "700");
     await expect(todayCell).toHaveCSS("cursor", "auto");
     // 翌月の皇帝ノ月の日は、その月の色になる
@@ -660,7 +660,7 @@ test("日時が 2026-12-19 16:49 のとき、表示基準のボタンにホバ�
   });
 });
 
-test("日時が 2026-12-31 12:00 のとき、トップページを開くと、今日の鬼乎ノ日セルに元の色の下バーが付く", async ({
+test("日時が 2026-12-31 12:00 のとき、トップページを開くと、今日の鬼乎ノ日セルが淡い地色と太字で強調される", async ({
   page,
 }) => {
   // Given
@@ -674,22 +674,16 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
   });
 
   // Then
-  await test.step("期待: 今日セルの下バーは鬼乎ノ日の赤ではなく元の色で、枠や影は付かない", async () => {
+  await test.step("期待: 今日セルは淡い地色と太字で、枠や影や下バーは付かない", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     const todayCell = calendar.locator('[aria-current="date"]');
     await expect(todayCell).toHaveCSS("border-bottom-width", "0px");
     await expect(todayCell).toHaveCSS("box-shadow", "none");
-    const bar = todayCell.locator(":scope > span").last();
-    const labelColor = await todayCell
-      .locator(":scope > span")
-      .first()
-      .evaluate((element) => getComputedStyle(element).color);
-    expect(
-      await bar.evaluate(
-        (element) => getComputedStyle(element).backgroundColor,
-      ),
-    ).not.toBe(labelColor);
-    await expect(bar).toHaveCSS("height", "3px");
+    await expect(todayCell).toHaveCSS("font-weight", "700");
+    await expect(todayCell).not.toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+    );
   });
 });
 
