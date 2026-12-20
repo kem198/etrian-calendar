@@ -681,7 +681,10 @@ export function MonthCalendar() {
       container.scrollHeight - container.scrollTop - container.clientHeight <
       200;
     if (nearTop && monthRange.start > -24) {
-      const nextRange = { ...monthRange, start: monthRange.start - 3 };
+      const nextRange = {
+        ...monthRange,
+        start: Math.max(-24, monthRange.start - 3),
+      };
       const addedDays =
         (new Date(
           firstDate.year,
@@ -699,7 +702,10 @@ export function MonthCalendar() {
         container.scrollTop += (addedDays / 7) * 64;
       });
     } else if (nearBottom && monthRange.end < 24) {
-      setMonthRange((previous) => ({ ...previous, end: previous.end + 3 }));
+      setMonthRange((previous) => ({
+        ...previous,
+        end: Math.min(24, previous.end + 3),
+      }));
     }
   };
 
