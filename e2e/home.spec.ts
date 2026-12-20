@@ -251,3 +251,96 @@ test("日時が 2020-02-29 12:00 のとき、世界樹歴基準へ切り替え�
     );
   });
 });
+
+test("日時が 2026-12-19 16:49 のとき、世界樹歴基準へ切り替えて再読み込みすると、世界樹歴基準のまま表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 世界樹歴基準へ切り替えて再読み込みする", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+    ).toBeVisible();
+    await page.reload();
+  });
+
+  // Then
+  await test.step("期待: 世界樹歴基準の見出しが表示され、世界樹歴ボタンが選択中になる", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+    ).toBeVisible();
+    await expect(
+      calendar.getByRole("button", { name: "世界樹歴" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(calendar.locator('[aria-current="date"]')).toContainText(
+      "12 月 19 日",
+    );
+  });
+});
+
+test("日時が 2026-12-19 16:49 で世界樹歴基準が保存されているとき、トップページを開くと、世界樹歴基準で表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、世界樹歴基準が保存されている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        "etrian-calendar:settings:v1",
+        JSON.stringify({ basis: "etrian" }),
+      );
+    });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: 世界樹歴基準の見出しが表示され、世界樹歴ボタンが選択中になる", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+    ).toBeVisible();
+    await expect(
+      calendar.getByRole("button", { name: "世界樹歴" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+test("保存された表示基準が壊れているとき、トップページを開くと、初期値の太陽暦基準で表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、保存された表示基準が壊れている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.addInitScript(() => {
+      window.localStorage.setItem("etrian-calendar:settings:v1", "{壊れた値");
+    });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: 太陽暦基準の見出しが表示され、太陽暦ボタンが選択中になる", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+    ).toBeVisible();
+    await expect(
+      calendar.getByRole("button", { name: "太陽暦" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+});
