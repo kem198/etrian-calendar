@@ -167,13 +167,13 @@ test("日時が 2026-12-19 16:49 のとき、世界樹歴基準へ切り替え�
     await expect(
       calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
     ).toBeVisible();
-    await expect(calendar.getByText("12/03")).toBeVisible();
-    await expect(calendar.getByText("12/19")).toBeVisible();
+    await expect(calendar.getByText("12 月 3 日")).toBeVisible();
+    await expect(calendar.getByText("12 月 19 日")).toBeVisible();
     await expect(calendar.getByText("鬼乎ノ日")).toBeVisible();
-    await expect(calendar.getByText("12/31")).toBeVisible();
+    await expect(calendar.getByText("12 月 31 日")).toBeVisible();
     await expect(calendar.locator('[aria-current="date"]')).toContainText("17");
     await expect(calendar.locator('[aria-current="date"]')).toContainText(
-      "12/19",
+      "12 月 19 日",
     );
   });
 });
@@ -231,8 +231,8 @@ test("日時が 2026-12-19 16:49 で世界樹歴基準を表示していると�
     await expect(
       calendar.getByRole("heading", { name: /2027 年 皇帝ノ月/ }),
     ).toBeVisible();
-    await expect(calendar.getByText("01/01")).toBeVisible();
-    await expect(calendar.getByText("01/28")).toBeVisible();
+    await expect(calendar.getByText("1 月 1 日")).toBeVisible();
+    await expect(calendar.getByText("1 月 28 日")).toBeVisible();
     await expect(calendar.locator('[aria-current="date"]')).toHaveCount(0);
   });
 });
@@ -258,11 +258,11 @@ test("日時が 2020-02-29 12:00 のとき、世界樹歴基準へ切り替え�
     await expect(
       calendar.getByRole("heading", { name: /2020 年 天牛ノ月/ }),
     ).toBeVisible();
-    await expect(calendar.getByText("02/28")).toBeVisible();
-    await expect(calendar.getByText("02/29")).toBeVisible();
+    await expect(calendar.getByText("2 月 28 日")).toBeVisible();
+    await expect(calendar.getByText("2 月 29 日")).toBeVisible();
     await expect(calendar.locator('[aria-current="date"]')).toContainText("3");
     await expect(calendar.locator('[aria-current="date"]')).toContainText(
-      "02/29",
+      "2 月 29 日",
     );
   });
 });
@@ -296,7 +296,7 @@ test("日時が 2026-12-19 16:49 のとき、世界樹歴基準へ切り替え�
       calendar.getByRole("button", { name: "世界樹歴" }),
     ).toHaveAttribute("aria-pressed", "true");
     await expect(calendar.locator('[aria-current="date"]')).toContainText(
-      "12/19",
+      "12 月 19 日",
     );
   });
 });
@@ -608,6 +608,46 @@ test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、セ�
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     await expect(
       calendar.getByRole("button", { name: "世界樹歴" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+test("日時が 2026-12-19 16:49 のとき、選択中の表示基準を押すと、反対側の基準へ切り替わる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、太陽暦基準が選択中である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("button", { name: "太陽暦" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  // When
+  await test.step("操作: 選択中の太陽暦ボタンを押す", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "太陽暦" }).click();
+  });
+
+  // Then
+  await test.step("期待: 世界樹歴基準へ切り替わり、包みの余白を押しても戻る", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("button", { name: "世界樹歴" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+    ).toBeVisible();
+    const group = calendar.getByRole("group", { name: "表示基準" });
+    const box = await group.boundingBox();
+    if (box === null) {
+      throw new Error("表示基準の包みが見つからない");
+    }
+    await group.click({ position: { x: 1, y: box.height / 2 } });
+    await expect(
+      calendar.getByRole("button", { name: "太陽暦" }),
     ).toHaveAttribute("aria-pressed", "true");
   });
 });
