@@ -364,9 +364,10 @@ function MonthHeading({
 }
 
 /**
- * 表示基準の切り替え。パーティ選択のように、2 つのボタンを濃い紺の
- * コンテナへ入れて一つの塊として見せる。選択中はティール地に黄色の
- * 縁、未選択は紺地に薄い青文字で、縁の太さは両状態で固定して
+ * 表示基準の切り替え。原作の ITEM / SKILL メニューのような横長の
+ * メニュー札にする。未選択は深いティール地に水色文字、選択中は
+ * 明るい水色地に濃い文字で反転させる。原作は縦積みだが、画面の
+ * 高さと現在の配置を保つため横に並べ、大きさは両状態で固定して
  * 押したときに動かないようにする。
  *
  * @param props - 現在の基準と切り替え時の処理
@@ -382,14 +383,17 @@ function BasisSwitch({
   onChange: (nextBasis: CalendarBasis) => void;
 }) {
   const buttonClass = (selected: boolean) =>
-    selected
-      ? "h-9 rounded-lg border-2 border-[#FAF75D] bg-[#166A70] px-5 text-[15px] text-white shadow-sm hover:bg-[#1D7F86] focus-visible:ring-[#166A70]/60"
-      : "h-9 rounded-lg border-2 border-[#5B7FA6] bg-[#2D4B79] px-5 text-[15px] text-[#BFE3F5] hover:bg-[#35598C] hover:text-white focus-visible:ring-[#2D4B79]/60";
+    cn(
+      "h-9 flex-1 rounded-none pr-7 pl-5 text-[15px] font-bold [clip-path:polygon(12px_0,calc(100%-14px)_0,100%_50%,calc(100%-14px)_100%,12px_100%,4px_88%,0_50%,4px_12%)] focus-visible:underline focus-visible:underline-offset-4",
+      selected
+        ? "bg-[#8FE0E8] text-[#06333B] hover:bg-[#A5EAF0] hover:text-[#06333B]"
+        : "bg-[#146961] text-[#A8E6EC] hover:bg-[#1B7D72] hover:text-white",
+    );
   return (
     <div
       role="group"
       aria-label="表示基準"
-      className="flex justify-center gap-2 rounded-xl bg-[#0A2348] p-1.5 shadow-sm"
+      className="flex w-full max-w-[17rem] justify-center gap-2"
     >
       <Button
         type="button"
