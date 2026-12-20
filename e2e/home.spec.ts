@@ -407,9 +407,9 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     // 鬼乎ノ日だけは時計部全体を鬼乎色にして大晦日の特別感を出す
     const clockEtrian = page.locator("header p").nth(1);
-    await expect(clockEtrian).toHaveCSS("color", "rgb(240, 90, 156)");
+    await expect(clockEtrian).toHaveCSS("color", "rgb(247, 198, 221)");
     const clockBar = page.locator("header div[aria-hidden='true']");
-    await expect(clockBar).toHaveCSS("background-color", "rgb(240, 90, 156)");
+    await expect(clockBar).toHaveCSS("background-color", "rgb(247, 198, 221)");
     // 太陽暦基準の対応日ラベルは「鬼乎ノ日」だけで「1 日」は付かない
     await expect(
       calendar.getByText("鬼乎ノ日", { exact: true }).first(),
@@ -419,11 +419,11 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
     ).toHaveCount(0);
     const solarDay = calendar.getByText("31", { exact: true });
     await expect(solarDay).toBeVisible();
-    await expect(solarDay).toHaveCSS("color", "rgb(227, 13, 115)");
+    await expect(solarDay).toHaveCSS("color", "rgb(168, 67, 111)");
     await calendar.getByRole("button", { name: "世界樹歴" }).click();
     const summoner = calendar.getByText("鬼乎ノ日", { exact: true });
     await expect(summoner).toBeVisible();
-    await expect(summoner).toHaveCSS("color", "rgb(227, 13, 115)");
+    await expect(summoner).toHaveCSS("color", "rgb(168, 67, 111)");
   });
 });
 
@@ -470,7 +470,7 @@ test("日時が 2026-12-19 16:49 のとき、月を移動したり基準を切�
   });
 });
 
-test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると、その月の薄い月色が付き、切り替えボタンはピル型になる", async ({
+test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると、その月の薄い月色が付き、切り替えはセグメント型になる", async ({
   page,
 }) => {
   let todayBackgroundBefore = "";
@@ -492,7 +492,7 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
   });
 
   // Then
-  await test.step("期待: 怒猪ノ月の薄い月色が付き、今日の強調と切り替えのピル型が保たれる", async () => {
+  await test.step("期待: 怒猪ノ月の薄い月色が付き、今日の強調と切り替えのセグメント型が保たれる", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     const todayCell = calendar.locator('[aria-current="date"]');
     const backgroundOf = (cell: typeof todayCell) =>
@@ -502,8 +502,7 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
       todayBackgroundBefore,
     );
     const todayBackground = await backgroundOf(todayCell);
-    // 今日の強調は下バーと太字で残り、セルにポインターは付かない
-    await expect(todayCell).toHaveCSS("border-bottom-width", "3px");
+    // 今日の強調は淡い地色と太字で残り、セルにポインターは付かない
     await expect(todayCell).toHaveCSS("font-weight", "700");
     await expect(todayCell).toHaveCSS("cursor", "auto");
     // 翌月の皇帝ノ月の日は、その月の色になる
@@ -527,35 +526,18 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
       "rgba(0, 0, 0, 0)",
     );
     expect(await backgroundOf(summonerCell)).not.toBe(todayBackground);
-    // 切り替えボタンは ITEM / SKILL の色で、形は簡素なピル型になる
+    // 切り替えはセグメント型で、選択中は aria-pressed で分かる
     const solarButton = calendar.getByRole("button", { name: "太陽暦" });
     const etrianButton = calendar.getByRole("button", { name: "世界樹歴" });
-    await expect(solarButton).toHaveCSS("background-color", "rgb(20, 105, 97)");
-    await expect(etrianButton).toHaveCSS(
-      "background-color",
-      "rgb(143, 224, 232)",
-    );
+    await expect(etrianButton).toHaveAttribute("aria-pressed", "true");
+    await expect(solarButton).toHaveAttribute("aria-pressed", "false");
     for (const button of [solarButton, etrianButton]) {
-      await expect(button).toHaveCSS("clip-path", "none");
       await expect(button).toHaveCSS("cursor", "pointer");
-      // 角丸の大きさは下限で見るため、実測値を読む
-      await expect
-        .poll(() =>
-          button.evaluate(
-            (element) =>
-              parseFloat(getComputedStyle(element).borderTopLeftRadius) >= 18,
-          ),
-        )
-        .toBe(true);
     }
-    // 2 つのピルは濃い紺の地で包んで一つの塊にする
-    const basisGroup = calendar.getByRole("group", { name: "表示基準" });
-    await expect(basisGroup).toHaveCSS("background-color", "rgb(10, 35, 72)");
-    await expect(basisGroup).toHaveCSS("padding-top", "4px");
   });
 });
 
-test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替えると、時計は怒猪ノ月の色で固定され、見出しの年と月の間に空白が空き、今日の強調に影は付かない", async ({
+test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替えると、時計は怒猪ノ月の色で固定され、見出しの年と月の間に空白が空く", async ({
   page,
 }) => {
   // Given
@@ -571,7 +553,7 @@ test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替え�
   });
 
   // Then
-  await test.step("期待: 時計の月表示は怒猪ノ月の色で、見出しに空白があり、今日のセルに影は無い", async () => {
+  await test.step("期待: 時計の月表示は怒猪ノ月の色で、見出しに空白がある", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     const heading = calendar.getByRole("heading", {
       name: /2026 年 王虎ノ月/,
@@ -592,14 +574,10 @@ test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替え�
     // 時計部は月が変わっても怒猪ノ月の色 #88DAED で固定する
     const clockEtrian = page.locator("header p").nth(1);
     await expect(clockEtrian).toHaveCSS("color", "rgb(136, 218, 237)");
-    await expect(calendar.locator('[aria-current="date"]')).toHaveCSS(
-      "box-shadow",
-      "none",
-    );
   });
 });
 
-test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、ピル型ボタンの位置と大きさは変わらない", async ({
+test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、セグメント型ボタンの位置と大きさは変わらない", async ({
   page,
 }) => {
   // Given
@@ -631,5 +609,289 @@ test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、ピ�
     await expect(
       calendar.getByRole("button", { name: "世界樹歴" }),
     ).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+test("日時が 2026-12-19 16:49 のとき、選択中の表示基準を押すと、反対側の基準へ切り替わる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、太陽暦基準が選択中である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("button", { name: "太陽暦" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  // When
+  await test.step("操作: 選択中の太陽暦ボタンを押す", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "太陽暦" }).click();
+  });
+
+  // Then
+  await test.step("期待: 世界樹歴基準へ切り替わり、包みの余白を押しても戻る", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("button", { name: "世界樹歴" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+    ).toBeVisible();
+    const group = calendar.getByRole("group", { name: "表示基準" });
+    const box = await group.boundingBox();
+    if (box === null) {
+      throw new Error("表示基準の包みが見つからない");
+    }
+    await group.click({ position: { x: 1, y: box.height / 2 } });
+    await expect(
+      calendar.getByRole("button", { name: "太陽暦" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+test("日時が 2026-12-19 16:49 のとき、表示基準のボタンにホバーしても、選択中が読めて全ボタンが押せる見た目になる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 選択中と未選択の表示基準ボタンに順にホバーする", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const selected = calendar.getByRole("button", { name: "太陽暦" });
+    const unselected = calendar.getByRole("button", { name: "世界樹歴" });
+    await expect(selected).toHaveAttribute("aria-pressed", "true");
+    const styleOf = (button: typeof selected) =>
+      button.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { background: style.backgroundColor, color: style.color };
+      });
+    const selectedBefore = await styleOf(selected);
+    const unselectedBefore = await styleOf(unselected);
+    // 選択中と未選択は文字色で見分けられる
+    expect(selectedBefore.color).not.toBe(unselectedBefore.color);
+
+    await selected.hover();
+    // 選択中はホバーで面も文字も変わらず、読めるままになる
+    expect(await styleOf(selected)).toEqual(selectedBefore);
+
+    await unselected.hover();
+    const unselectedHover = await styleOf(unselected);
+    // 未選択は薄い面が出るが、選択中の文字色にはならない
+    expect(unselectedHover.background).not.toBe(unselectedBefore.background);
+    expect(unselectedHover.color).not.toBe(selectedBefore.color);
+  });
+
+  // Then
+  await test.step("期待: 全ボタンでポインターになる", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    for (const name of ["太陽暦", "世界樹歴", "前月", "今日", "次月"]) {
+      await expect(calendar.getByRole("button", { name })).toHaveCSS(
+        "cursor",
+        "pointer",
+      );
+    }
+  });
+});
+
+test("日時が 2026-12-31 12:00 のとき、トップページを開くと、今日の鬼乎ノ日セルが淡い地色と太字で強調される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-31 12:00 である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 31, 12, 0, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: 今日セルは淡い地色と太字で、枠や影や下バーは付かない", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const todayCell = calendar.locator('[aria-current="date"]');
+    await expect(todayCell).toHaveCSS("border-bottom-width", "0px");
+    await expect(todayCell).toHaveCSS("box-shadow", "none");
+    await expect(todayCell).toHaveCSS("font-weight", "700");
+    await expect(todayCell).not.toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+    );
+  });
+});
+
+test("日時が 2026-12-19 16:49 のとき、月を送ったり基準を切り替えたりすると、見出しの下バーが表示月の月色になる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  const calendar = page.getByRole("region", { name: "月カレンダー" });
+  const headingBarColor = async () => {
+    const heading = calendar.getByRole("heading");
+    return heading
+      .locator(':scope > span[aria-hidden="true"]')
+      .last()
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+  };
+  let solarBarColor = "";
+  await test.step("操作: 太陽暦基準で次月へ送る", async () => {
+    solarBarColor = await headingBarColor();
+    await calendar.getByRole("button", { name: "次月" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2027 年 1 月/ }),
+    ).toBeVisible();
+  });
+
+  // Then
+  await test.step("期待: 太陽暦基準でも月で下バーの色が変わる", async () => {
+    expect(await headingBarColor()).not.toBe(solarBarColor);
+  });
+  await test.step("期待: 世界樹歴基準では下バーが見出しの月名と同じ色になる", async () => {
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+    const heading = calendar.getByRole("heading");
+    await expect(heading).toHaveAccessibleName(/皇帝ノ月/);
+    const monthNameColor = await heading
+      .locator(":scope > span")
+      .nth(1)
+      .evaluate((element) => getComputedStyle(element).color);
+    expect(await headingBarColor()).toBe(monthNameColor);
+    const etrianBarColor = await headingBarColor();
+    await calendar.getByRole("button", { name: "次月" }).click();
+    await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+      /笛鼠ノ月/,
+    );
+    expect(await headingBarColor()).not.toBe(etrianBarColor);
+  });
+});
+
+test("日時が 2026-12-20 18:20 で幅が 320px のとき、世界樹歴基準へ切り替えると、対応日ラベルがセル内に収まる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 18:20 で、幅 320px で開いている", async () => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.clock.install({ time: new Date(2026, 11, 20, 18, 20, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 世界樹歴基準へ切り替える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // Then
+  await test.step("期待: 今日セルの対応日ラベルがセルからはみ出さない", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const todayCell = calendar.locator('[aria-current="date"]');
+    const cellBox = await todayCell.boundingBox();
+    const labelBox = await todayCell
+      .locator(":scope > span")
+      .nth(1)
+      .boundingBox();
+    expect(cellBox).not.toBeNull();
+    expect(labelBox).not.toBeNull();
+    if (cellBox && labelBox) {
+      expect(labelBox.x).toBeGreaterThanOrEqual(cellBox.x);
+      expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(
+        cellBox.x + cellBox.width,
+      );
+    }
+    const labelOverflow = await todayCell
+      .locator(":scope > span")
+      .nth(1)
+      .evaluate((element) => element.scrollWidth - element.clientWidth);
+    expect(labelOverflow).toBeLessThanOrEqual(0);
+    // ルビが見出しの上に切れずに出る
+    const headingBox = await calendar.getByRole("heading").boundingBox();
+    const switchBox = await calendar
+      .getByRole("group", { name: "表示基準" })
+      .boundingBox();
+    expect(headingBox).not.toBeNull();
+    expect(switchBox).not.toBeNull();
+    if (headingBox && switchBox) {
+      expect(headingBox.y).toBeGreaterThan(switchBox.y + switchBox.height);
+    }
+  });
+});
+
+test("日時が 2026-12-31 12:00 のとき、トップページを開くと、時計パネル全体が通常時と違う鬼乎色になる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-31 12:00 である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 31, 12, 0, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: パネル背景が鬼乎色系で、通常時の青ではない", async () => {
+    await expect(page.getByText("鬼乎ノ日").first()).toBeVisible();
+    await expect(page.getByText("鬼乎ノ日 1 日")).toHaveCount(0);
+    // ページ地は淡ピンク格子になる
+    await expect(page.locator("main")).toHaveCSS(
+      "background-color",
+      "rgb(251, 238, 243)",
+    );
+    const panel = page.locator("header");
+    const background = await panel.evaluate(
+      (element) => getComputedStyle(element).backgroundImage,
+    );
+    // 通常時の深い青グラデーションの色が含まれない
+    expect(background).not.toContain("13, 90, 148");
+    expect(background).not.toBe("none");
+  });
+});
+
+test("日時が 2026-12-20 18:20 のとき、月を送って戻してから基準を切り替えると、12 月 31 日を含む月が表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 18:20 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 20, 18, 20, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 次月へ送って前月で戻し、世界樹歴基準へ切り替える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "次月" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2027 年 1 月/ }),
+    ).toBeVisible();
+    await calendar.getByRole("button", { name: "前月" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+    ).toBeVisible();
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // Then
+  await test.step("期待: 鬼乎ノ日を含む怒猪ノ月が表示され、戻すと 12 月になる", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+      /怒猪ノ月/,
+    );
+    await expect(calendar.getByText("鬼乎ノ日", { exact: true })).toBeVisible();
+    await calendar.getByRole("button", { name: "太陽暦" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+    ).toBeVisible();
   });
 });

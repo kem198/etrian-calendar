@@ -18,10 +18,10 @@ describe("太陽暦から世界樹歴への変換", () => {
     [{ year: 2020, month: 2, day: 28 }, "天牛ノ月 3 日"],
     [{ year: 2020, month: 2, day: 29 }, "天牛ノ月 3 日"],
     [{ year: 2020, month: 3, day: 1 }, "天牛ノ月 4 日"],
-    [{ year: 2020, month: 12, day: 31 }, "鬼乎ノ日 1 日"],
+    [{ year: 2020, month: 12, day: 31 }, "鬼乎ノ日"],
     [{ year: 2026, month: 12, day: 16 }, "怒猪ノ月 14 日"],
     [{ year: 2026, month: 12, day: 30 }, "怒猪ノ月 28 日"],
-    [{ year: 2026, month: 12, day: 31 }, "鬼乎ノ日 1 日"],
+    [{ year: 2026, month: 12, day: 31 }, "鬼乎ノ日"],
   ] as const)(
     "受け入れ例の太陽暦 %o のとき、世界樹歴へ変換すると、%s になる",
     (solar, expected) => {
@@ -208,7 +208,7 @@ describe("月名と月色", () => {
       "text-[#3B7C92]",
       "text-[#3A7B8D]",
       "text-[#3B7D8C]",
-      "text-[#E30D73]",
+      "text-[#A8436F]",
     ]);
     // ホバー地はアクセント色を薄くした色。鬼乎ノ日は赤系
     expect(hoverColors).toEqual([
@@ -225,7 +225,7 @@ describe("月名と月色", () => {
       "hover:bg-[#87D8F3]/15",
       "hover:bg-[#88DCF3]/15",
       "hover:bg-[#88DAED]/15",
-      "hover:bg-[#F05A9C]/12",
+      "hover:bg-[#A8436F]/12",
     ]);
     // ルビは SQ 用語辞典の読み (出典は『世界樹の迷宮IV』公式マスターズガイド)
     expect(readings).toEqual([
@@ -286,7 +286,7 @@ describe("基準日の往復", () => {
     },
   );
 
-  test("基準日があるとき、月送りすると、移動先の月の初日が基準日になる", () => {
+  test("基準日があるとき、月送りすると、移動先の月の半ばの日が基準日になる", () => {
     // Given
     const cases = [
       {
@@ -316,17 +316,17 @@ describe("基準日の往復", () => {
       {
         year: 2027,
         month: 1,
-        day: 1,
+        day: 14,
       },
       {
         year: 2025,
         month: 12,
-        day: 3,
+        day: 16,
       },
       {
         year: 2027,
         month: 1,
-        day: 1,
+        day: 15,
       },
     ]);
   });
