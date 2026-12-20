@@ -2,10 +2,12 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { EtrianMonthName } from "@/components/etrian-month-name";
 import { Button } from "@/components/ui/button";
 import {
   displayMonthForAnchor,
   etrianMonthColorClass,
+  etrianMonthHoverBackgroundClass,
   etrianMonthName,
   etrianToSolar,
   formatEtrianDate,
@@ -24,9 +26,17 @@ const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
 type CalendarCell = {
   key: string;
   primaryLabel: string;
+  primaryColorClass?: string;
   secondaryLabel: string;
+  // 対応日を 2 行で見せる場合の行。読み上げは secondaryLabel の 1 行で保つ
+  secondaryLines?: readonly string[];
   secondaryColorClass?: string;
+  // ホバー地はその日が属する世界樹歴の月の薄い月色
+  hoverBackgroundClass: string;
   solarDate: SolarDate;
+  // 前後の月の日は薄く表示し、今日の強調も付けない
+  isAdjacentMonth?: boolean;
+  adjacentLabel?: string;
 };
 
 function toSolarDate(date: Date): SolarDate {
@@ -56,8 +66,21 @@ function solarBasisCells(year: number, month: number): CalendarCell[] {
     return {
       key: `solar-${solarDate.day}`,
       primaryLabel: String(solarDate.day),
-      secondaryLabel: formatEtrianDate(etrianDate),
+      primaryColorClass:
+        etrianDate.month === "year-end"
+          ? etrianMonthColorClass(etrianDate.month)
+          : undefined,
+      // 鬼乎ノ日は 1 日しかないため「1 日」は付けない
+      secondaryLabel:
+        etrianDate.month === "year-end"
+          ? etrianMonthName(etrianDate.month)
+          : formatEtrianDate(etrianDate),
+      secondaryLines:
+        etrianDate.month === "year-end"
+          ? [etrianMonthName(etrianDate.month)]
+          : [etrianMonthName(etrianDate.month), `${etrianDate.day} 日`],
       secondaryColorClass: etrianMonthColorClass(etrianDate.month),
+      hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
       solarDate,
     };
   });
@@ -81,6 +104,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
       key: `etrian-${day}`,
       primaryLabel: String(day),
       secondaryLabel: formatSolarDate(solarDate),
+      hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
       solarDate,
     });
     if (month === 3 && day === 3 && isLeapYear(year)) {
@@ -92,6 +116,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
         key: "etrian-3-second",
         primaryLabel: String(day),
         secondaryLabel: formatSolarDate(secondSolarDate),
+        hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
         solarDate: secondSolarDate,
       });
     }
@@ -101,12 +126,311 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
     cells.push({
       key: "etrian-year-end",
       primaryLabel: etrianMonthName("year-end"),
+      primaryColorClass: etrianMonthColorClass("year-end"),
       secondaryLabel: formatSolarDate(solarDate),
       secondaryColorClass: etrianMonthColorClass("year-end"),
+      hoverBackgroundClass: etrianMonthHoverBackgroundClass("year-end"),
       solarDate,
     });
   }
   return cells;
+}
+
+function addSolarDays(date: SolarDate, delta: number): SolarDate {
+  return toSolarDate(new Date(date.year, date.month - 1, date.day + delta));
+}
+
+/**
+ * 前後の月のセルを作る。当月の前後の空きを埋めて常に 6 週分にし、
+ * 主の日付と対応日を薄く表示する。太陽暦の日付の連続で作るため、
+ * 鬼乎ノ日や閏年も暦変換どおりに並ぶ。
+ *
+ * @param anchorDate - 当月の端の日 (前月側は初日、翌月側は末日)
+ * @param count - 作るセル数
+ * @param direction - 前月側か翌月側か
+ * @param basis - 表示基準
+ * @returns セルの並び
+ */
+function adjacentCells(
+  anchorDate: SolarDate,
+  count: number,
+  direction: "previous" | "next",
+  basis: CalendarBasis,
+): CalendarCell[] {
+  const label = direction === "previous" ? "前月" : "翌月";
+  return Array.from({ length: count }, (_, index) => {
+    const offset = direction === "previous" ? index - count : index + 1;
+    const solarDate = addSolarDays(anchorDate, offset);
+    const etrianDate = solarToEtrian(solarDate);
+    const isYearEnd = etrianDate.month === "year-end";
+    if (basis === "solar") {
+      return {
+        key: `${direction}-${solarDate.year}-${solarDate.month}-${solarDate.day}`,
+        primaryLabel: String(solarDate.day),
+        primaryColorClass: isYearEnd
+          ? "text-[#E30D73]/40"
+          : "text-muted-foreground/50",
+        secondaryLabel: isYearEnd
+          ? `${label} ${etrianMonthName(etrianDate.month)}`
+          : `${label} ${formatEtrianDate(etrianDate)}`,
+        secondaryLines: isYearEnd
+          ? [etrianMonthName(etrianDate.month)]
+          : [etrianMonthName(etrianDate.month), `${etrianDate.day} 日`],
+        secondaryColorClass: isYearEnd
+          ? "text-[#E30D73]/40"
+          : "text-muted-foreground/50",
+        hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
+        solarDate,
+        isAdjacentMonth: true,
+        adjacentLabel: label,
+      };
+    }
+    return {
+      key: `${direction}-${solarDate.year}-${solarDate.month}-${solarDate.day}`,
+      primaryLabel: isYearEnd
+        ? etrianMonthName("year-end")
+        : String(etrianDate.day),
+      primaryColorClass: isYearEnd
+        ? "text-[#E30D73]/40"
+        : "text-muted-foreground/50",
+      secondaryLabel: `${label} ${formatSolarDate(solarDate)}`,
+      secondaryColorClass: "text-muted-foreground/50",
+      hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
+      solarDate,
+      isAdjacentMonth: true,
+      adjacentLabel: label,
+    };
+  });
+}
+
+/**
+ * 日付セル 1 つ分の表示。
+ *
+ * @param props - セルの内容と今日
+ * @param props.cell - セルの内容
+ * @param props.today - 今日
+ * @returns セルの表示要素
+ */
+function CalendarCellView({
+  cell,
+  today,
+}: {
+  cell: CalendarCell;
+  today: Date;
+}) {
+  const isToday =
+    !cell.isAdjacentMonth &&
+    cell.solarDate.year === today.getFullYear() &&
+    cell.solarDate.month === today.getMonth() + 1 &&
+    cell.solarDate.day === today.getDate();
+  return (
+    <div
+      aria-current={isToday ? "date" : undefined}
+      className={cn(
+        "relative flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
+        cell.hoverBackgroundClass,
+        isToday &&
+          "border-b-[3px] border-sky-600 bg-sky-100 font-bold text-sky-950",
+      )}
+    >
+      <span
+        className={cn(
+          cell.primaryColorClass,
+          // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
+          cell.primaryLabel.length > 2 &&
+            "text-[12px] leading-tight whitespace-nowrap",
+        )}
+      >
+        {cell.primaryLabel}
+      </span>
+      {cell.secondaryLines ? (
+        <span
+          className={cn(
+            "flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight",
+            cell.secondaryColorClass ?? "text-muted-foreground",
+          )}
+        >
+          <span className="sr-only">{cell.secondaryLabel}</span>
+          {cell.secondaryLines.map((line) => (
+            <span key={line} aria-hidden="true" className="whitespace-nowrap">
+              {line}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span
+          className={cn(
+            "flex min-h-[25px] items-center text-[10px] leading-tight whitespace-nowrap",
+            cell.secondaryColorClass ?? "text-muted-foreground",
+          )}
+        >
+          {cell.isAdjacentMonth ? (
+            <>
+              <span className="sr-only">{cell.secondaryLabel}</span>
+              <span aria-hidden="true">
+                {cell.secondaryLabel.replace(`${cell.adjacentLabel} `, "")}
+              </span>
+            </>
+          ) : (
+            cell.secondaryLabel
+          )}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * 1 か月分のグリッド。曜日行と 6 週分のセルを描く。
+ *
+ * @param props - 表示する年月と基準、今日
+ * @param props.year - 表示する年
+ * @param props.month - 表示する月
+ * @param props.basis - 表示基準
+ * @param props.today - 今日
+ * @returns 月グリッドの表示要素
+ */
+function MonthGrid({
+  year,
+  month,
+  basis,
+  today,
+}: {
+  year: number;
+  month: number;
+  basis: CalendarBasis;
+  today: Date;
+}) {
+  const cells =
+    basis === "solar"
+      ? solarBasisCells(year, month)
+      : etrianBasisCells(year, month);
+  const firstCellDate = cells[0].solarDate;
+  const firstWeekday = new Date(
+    firstCellDate.year,
+    firstCellDate.month - 1,
+    firstCellDate.day,
+  ).getDay();
+  // 週数で高さが変わらないよう、常に 6 週分を前後の月の日で埋める
+  const allCells = [
+    ...adjacentCells(firstCellDate, firstWeekday, "previous", basis),
+    ...cells,
+    ...adjacentCells(
+      cells[cells.length - 1].solarDate,
+      42 - firstWeekday - cells.length,
+      "next",
+      basis,
+    ),
+  ];
+  return (
+    <div className="mt-3 grid grid-cols-7 text-center text-[15px]">
+      {WEEKDAYS.map((weekday) => (
+        <div key={weekday} className="pt-1 pb-2 text-xs text-muted-foreground">
+          {weekday}
+        </div>
+      ))}
+      {allCells.map((cell) => (
+        <CalendarCellView key={cell.key} cell={cell} today={today} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * 月の見出し。世界樹歴基準では月名にルビと月色を付ける。
+ *
+ * @param props - 表示する年月と基準
+ * @param props.year - 表示する年
+ * @param props.month - 表示する月
+ * @param props.basis - 表示基準
+ * @returns 見出しの表示要素
+ */
+function MonthHeading({
+  year,
+  month,
+  basis,
+}: {
+  year: number;
+  month: number;
+  basis: CalendarBasis;
+}) {
+  const heading =
+    basis === "solar"
+      ? `${year} 年 ${month} 月`
+      : `${year} 年 ${etrianMonthName(month as EtrianMonth)}`;
+  return (
+    <h2
+      aria-label={basis === "etrian" ? heading : undefined}
+      className="flex h-[34px] items-end justify-center gap-[0.25em] border-b-[3px] border-sky-200 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950"
+    >
+      {basis === "etrian" ? (
+        <>
+          <span aria-hidden="true">{year} 年</span>
+          <span className={etrianMonthColorClass(month as EtrianMonth)}>
+            <EtrianMonthName month={month as EtrianMonth} />
+          </span>
+        </>
+      ) : (
+        heading
+      )}
+    </h2>
+  );
+}
+
+/**
+ * 表示基準の切り替え。色は原作の ITEM / SKILL メニューのティールと
+ * 水色を使い、2 つの簡素なピル型ボタンを濃い紺の地で包んで
+ * 一つの塊にする。未選択は深いティール地に水色文字、選択中は
+ * 明るい水色地に濃い文字で反転させ、大きさは両状態で固定して
+ * 押したときに動かないようにする。
+ *
+ * @param props - 現在の基準と切り替え時の処理
+ * @param props.basis - 現在の表示基準
+ * @param props.onChange - 基準を切り替えたときの処理
+ * @returns 切り替えボタンの表示要素
+ */
+function BasisSwitch({
+  basis,
+  onChange,
+}: {
+  basis: CalendarBasis;
+  onChange: (nextBasis: CalendarBasis) => void;
+}) {
+  const buttonClass = (selected: boolean) =>
+    cn(
+      "h-9 flex-1 rounded-full px-5 text-[15px] font-bold",
+      selected
+        ? "bg-[#8FE0E8] text-[#06333B] hover:bg-[#A5EAF0] hover:text-[#06333B]"
+        : "bg-[#146961] text-[#A8E6EC] hover:bg-[#1B7D72] hover:text-white",
+    );
+  return (
+    <div
+      role="group"
+      aria-label="表示基準"
+      className="flex w-full max-w-[18rem] justify-center gap-2 rounded-full bg-[#0A2348] p-1 shadow-sm"
+    >
+      <Button
+        type="button"
+        variant={basis === "solar" ? "default" : "ghost"}
+        size="sm"
+        className={buttonClass(basis === "solar")}
+        aria-pressed={basis === "solar"}
+        onClick={() => onChange("solar")}
+      >
+        太陽暦
+      </Button>
+      <Button
+        type="button"
+        variant={basis === "etrian" ? "default" : "ghost"}
+        size="sm"
+        className={buttonClass(basis === "etrian")}
+        aria-pressed={basis === "etrian"}
+        onClick={() => onChange("etrian")}
+      >
+        世界樹歴
+      </Button>
+    </div>
+  );
 }
 
 /**
@@ -149,31 +473,24 @@ export function MonthCalendar() {
   }, []);
 
   if (today === null || anchor === null || basis === null) {
-    return <div aria-hidden="true" className="min-h-80 w-full max-w-md" />;
+    return (
+      <div
+        aria-hidden="true"
+        className="min-h-[34.125rem] w-full border-t-4 border-sky-200 bg-card"
+      />
+    );
   }
 
   const { year, month } = displayMonthForAnchor(anchor, basis);
-  const cells =
-    basis === "solar"
-      ? solarBasisCells(year, month)
-      : etrianBasisCells(year, month);
-  const firstCellDate = cells[0].solarDate;
-  const firstWeekday = new Date(
-    firstCellDate.year,
-    firstCellDate.month - 1,
-    firstCellDate.day,
-  ).getDay();
-  const heading =
-    basis === "solar"
-      ? `${year} 年 ${month} 月`
-      : `${year} 年 ${etrianMonthName(month as EtrianMonth)}`;
 
   const handleMoveMonth = (delta: number) => {
     setAnchor((previous) =>
       previous === null ? previous : moveAnchorByMonth(previous, basis, delta),
     );
   };
-  const handleGoToday = () => setAnchor(toSolarDate(today));
+  const handleGoToday = () => {
+    setAnchor(toSolarDate(today));
+  };
   const handleChangeBasis = (nextBasis: CalendarBasis) => {
     setBasis(nextBasis);
     try {
@@ -184,30 +501,12 @@ export function MonthCalendar() {
   };
 
   return (
-    <section aria-label="月カレンダー" className="w-full max-w-md">
-      <div
-        role="group"
-        aria-label="表示基準"
-        className="mb-2 flex justify-center gap-1"
-      >
-        <Button
-          type="button"
-          variant={basis === "solar" ? "default" : "outline"}
-          size="sm"
-          aria-pressed={basis === "solar"}
-          onClick={() => handleChangeBasis("solar")}
-        >
-          太陽暦
-        </Button>
-        <Button
-          type="button"
-          variant={basis === "etrian" ? "default" : "outline"}
-          size="sm"
-          aria-pressed={basis === "etrian"}
-          onClick={() => handleChangeBasis("etrian")}
-        >
-          世界樹歴
-        </Button>
+    <section
+      aria-label="月カレンダー"
+      className="w-full border-t-4 border-sky-200 bg-card px-1 py-4 sm:px-4"
+    >
+      <div className="mb-4 flex justify-center">
+        <BasisSwitch basis={basis} onChange={handleChangeBasis} />
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center">
         <div className="flex items-center gap-1 justify-self-start">
@@ -215,25 +514,20 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="icon"
+            className="text-teal-800 hover:bg-teal-50 hover:text-teal-900"
             aria-label="前月"
             onClick={() => handleMoveMonth(-1)}
           >
             <ChevronLeft />
           </Button>
         </div>
-        <h2
-          className={cn(
-            "text-center text-lg font-bold",
-            basis === "etrian" && etrianMonthColorClass(month as EtrianMonth),
-          )}
-        >
-          {heading}
-        </h2>
+        <MonthHeading year={year} month={month} basis={basis} />
         <div className="flex items-center gap-1 justify-self-end">
           <Button
             type="button"
             variant="ghost"
             size="sm"
+            className="text-[15px] text-teal-800 hover:bg-teal-50 hover:text-teal-900"
             onClick={handleGoToday}
           >
             今日
@@ -242,6 +536,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="icon"
+            className="text-teal-800 hover:bg-teal-50 hover:text-teal-900"
             aria-label="次月"
             onClick={() => handleMoveMonth(1)}
           >
@@ -249,42 +544,7 @@ export function MonthCalendar() {
           </Button>
         </div>
       </div>
-      <div className="mt-2 grid grid-cols-7 text-center text-sm">
-        {WEEKDAYS.map((weekday) => (
-          <div key={weekday} className="py-1 text-muted-foreground">
-            {weekday}
-          </div>
-        ))}
-        {Array.from({ length: firstWeekday }, (_, index) => (
-          <div key={`blank-${index}`} aria-hidden="true" />
-        ))}
-        {cells.map((cell) => {
-          const isToday =
-            cell.solarDate.year === today.getFullYear() &&
-            cell.solarDate.month === today.getMonth() + 1 &&
-            cell.solarDate.day === today.getDate();
-          return (
-            <div
-              key={cell.key}
-              aria-current={isToday ? "date" : undefined}
-              className={cn(
-                "flex min-h-12 flex-col items-center justify-center rounded-md py-1",
-                isToday && "bg-accent font-bold ring-1 ring-ring",
-              )}
-            >
-              <span>{cell.primaryLabel}</span>
-              <span
-                className={cn(
-                  "text-[10px] leading-tight",
-                  cell.secondaryColorClass ?? "text-muted-foreground",
-                )}
-              >
-                {cell.secondaryLabel}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      <MonthGrid year={year} month={month} basis={basis} today={today} />
     </section>
   );
 }
