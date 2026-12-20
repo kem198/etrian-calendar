@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { EtrianMonthName } from "@/components/etrian-month-name";
 import { Button } from "@/components/ui/button";
 import {
   displayMonthForAnchor,
@@ -24,6 +25,7 @@ const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
 type CalendarCell = {
   key: string;
   primaryLabel: string;
+  primaryColorClass?: string;
   secondaryLabel: string;
   // 対応日を 2 行で見せる場合の行。読み上げは secondaryLabel の 1 行で保つ
   secondaryLines?: readonly [string, string];
@@ -58,6 +60,10 @@ function solarBasisCells(year: number, month: number): CalendarCell[] {
     return {
       key: `solar-${solarDate.day}`,
       primaryLabel: String(solarDate.day),
+      primaryColorClass:
+        etrianDate.month === "year-end"
+          ? etrianMonthColorClass(etrianDate.month)
+          : undefined,
       secondaryLabel: formatEtrianDate(etrianDate),
       secondaryLines: [
         etrianMonthName(etrianDate.month),
@@ -107,6 +113,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
     cells.push({
       key: "etrian-year-end",
       primaryLabel: etrianMonthName("year-end"),
+      primaryColorClass: etrianMonthColorClass("year-end"),
       secondaryLabel: formatSolarDate(solarDate),
       secondaryColorClass: etrianMonthColorClass("year-end"),
       solarDate,
@@ -194,6 +201,12 @@ export function MonthCalendar() {
     }
   };
 
+  // 基準切り替えは初代のメニュー色。選択中は黄色地、未選択は深いティール地
+  const basisButtonClass = (selected: boolean) =>
+    selected
+      ? "rounded-full border border-[#000320] bg-[#EDF461] px-4 text-[15px] text-[#000320] shadow-sm hover:bg-[#E2E84E] focus-visible:ring-[#146961]/60"
+      : "rounded-full border border-[#000320] bg-[#146961] px-4 text-[15px] text-cyan-100 hover:bg-[#1A7A70] hover:text-white focus-visible:ring-[#146961]/60";
+
   return (
     <section
       aria-label="月カレンダー"
@@ -202,17 +215,13 @@ export function MonthCalendar() {
       <div
         role="group"
         aria-label="表示基準"
-        className="mx-auto mb-4 flex w-fit justify-center gap-1 rounded-full border border-sky-200 bg-sky-50 p-1"
+        className="mx-auto mb-4 flex w-fit justify-center gap-1 rounded-full border-2 border-[#000320] bg-[#000320] p-1"
       >
         <Button
           type="button"
           variant={basis === "solar" ? "default" : "ghost"}
           size="sm"
-          className={
-            basis === "solar"
-              ? "rounded-full bg-sky-700 px-4 text-white shadow-sm hover:bg-sky-700/90"
-              : "rounded-full px-4 text-sky-900 hover:bg-sky-100"
-          }
+          className={basisButtonClass(basis === "solar")}
           aria-pressed={basis === "solar"}
           onClick={() => handleChangeBasis("solar")}
         >
@@ -222,11 +231,7 @@ export function MonthCalendar() {
           type="button"
           variant={basis === "etrian" ? "default" : "ghost"}
           size="sm"
-          className={
-            basis === "etrian"
-              ? "rounded-full bg-sky-700 px-4 text-white shadow-sm hover:bg-sky-700/90"
-              : "rounded-full px-4 text-sky-900 hover:bg-sky-100"
-          }
+          className={basisButtonClass(basis === "etrian")}
           aria-pressed={basis === "etrian"}
           onClick={() => handleChangeBasis("etrian")}
         >
@@ -239,7 +244,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="icon"
-            className="text-sky-800 hover:bg-sky-50"
+            className="text-teal-800 hover:bg-teal-50 hover:text-teal-900"
             aria-label="前月"
             onClick={() => handleMoveMonth(-1)}
           >
@@ -247,19 +252,27 @@ export function MonthCalendar() {
           </Button>
         </div>
         <h2
+          aria-label={basis === "etrian" ? heading : undefined}
           className={cn(
-            "border-b-[3px] border-sky-400 pb-1 text-center text-xl font-bold text-sky-950",
+            "border-b-[3px] border-sky-400 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950",
             basis === "etrian" && etrianMonthColorClass(month as EtrianMonth),
           )}
         >
-          {heading}
+          {basis === "etrian" ? (
+            <>
+              <span aria-hidden="true">{year} 年 </span>
+              <EtrianMonthName month={month as EtrianMonth} />
+            </>
+          ) : (
+            heading
+          )}
         </h2>
         <div className="flex items-center gap-1 justify-self-end">
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="text-sky-800 hover:bg-sky-50"
+            className="text-[15px] text-teal-800 hover:bg-teal-50 hover:text-teal-900"
             onClick={handleGoToday}
           >
             今日
@@ -268,7 +281,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="icon"
-            className="text-sky-800 hover:bg-sky-50"
+            className="text-teal-800 hover:bg-teal-50 hover:text-teal-900"
             aria-label="次月"
             onClick={() => handleMoveMonth(1)}
           >
@@ -276,7 +289,7 @@ export function MonthCalendar() {
           </Button>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-7 text-center text-sm">
+      <div className="mt-3 grid grid-cols-7 text-center text-[15px]">
         {WEEKDAYS.map((weekday) => (
           <div
             key={weekday}
@@ -303,7 +316,16 @@ export function MonthCalendar() {
                   "bg-sky-100 font-bold text-sky-950 ring-1 ring-sky-500 shadow-[inset_0_-3px_0_#0284c7]",
               )}
             >
-              <span>{cell.primaryLabel}</span>
+              <span
+                className={cn(
+                  cell.primaryColorClass,
+                  // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
+                  cell.primaryLabel.length > 2 &&
+                    "text-[12px] leading-tight whitespace-nowrap",
+                )}
+              >
+                {cell.primaryLabel}
+              </span>
               {cell.secondaryLines ? (
                 <span
                   aria-label={cell.secondaryLabel}
