@@ -12,7 +12,7 @@ const notoSansJP = Noto_Sans_JP({
 export const metadata: Metadata = {
   title: "冒険者の暦",
   description:
-    "世界樹の迷宮シリーズの暦と太陽暦を相互に確認・管理して遊べるウェブアプリ。",
+    "世界樹の迷宮シリーズの暦と太陽暦を相互に確認して遊べるウェブアプリ。",
 };
 
 /**
