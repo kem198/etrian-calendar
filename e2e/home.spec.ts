@@ -514,7 +514,7 @@ test("日時が 2026-12-19 16:49 のとき、無限スクロール表示を開�
   });
 });
 
-test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると、その月の薄い月色が付き、切り替えボタンはメニュー札の形になる", async ({
+test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると、その月の薄い月色が付き、切り替えボタンはピル型になる", async ({
   page,
 }) => {
   let todayBackgroundBefore = "";
@@ -536,7 +536,7 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
   });
 
   // Then
-  await test.step("期待: 怒猪ノ月の薄い月色が付き、今日の強調と切り替えのメニュー札が保たれる", async () => {
+  await test.step("期待: 怒猪ノ月の薄い月色が付き、今日の強調と切り替えのピル型が保たれる", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     const todayCell = calendar.locator('[aria-current="date"]');
     const backgroundOf = (cell: typeof todayCell) =>
@@ -573,28 +573,25 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
       .poll(() => backgroundOf(summonerCell))
       .not.toBe("rgba(0, 0, 0, 0)");
     expect(await backgroundOf(summonerCell)).not.toBe(todayBackground);
-    // 切り替えボタンは ITEM / SKILL のようなメニュー札の形になる
+    // 切り替えボタンは ITEM / SKILL の色で、形は簡素なピル型になる
     const solarButton = calendar.getByRole("button", { name: "太陽暦" });
     const etrianButton = calendar.getByRole("button", { name: "世界樹歴" });
     const buttonStyle = (button: typeof solarButton) =>
       button.evaluate((element) => {
         const style = getComputedStyle(element);
-        return [style.backgroundColor, style.clipPath, style.cursor];
+        return [
+          style.backgroundColor,
+          style.clipPath,
+          style.borderTopLeftRadius,
+          style.cursor,
+        ];
       });
     await expect
       .poll(() => buttonStyle(solarButton))
-      .toEqual([
-        "rgb(20, 105, 97)",
-        expect.stringContaining("polygon"),
-        "pointer",
-      ]);
+      .toEqual(["rgb(20, 105, 97)", "none", "9999px", "pointer"]);
     await expect
       .poll(() => buttonStyle(etrianButton))
-      .toEqual([
-        "rgb(143, 224, 232)",
-        expect.stringContaining("polygon"),
-        "pointer",
-      ]);
+      .toEqual(["rgb(143, 224, 232)", "none", "9999px", "pointer"]);
   });
 });
 
@@ -666,7 +663,7 @@ test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替え�
   });
 });
 
-test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、メニュー札の位置と大きさは変わらない", async ({
+test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、ピル型ボタンの位置と大きさは変わらない", async ({
   page,
 }) => {
   // Given
