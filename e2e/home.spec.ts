@@ -741,3 +741,54 @@ test("日時が 2026-12-19 16:49 のとき、月を送ったり基準を切り�
     expect(await headingBarColor()).not.toBe(etrianBarColor);
   });
 });
+
+test("日時が 2026-12-20 18:20 で幅が 320px のとき、世界樹歴基準へ切り替えると、対応日ラベルがセル内に収まる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 18:20 で、幅 320px で開いている", async () => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.clock.install({ time: new Date(2026, 11, 20, 18, 20, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 世界樹歴基準へ切り替える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // Then
+  await test.step("期待: 今日セルの対応日ラベルがセルからはみ出さない", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const todayCell = calendar.locator('[aria-current="date"]');
+    const cellBox = await todayCell.boundingBox();
+    const labelBox = await todayCell
+      .locator(":scope > span")
+      .nth(1)
+      .boundingBox();
+    expect(cellBox).not.toBeNull();
+    expect(labelBox).not.toBeNull();
+    if (cellBox && labelBox) {
+      expect(labelBox.x).toBeGreaterThanOrEqual(cellBox.x);
+      expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(
+        cellBox.x + cellBox.width,
+      );
+    }
+    const labelOverflow = await todayCell
+      .locator(":scope > span")
+      .nth(1)
+      .evaluate((element) => element.scrollWidth - element.clientWidth);
+    expect(labelOverflow).toBeLessThanOrEqual(0);
+    // ルビが見出しの上に切れずに出る
+    const headingBox = await calendar.getByRole("heading").boundingBox();
+    const switchBox = await calendar
+      .getByRole("group", { name: "表示基準" })
+      .boundingBox();
+    expect(headingBox).not.toBeNull();
+    expect(switchBox).not.toBeNull();
+    if (headingBox && switchBox) {
+      expect(headingBox.y).toBeGreaterThan(switchBox.y + switchBox.height);
+    }
+  });
+});
