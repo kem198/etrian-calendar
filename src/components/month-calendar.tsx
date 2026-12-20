@@ -613,7 +613,8 @@ export function MonthCalendar() {
           variant="ghost"
           size="sm"
           className={cn(
-            "h-9 shrink-0 rounded-full border border-current/25 px-2.5 text-sm font-bold sm:justify-self-end sm:text-[15px]",
+            // PC では枠を消す。右端の枠が重く見えて全体が中央揃えに見えないため
+            "h-9 shrink-0 rounded-full border border-current/25 px-2.5 text-sm font-bold sm:border-transparent sm:justify-self-end sm:text-[15px]",
             navButtonClass,
           )}
           onClick={handleGoToday}
