@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="frame-inner">
+      <rect x="8" y="10" width="48" height="44" rx="5" />
+    </clipPath>
+  </defs>
+  <rect x="5" y="7" width="54" height="50" rx="7" fill="#ffffff" />
+  <path d="M5 14a7 7 0 0 1 7-7h40a7 7 0 0 1 7 7v6H5Z" fill="#16a34a" />
+  <g clip-path="url(#frame-inner)">
+    <path
+      d="M32 52V42"
+      fill="none"
+      stroke="#166534"
+      stroke-linecap="round"
+      stroke-width="5"
+    />
+    <path d="M32 44c-8 0-15-6-16-15 9 0 15 6 16 15Z" fill="#22c55e" />
+    <path d="M32 44c8 0 15-6 16-15-9 0-15 6-16 15Z" fill="#15803d" />
+    <path d="M19 54a13 6 0 0 1 26 0Z" fill="#92400e" />
+  </g>
+  <rect
+    x="5"
+    y="7"
+    width="54"
+    height="50"
+    rx="7"
+    fill="none"
+    stroke="#166534"
+    stroke-width="5"
+  />
+</svg>
