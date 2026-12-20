@@ -50,7 +50,7 @@ export function Clock() {
     return (
       <header
         aria-hidden="true"
-        className="etrian-status-panel min-h-[9.890625rem]"
+        className="etrian-status-panel min-h-[7.3125rem] sm:min-h-[9.890625rem]"
       />
     );
   }
@@ -68,13 +68,13 @@ export function Clock() {
   const clockAccentColor = isYearEnd ? "#F7C6DD" : "#88DAED";
   return (
     <header
-      className={`etrian-status-panel flex flex-col items-center px-4 pt-7 pb-7 text-center text-white ${
+      className={`etrian-status-panel flex flex-col items-center px-4 pt-4 pb-4 text-center text-white sm:pt-7 sm:pb-7 ${
         isYearEnd ? "etrian-status-panel-year-end" : ""
       }`}
     >
       <h1 className="sr-only">冒険者の暦</h1>
       <p
-        className={`text-lg ${isYearEnd ? "text-[#F7C6DD]" : "text-white/85"}`}
+        className={`text-base sm:text-lg ${isYearEnd ? "text-[#F7C6DD]" : "text-white/85"}`}
       >
         <span>
           {now.getMonth() + 1} 月 {now.getDate()} 日 ({WEEKDAYS[now.getDay()]})
@@ -88,7 +88,7 @@ export function Clock() {
         </span>
       </p>
       <p
-        className={`mt-1 text-[35px] leading-[1.35] font-bold ${clockColorClass}`}
+        className={`mt-1 text-[28px] leading-[1.35] font-bold sm:text-[35px] ${clockColorClass}`}
       >
         <span className="sr-only">{formatEtrianDate(etrian)}</span>
         <span aria-hidden="true">
@@ -98,7 +98,7 @@ export function Clock() {
       </p>
       <div
         aria-hidden="true"
-        className="mx-auto mt-3 h-1 w-24 rounded-full"
+        className="mx-auto mt-2 h-1 w-24 rounded-full sm:mt-3"
         style={{ backgroundColor: clockAccentColor }}
       />
     </header>
