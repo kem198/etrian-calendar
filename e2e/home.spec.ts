@@ -514,7 +514,7 @@ test("日時が 2026-12-19 16:49 のとき、無限スクロール表示を開�
   });
 });
 
-test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると、その月の薄い月色が付き、切り替えボタンは濃い紺の塊に入る", async ({
+test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると、その月の薄い月色が付き、切り替えボタンはメニュー札の形になる", async ({
   page,
 }) => {
   let todayBackgroundBefore = "";
@@ -536,7 +536,7 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
   });
 
   // Then
-  await test.step("期待: 怒猪ノ月の薄い月色が付き、今日の強調と切り替えの塊が保たれる", async () => {
+  await test.step("期待: 怒猪ノ月の薄い月色が付き、今日の強調と切り替えのメニュー札が保たれる", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     const todayCell = calendar.locator('[aria-current="date"]');
     const backgroundOf = (cell: typeof todayCell) =>
@@ -573,16 +573,28 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
       .poll(() => backgroundOf(summonerCell))
       .not.toBe("rgba(0, 0, 0, 0)");
     expect(await backgroundOf(summonerCell)).not.toBe(todayBackground);
-    // 切り替えボタンは濃い紺のコンテナに包まれる
-    const basisGroup = calendar.getByRole("group", { name: "表示基準" });
+    // 切り替えボタンは ITEM / SKILL のようなメニュー札の形になる
+    const solarButton = calendar.getByRole("button", { name: "太陽暦" });
+    const etrianButton = calendar.getByRole("button", { name: "世界樹歴" });
+    const buttonStyle = (button: typeof solarButton) =>
+      button.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [style.backgroundColor, style.clipPath, style.cursor];
+      });
     await expect
-      .poll(() =>
-        basisGroup.evaluate((element) => {
-          const style = getComputedStyle(element);
-          return [style.backgroundColor, style.borderTopLeftRadius];
-        }),
-      )
-      .toEqual(["rgb(10, 35, 72)", "14px"]);
+      .poll(() => buttonStyle(solarButton))
+      .toEqual([
+        "rgb(20, 105, 97)",
+        expect.stringContaining("polygon"),
+        "pointer",
+      ]);
+    await expect
+      .poll(() => buttonStyle(etrianButton))
+      .toEqual([
+        "rgb(143, 224, 232)",
+        expect.stringContaining("polygon"),
+        "pointer",
+      ]);
   });
 });
 
@@ -651,5 +663,40 @@ test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替え�
         }),
       )
       .toBeGreaterThan(3);
+  });
+});
+
+test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、メニュー札の位置と大きさは変わらない", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 世界樹歴基準へ切り替える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const solarButton = calendar.getByRole("button", { name: "太陽暦" });
+    const etrianButton = calendar.getByRole("button", { name: "世界樹歴" });
+    const before = [
+      await solarButton.boundingBox(),
+      await etrianButton.boundingBox(),
+    ];
+    await etrianButton.click();
+    const after = [
+      await solarButton.boundingBox(),
+      await etrianButton.boundingBox(),
+    ];
+    expect(after).toEqual(before);
+  });
+
+  // Then
+  await test.step("期待: 選択中の色が入れ替わる", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("button", { name: "世界樹歴" }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 });
