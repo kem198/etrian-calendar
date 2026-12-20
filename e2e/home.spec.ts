@@ -406,3 +406,46 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
       .toBe("rgb(227, 13, 115)");
   });
 });
+
+test("日時が 2026-12-19 16:49 のとき、月を移動したり基準を切り替えたりしても、カレンダーの高さは変わらない", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 前後の月の日を確認し、週数の違う月へ移動して基準を切り替える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(calendar.getByLabel(/前月/).first()).toBeVisible();
+    await expect(calendar.getByLabel(/翌月/).first()).toBeVisible();
+    const height = await calendar.evaluate(
+      (element) => element.getBoundingClientRect().height,
+    );
+    await calendar.getByRole("button", { name: "次月" }).click();
+    await calendar.getByRole("button", { name: "次月" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2027 年 2 月/ }),
+    ).toBeVisible();
+    await expect
+      .poll(() =>
+        calendar.evaluate((element) => element.getBoundingClientRect().height),
+      )
+      .toBe(height);
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+    await expect
+      .poll(() =>
+        calendar.evaluate((element) => element.getBoundingClientRect().height),
+      )
+      .toBe(height);
+  });
+
+  // Then
+  await test.step("期待: 高さが変わらず、前後の月の日も表示される", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(calendar.getByLabel(/前月/).first()).toBeVisible();
+    await expect(calendar.getByLabel(/翌月/).first()).toBeVisible();
+  });
+});
