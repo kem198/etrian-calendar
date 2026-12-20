@@ -2,8 +2,6 @@ import { describe, expect, test } from "vitest";
 import {
   displayMonthForAnchor,
   etrianMonthColorClass,
-  etrianMonthAccentColor,
-  etrianMonthColorClassOnDark,
   etrianMonthHoverBackgroundClass,
   etrianMonthName,
   etrianMonthReading,
@@ -173,10 +171,6 @@ describe("月名と月色", () => {
     // When
     const names = months.map((month) => etrianMonthName(month));
     const colors = months.map((month) => etrianMonthColorClass(month));
-    const darkColors = months.map((month) =>
-      etrianMonthColorClassOnDark(month),
-    );
-    const accentColors = months.map((month) => etrianMonthAccentColor(month));
     const readings = months.map((month) => etrianMonthReading(month));
     const hoverColors = months.map((month) =>
       etrianMonthHoverBackgroundClass(month),
@@ -215,38 +209,6 @@ describe("月名と月色", () => {
       "text-[#3A7B8D]",
       "text-[#3B7D8C]",
       "text-[#E30D73]",
-    ]);
-    expect(darkColors).toEqual([
-      "text-[#6FD2C8]",
-      "text-[#80D8AF]",
-      "text-[#89F3B4]",
-      "text-[#90F8AF]",
-      "text-[#9AEC57]",
-      "text-[#8AE755]",
-      "text-[#A0EB57]",
-      "text-[#F3B942]",
-      "text-[#E1B042]",
-      "text-[#DFB547]",
-      "text-[#87D8F3]",
-      "text-[#88DCF3]",
-      "text-[#88DAED]",
-      "text-[#F05A9C]",
-    ]);
-    expect(accentColors).toEqual([
-      "#6FD2C8",
-      "#80D8AF",
-      "#89F3B4",
-      "#90F8AF",
-      "#9AEC57",
-      "#8AE755",
-      "#A0EB57",
-      "#F3B942",
-      "#E1B042",
-      "#DFB547",
-      "#87D8F3",
-      "#88DCF3",
-      "#88DAED",
-      "#F05A9C",
     ]);
     // ホバー地はアクセント色を薄くした色。鬼乎ノ日は赤系
     expect(hoverColors).toEqual([
@@ -291,14 +253,10 @@ describe("月名と月色", () => {
     // When
     const getName = () => etrianMonthName(month);
     const getColor = () => etrianMonthColorClass(month);
-    const getDarkColor = () => etrianMonthColorClassOnDark(month);
-    const getAccentColor = () => etrianMonthAccentColor(month);
 
     // Then
     expect(getName).toThrow(RangeError);
     expect(getColor).toThrow(RangeError);
-    expect(getDarkColor).toThrow(RangeError);
-    expect(getAccentColor).toThrow(RangeError);
   });
 });
 
