@@ -46,8 +46,8 @@ export function Clock() {
   // 時計部は月色で変えず怒猪ノ月の色で固定し、鬼乎ノ日だけ
   // 背景と文字を含めたパネル全体を鬼乎色にする
   const isYearEnd = etrian.month === "year-end";
-  const clockColorClass = isYearEnd ? "text-[#F05A9C]" : "text-[#88DAED]";
-  const clockAccentColor = isYearEnd ? "#F05A9C" : "#88DAED";
+  const clockColorClass = isYearEnd ? "text-[#F7C6DD]" : "text-[#88DAED]";
+  const clockAccentColor = isYearEnd ? "#F7C6DD" : "#88DAED";
   return (
     <header
       className={`etrian-status-panel flex flex-col items-center px-4 pt-7 pb-7 text-center text-white ${
@@ -56,12 +56,14 @@ export function Clock() {
     >
       <h1 className="sr-only">冒険者の暦</h1>
       <p
-        className={`text-lg ${isYearEnd ? "text-[#FFD7E8]" : "text-white/85"}`}
+        className={`text-lg ${isYearEnd ? "text-[#F7C6DD]" : "text-white/85"}`}
       >
         <span>
           {now.getMonth() + 1} 月 {now.getDate()} 日 ({WEEKDAYS[now.getDay()]})
         </span>
-        <span className="ml-[10px] text-white tabular-nums">
+        <span
+          className={`ml-[10px] tabular-nums ${isYearEnd ? "text-[#F7C6DD]" : "text-white"}`}
+        >
           {pad2(now.getHours())}
           <span className={isColonVisible ? undefined : "opacity-0"}>:</span>
           {pad2(now.getMinutes())}

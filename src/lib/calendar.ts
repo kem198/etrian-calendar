@@ -131,9 +131,9 @@ const ETRIAN_MONTHS = [
     month: "year-end",
     name: "鬼乎ノ日",
     reading: "ものか",
-    colorClass: "text-[#E30D73]",
-    barClass: "bg-[#E30D73]",
-    hoverBackgroundClass: "hover:bg-[#F05A9C]/12",
+    colorClass: "text-[#A8436F]",
+    barClass: "bg-[#A8436F]",
+    hoverBackgroundClass: "hover:bg-[#A8436F]/12",
   },
 ] as const satisfies readonly {
   month: EtrianMonth;
@@ -339,7 +339,7 @@ export function etrianMonthColorClass(month: EtrianMonth): string {
 
 /**
  * 月の見出し下バーの色クラスを返す。文字色と同じ濃い月色を使い、
- * 淡い月でもバーが埋もれないようにする。鬼乎ノ日は赤になる。
+ * 淡い月でもバーが埋もれないようにする。鬼乎ノ日は E6 トーンのくすんだピンクになる。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns Tailwind の背景色クラス名
@@ -426,7 +426,7 @@ export function etrianMonthReading(month: EtrianMonth): string {
 
 /**
  * 日付セルにホバーしたときの背景色クラスを返す。アクセント色を
- * 薄めた色で、鬼乎ノ日は赤系になる。
+ * 薄めた色で、鬼乎ノ日は E6 トーンのくすんだピンク系になる。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns Tailwind のホバー背景色クラス名

@@ -176,7 +176,7 @@ function adjacentCells(
         key: `${direction}-${solarDate.year}-${solarDate.month}-${solarDate.day}`,
         primaryLabel: String(solarDate.day),
         primaryColorClass: isYearEnd
-          ? "text-[#E30D73]/40"
+          ? "text-[#A8436F]/40"
           : "text-muted-foreground/50",
         secondaryLabel: isYearEnd
           ? `${label} ${etrianMonthName(etrianDate.month)}`
@@ -185,7 +185,7 @@ function adjacentCells(
           ? [etrianMonthName(etrianDate.month)]
           : [etrianMonthName(etrianDate.month), `${etrianDate.day} 日`],
         secondaryColorClass: isYearEnd
-          ? "text-[#E30D73]/40"
+          ? "text-[#A8436F]/40"
           : "text-muted-foreground/50",
         hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
         solarDate,
@@ -199,7 +199,7 @@ function adjacentCells(
         ? etrianMonthName("year-end")
         : String(etrianDate.day),
       primaryColorClass: isYearEnd
-        ? "text-[#E30D73]/40"
+        ? "text-[#A8436F]/40"
         : "text-muted-foreground/50",
       secondaryLabel: `${label} ${formatSolarDate(solarDate)}`,
       secondaryLines: [`${solarDate.month} 月`, `${solarDate.day} 日`],
@@ -232,14 +232,19 @@ function CalendarCellView({
     cell.solarDate.year === today.getFullYear() &&
     cell.solarDate.month === today.getMonth() + 1 &&
     cell.solarDate.day === today.getDate();
+  const isYearEnd = solarToEtrian(cell.solarDate).month === "year-end";
   return (
     <div
       aria-current={isToday ? "date" : undefined}
       className={cn(
         "relative flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
         cell.hoverBackgroundClass,
-        // 今日の強調は淡い地色と太字と下バーだけにし、枠や影は付けない
-        isToday && "bg-sky-100 font-bold text-sky-950",
+        // 今日の強調は淡い地色と太字だけにし、枠や影や下バーは付けない。
+        // 鬼乎ノ日が今日のときは E6 トーンに揃える
+        isToday &&
+          (isYearEnd
+            ? "bg-[#F7C6DD]/50 font-bold text-[#6B1038]"
+            : "bg-sky-100 font-bold text-sky-950"),
       )}
     >
       <span
@@ -285,15 +290,6 @@ function CalendarCellView({
           )}
         </span>
       )}
-      {isToday ? (
-        <span
-          aria-hidden="true"
-          className={cn(
-            // 今日の下バーは月によらず元の空色で固定する
-            "absolute inset-x-2 bottom-1 h-[3px] rounded-full bg-sky-600",
-          )}
-        />
-      ) : null}
     </div>
   );
 }
@@ -427,27 +423,37 @@ function MonthHeading({
 function BasisSwitch({
   basis,
   onChange,
+  isYearEnd,
 }: {
   basis: CalendarBasis;
   onChange: (nextBasis: CalendarBasis) => void;
+  isYearEnd: boolean;
 }) {
   const buttonClass = (selected: boolean) =>
     cn(
       "relative z-10 h-9 flex-1 cursor-pointer rounded-full bg-transparent px-5 text-[15px] font-bold",
       selected
-        ? "text-[#06333B] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#06333B]"
-        : "text-[#A8E6EC]/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-white",
+        ? isYearEnd
+          ? "text-[#6B1038] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#6B1038]"
+          : "text-[#06333B] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#06333B]"
+        : isYearEnd
+          ? "text-[#F7C6DD]/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-[#F7C6DD]"
+          : "text-[#A8E6EC]/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-white",
     );
   return (
     <div
       role="group"
       aria-label="表示基準"
-      className="relative flex w-full max-w-[18rem] justify-center gap-1 rounded-full bg-[#0A2348] p-1 shadow-sm"
+      className={cn(
+        "relative flex w-full max-w-[18rem] justify-center gap-1 rounded-full p-1 shadow-sm",
+        isYearEnd ? "bg-[#6B1038]" : "bg-[#0A2348]",
+      )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-1 left-1 w-[calc(50%_-_0.375rem)] rounded-full bg-[#8FE0E8] transition-transform duration-200 motion-reduce:transition-none",
+          "absolute inset-y-1 left-1 w-[calc(50%_-_0.375rem)] rounded-full transition-transform duration-200 motion-reduce:transition-none",
+          isYearEnd ? "bg-[#F7C6DD]" : "bg-[#8FE0E8]",
           basis === "etrian"
             ? "translate-x-[calc(100%_+_0.25rem)]"
             : "translate-x-0",
@@ -526,6 +532,11 @@ export function MonthCalendar() {
   }
 
   const { year, month } = displayMonthForAnchor(anchor, basis);
+  // 今日が鬼乎ノ日の日は、切り替えや操作ボタンも E6 トーンに揃える
+  const isYearEndToday = solarToEtrian(toSolarDate(today)).month === "year-end";
+  const navButtonClass = isYearEndToday
+    ? "cursor-pointer text-[#A8436F] [&:not(:disabled)]:hover:bg-[#F7C6DD]/40 [&:not(:disabled)]:hover:text-[#6B1038]"
+    : "cursor-pointer text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900";
 
   const handleMoveMonth = (delta: number) => {
     setAnchor((previous) =>
@@ -547,10 +558,17 @@ export function MonthCalendar() {
   return (
     <section
       aria-label="月カレンダー"
-      className="w-full border-t-4 border-sky-200 bg-card px-2 py-5 sm:px-4"
+      className={cn(
+        "w-full border-t-4 bg-card px-2 py-5 sm:px-4",
+        isYearEndToday ? "border-[#A8436F]" : "border-sky-200",
+      )}
     >
       <div className="mb-5 flex justify-center">
-        <BasisSwitch basis={basis} onChange={handleChangeBasis} />
+        <BasisSwitch
+          basis={basis}
+          onChange={handleChangeBasis}
+          isYearEnd={isYearEndToday}
+        />
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center">
         <div className="flex items-center gap-1 justify-self-start">
@@ -558,7 +576,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="icon"
-            className="cursor-pointer text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900"
+            className={navButtonClass}
             aria-label="前月"
             onClick={() => handleMoveMonth(-1)}
           >
@@ -571,7 +589,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="sm"
-            className="cursor-pointer text-[15px] font-bold text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900"
+            className={cn("text-[15px] font-bold", navButtonClass)}
             onClick={handleGoToday}
           >
             今日
@@ -580,7 +598,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="icon"
-            className="cursor-pointer text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900"
+            className={navButtonClass}
             aria-label="次月"
             onClick={() => handleMoveMonth(1)}
           >
