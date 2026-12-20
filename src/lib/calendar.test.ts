@@ -5,6 +5,7 @@ import {
   etrianMonthAccentColor,
   etrianMonthColorClassOnDark,
   etrianMonthName,
+  etrianMonthPanelBackgroundColor,
   etrianToSolar,
   formatEtrianDate,
   moveAnchorByMonth,
@@ -175,6 +176,9 @@ describe("月名と月色", () => {
       etrianMonthColorClassOnDark(month),
     );
     const accentColors = months.map((month) => etrianMonthAccentColor(month));
+    const panelBackgroundColors = months.map((month) =>
+      etrianMonthPanelBackgroundColor(month),
+    );
 
     // Then
     expect(names).toEqual([
@@ -242,6 +246,23 @@ describe("月名と月色", () => {
       "#88DCF3",
       "#88DAED",
       "#F05A9C",
+    ]);
+    // 上部パネルの背景は画像の背景色。春は pink に合う濃い色にする
+    expect(panelBackgroundColors).toEqual([
+      "#0F4B87",
+      "#4A2438",
+      "#4A2438",
+      "#4A2438",
+      "#05554B",
+      "#05554B",
+      "#05554B",
+      "#4B3C0F",
+      "#4B3C0F",
+      "#4B3C0F",
+      "#23323F",
+      "#23323F",
+      "#23323F",
+      "#2A1C21",
     ]);
   });
 
