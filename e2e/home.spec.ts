@@ -380,6 +380,12 @@ test("トップページを開くと、favicon の link が出る", async ({ pag
     const response = await page.request.get(href as string);
     expect(response.ok()).toBe(true);
     expect(response.headers()["content-type"]).toContain("image/svg+xml");
+    // 外側の枠は画面の濃い紺にそろえ、若葉と土の色はそのままにする
+    const svg = await response.text();
+    expect(svg).toContain("#0A2348");
+    expect(svg).not.toContain("#16a34a");
+    expect(svg).toContain("#22c55e");
+    expect(svg).toContain("#92400e");
   });
 });
 
