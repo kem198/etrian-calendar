@@ -105,6 +105,8 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
       key: `etrian-${day}`,
       primaryLabel: String(day),
       secondaryLabel: formatSolarDate(solarDate),
+      // スマホ幅で隣セルと接しないよう月と日で 2 行にする
+      secondaryLines: [`${solarDate.month} 月`, `${solarDate.day} 日`],
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
       solarDate,
     });
@@ -117,6 +119,10 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
         key: "etrian-3-second",
         primaryLabel: String(day),
         secondaryLabel: formatSolarDate(secondSolarDate),
+        secondaryLines: [
+          `${secondSolarDate.month} 月`,
+          `${secondSolarDate.day} 日`,
+        ],
         hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
         solarDate: secondSolarDate,
       });
@@ -129,6 +135,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
       primaryLabel: etrianMonthName("year-end"),
       primaryColorClass: etrianMonthColorClass("year-end"),
       secondaryLabel: formatSolarDate(solarDate),
+      secondaryLines: [`${solarDate.month} 月`, `${solarDate.day} 日`],
       secondaryColorClass: etrianMonthColorClass("year-end"),
       hoverBackgroundClass: etrianMonthHoverBackgroundClass("year-end"),
       solarDate,
@@ -195,6 +202,7 @@ function adjacentCells(
         ? "text-[#E30D73]/40"
         : "text-muted-foreground/50",
       secondaryLabel: `${label} ${formatSolarDate(solarDate)}`,
+      secondaryLines: [`${solarDate.month} 月`, `${solarDate.day} 日`],
       secondaryColorClass: "text-muted-foreground/50",
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
       solarDate,
@@ -333,9 +341,12 @@ function MonthGrid({
     ),
   ];
   return (
-    <div className="mt-3 grid grid-cols-7 text-center text-[15px]">
+    <div className="mt-4 grid grid-cols-7 text-center text-[15px]">
       {WEEKDAYS.map((weekday) => (
-        <div key={weekday} className="pt-1 pb-2 text-xs text-muted-foreground">
+        <div
+          key={weekday}
+          className="pt-1 pb-2.5 text-xs text-muted-foreground"
+        >
           {weekday}
         </div>
       ))}
@@ -378,7 +389,7 @@ function MonthHeading({
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
-      className="relative flex h-[34px] items-end justify-center gap-[0.25em] pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950"
+      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-1.5 text-center text-[20px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:text-[22px]"
     >
       {basis === "etrian" ? (
         <>
@@ -509,7 +520,7 @@ export function MonthCalendar() {
     return (
       <div
         aria-hidden="true"
-        className="min-h-[34.125rem] w-full border-t-4 border-sky-200 bg-card"
+        className="min-h-[35.5rem] w-full border-t-4 border-sky-200 bg-card"
       />
     );
   }
@@ -536,9 +547,9 @@ export function MonthCalendar() {
   return (
     <section
       aria-label="月カレンダー"
-      className="w-full border-t-4 border-sky-200 bg-card px-1 py-4 sm:px-4"
+      className="w-full border-t-4 border-sky-200 bg-card px-2 py-5 sm:px-4"
     >
-      <div className="mb-4 flex justify-center">
+      <div className="mb-5 flex justify-center">
         <BasisSwitch basis={basis} onChange={handleChangeBasis} />
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center">
