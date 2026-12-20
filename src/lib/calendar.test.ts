@@ -199,13 +199,12 @@ describe("月名と月色", () => {
       "怒猪ノ月",
       "鬼乎ノ日",
     ]);
-    // 春 3 月は画像色を採用せず現行 pink を維持し、それ以外は
-    // Fandom 各月画像から抽出した色を土台にする
+    // 春 3 月も含め、Fandom 各月画像から抽出した色を土台にする
     expect(colors).toEqual([
       "text-[#318078]",
-      "text-pink-500",
-      "text-pink-500",
-      "text-pink-500",
+      "text-[#398160]",
+      "text-[#368355]",
+      "text-[#38834E]",
       "text-[#49811C]",
       "text-[#41811C]",
       "text-[#4D801C]",
@@ -219,9 +218,9 @@ describe("月名と月色", () => {
     ]);
     expect(darkColors).toEqual([
       "text-[#6FD2C8]",
-      "text-pink-300",
-      "text-pink-300",
-      "text-pink-300",
+      "text-[#80D8AF]",
+      "text-[#89F3B4]",
+      "text-[#90F8AF]",
       "text-[#9AEC57]",
       "text-[#8AE755]",
       "text-[#A0EB57]",
@@ -235,9 +234,9 @@ describe("月名と月色", () => {
     ]);
     expect(accentColors).toEqual([
       "#6FD2C8",
-      "#F9A8D4",
-      "#F9A8D4",
-      "#F9A8D4",
+      "#80D8AF",
+      "#89F3B4",
+      "#90F8AF",
       "#9AEC57",
       "#8AE755",
       "#A0EB57",
@@ -249,12 +248,12 @@ describe("月名と月色", () => {
       "#88DAED",
       "#F05A9C",
     ]);
-    // ホバー地はアクセント色を薄くした色。春は pink、鬼乎ノ日は赤系
+    // ホバー地はアクセント色を薄くした色。鬼乎ノ日は赤系
     expect(hoverColors).toEqual([
       "hover:bg-[#6FD2C8]/25",
-      "hover:bg-[#F9A8D4]/35",
-      "hover:bg-[#F9A8D4]/35",
-      "hover:bg-[#F9A8D4]/35",
+      "hover:bg-[#80D8AF]/25",
+      "hover:bg-[#89F3B4]/25",
+      "hover:bg-[#90F8AF]/25",
       "hover:bg-[#9AEC57]/25",
       "hover:bg-[#8AE755]/25",
       "hover:bg-[#A0EB57]/25",
