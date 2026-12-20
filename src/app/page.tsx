@@ -8,9 +8,13 @@ import { MonthCalendar } from "@/components/month-calendar";
  */
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-6">
-      <h1 className="text-xl font-bold">冒険者の暦</h1>
-      <Clock />
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-8 px-3 py-8 sm:px-4">
+      <header className="flex flex-col items-center gap-3 text-center">
+        <h1 className="text-base font-bold tracking-widest text-muted-foreground">
+          冒険者の暦
+        </h1>
+        <Clock />
+      </header>
       <MonthCalendar />
     </main>
   );

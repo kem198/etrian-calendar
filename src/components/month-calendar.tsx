@@ -149,7 +149,12 @@ export function MonthCalendar() {
   }, []);
 
   if (today === null || anchor === null || basis === null) {
-    return <div aria-hidden="true" className="min-h-80 w-full max-w-md" />;
+    return (
+      <div
+        aria-hidden="true"
+        className="min-h-[28rem] w-full rounded-2xl border border-border bg-card shadow-sm"
+      />
+    );
   }
 
   const { year, month } = displayMonthForAnchor(anchor, basis);
@@ -184,11 +189,14 @@ export function MonthCalendar() {
   };
 
   return (
-    <section aria-label="月カレンダー" className="w-full max-w-md">
+    <section
+      aria-label="月カレンダー"
+      className="w-full rounded-2xl border border-border bg-card px-1 py-4 shadow-sm sm:px-4"
+    >
       <div
         role="group"
         aria-label="表示基準"
-        className="mb-2 flex justify-center gap-1"
+        className="mb-4 flex justify-center gap-1"
       >
         <Button
           type="button"
@@ -223,7 +231,7 @@ export function MonthCalendar() {
         </div>
         <h2
           className={cn(
-            "text-center text-lg font-bold",
+            "text-center text-xl font-bold",
             basis === "etrian" && etrianMonthColorClass(month as EtrianMonth),
           )}
         >
@@ -249,9 +257,12 @@ export function MonthCalendar() {
           </Button>
         </div>
       </div>
-      <div className="mt-2 grid grid-cols-7 text-center text-sm">
+      <div className="mt-3 grid grid-cols-7 text-center text-sm">
         {WEEKDAYS.map((weekday) => (
-          <div key={weekday} className="py-1 text-muted-foreground">
+          <div
+            key={weekday}
+            className="pt-1 pb-2 text-xs text-muted-foreground"
+          >
             {weekday}
           </div>
         ))}
@@ -268,7 +279,7 @@ export function MonthCalendar() {
               key={cell.key}
               aria-current={isToday ? "date" : undefined}
               className={cn(
-                "flex min-h-12 flex-col items-center justify-center rounded-md py-1",
+                "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
                 isToday && "bg-accent font-bold ring-1 ring-ring",
               )}
             >

@@ -29,7 +29,7 @@ export function Clock() {
   }, []);
 
   if (now === null) {
-    return <div aria-hidden="true" className="min-h-24" />;
+    return <div aria-hidden="true" className="min-h-[4.25rem]" />;
   }
 
   const etrian = solarToEtrian({
@@ -41,7 +41,7 @@ export function Clock() {
 
   return (
     <div className="text-center">
-      <p className="text-2xl">
+      <p className="text-base text-muted-foreground">
         <span>
           {now.getMonth() + 1} 月 {now.getDate()} 日 ({WEEKDAYS[now.getDay()]})
         </span>
@@ -52,7 +52,7 @@ export function Clock() {
         </span>
       </p>
       <p
-        className={`mt-2 text-3xl font-bold ${etrianMonthColorClass(etrian.month)}`}
+        className={`mt-1 text-4xl leading-tight font-bold ${etrianMonthColorClass(etrian.month)}`}
       >
         {formatEtrianDate(etrian)}
       </p>
