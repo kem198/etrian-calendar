@@ -399,6 +399,21 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
   // Then
   await test.step("期待: 太陽暦基準の 31 日と、世界樹歴基準の鬼乎ノ日が赤い", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
+    // 鬼乎ノ日だけは時計部全体を鬼乎色にして大晦日の特別感を出す
+    const clockEtrian = page.locator("header p").nth(1);
+    await expect
+      .poll(() =>
+        clockEtrian.evaluate((element) => getComputedStyle(element).color),
+      )
+      .toBe("rgb(240, 90, 156)");
+    const clockBar = page.locator("header div[aria-hidden='true']");
+    await expect
+      .poll(() =>
+        clockBar.evaluate(
+          (element) => getComputedStyle(element).backgroundColor,
+        ),
+      )
+      .toBe("rgb(240, 90, 156)");
     const solarDay = calendar.getByText("31", { exact: true });
     await expect(solarDay).toBeVisible();
     await expect
@@ -562,5 +577,73 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
         }),
       )
       .toEqual(["rgb(10, 35, 72)", "14px"]);
+  });
+});
+
+test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替えると、時計は怒猪ノ月の色で固定され、見出しの年と月の間に空白が空き、今日の強調に影は付かない", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-04-10 12:00 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 3, 10, 12, 0, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 世界樹歴基準へ切り替える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // Then
+  await test.step("期待: 時計の月表示は怒猪ノ月の色で、見出しに空白があり、今日のセルに影は無い", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    const heading = calendar.getByRole("heading", {
+      name: /2026 年 王虎ノ月/,
+    });
+    await expect(heading).toBeVisible();
+    // flex の末尾空白は潰れるため、実際の間隔を測る
+    await expect
+      .poll(() =>
+        heading.evaluate((element) => {
+          const [year, month] = Array.from(element.children);
+          return (
+            month.getBoundingClientRect().left -
+            year.getBoundingClientRect().right
+          );
+        }),
+      )
+      .toBeGreaterThan(3);
+    // 時計部は月が変わっても怒猪ノ月の色 #88DAED で固定する
+    const clockEtrian = page.locator("header p").nth(1);
+    await expect
+      .poll(() =>
+        clockEtrian.evaluate((element) => getComputedStyle(element).color),
+      )
+      .toBe("rgb(136, 218, 237)");
+    await expect
+      .poll(() =>
+        calendar
+          .locator('[aria-current="date"]')
+          .evaluate((element) => getComputedStyle(element).boxShadow),
+      )
+      .toBe("none");
+    // 無限スクロール試作の月見出しでも年と月の間に空白が空く
+    await page.goto("/?view=infinite");
+    const infiniteHeading = calendar.getByRole("heading", {
+      name: /2026 年 王虎ノ月/,
+    });
+    await expect(infiniteHeading).toBeAttached();
+    await expect
+      .poll(() =>
+        infiniteHeading.evaluate((element) => {
+          const [year, month] = Array.from(element.children);
+          return (
+            month.getBoundingClientRect().left -
+            year.getBoundingClientRect().right
+          );
+        }),
+      )
+      .toBeGreaterThan(3);
   });
 });

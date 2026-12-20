@@ -250,20 +250,20 @@ describe("月名と月色", () => {
     ]);
     // ホバー地はアクセント色を薄くした色。鬼乎ノ日は赤系
     expect(hoverColors).toEqual([
-      "hover:bg-[#6FD2C8]/25",
-      "hover:bg-[#80D8AF]/25",
-      "hover:bg-[#89F3B4]/25",
-      "hover:bg-[#90F8AF]/25",
-      "hover:bg-[#9AEC57]/25",
-      "hover:bg-[#8AE755]/25",
-      "hover:bg-[#A0EB57]/25",
-      "hover:bg-[#F3B942]/25",
-      "hover:bg-[#E1B042]/25",
-      "hover:bg-[#DFB547]/25",
-      "hover:bg-[#87D8F3]/25",
-      "hover:bg-[#88DCF3]/25",
-      "hover:bg-[#88DAED]/25",
-      "hover:bg-[#F05A9C]/20",
+      "hover:bg-[#6FD2C8]/15",
+      "hover:bg-[#80D8AF]/15",
+      "hover:bg-[#89F3B4]/15",
+      "hover:bg-[#90F8AF]/15",
+      "hover:bg-[#9AEC57]/15",
+      "hover:bg-[#8AE755]/15",
+      "hover:bg-[#A0EB57]/15",
+      "hover:bg-[#F3B942]/15",
+      "hover:bg-[#E1B042]/15",
+      "hover:bg-[#DFB547]/15",
+      "hover:bg-[#87D8F3]/15",
+      "hover:bg-[#88DCF3]/15",
+      "hover:bg-[#88DAED]/15",
+      "hover:bg-[#F05A9C]/12",
     ]);
     // ルビは SQ 用語辞典の読み (出典は『世界樹の迷宮IV』公式マスターズガイド)
     expect(readings).toEqual([
