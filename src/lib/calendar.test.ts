@@ -229,7 +229,7 @@ describe("基準日の往復", () => {
     ],
     [
       { year: 2026, month: 12, day: 31 },
-      { year: 2026, month: 13 },
+      { year: 2026, month: "year-end" },
     ],
   ] as const)(
     "基準日が %o のとき、表示基準を切り替えると、世界樹歴では %o を表示し、戻してもずれない",
@@ -247,18 +247,50 @@ describe("基準日の往復", () => {
     },
   );
 
-  test("基準日があるとき、月送りすると、移動先の月の半ばの日が基準日になる", () => {
+  test("基準日があるとき、月送りすると、移動先の月の半ばの日 (鬼乎ノ日はその日) が基準日になる", () => {
     // Given
     const cases = [
+      // 怒猪ノ月の次は鬼乎ノ日
+      {
+        anchor: { year: 2026, month: 12, day: 19 },
+        basis: "etrian",
+        offset: 1,
+      },
+      // 鬼乎ノ日の次は翌年の皇帝ノ月
       {
         anchor: { year: 2026, month: 12, day: 31 },
         basis: "etrian",
         offset: 1,
       },
+      // 皇帝ノ月の前は前年の鬼乎ノ日
       {
-        anchor: { year: 2026, month: 1, day: 15 },
+        anchor: { year: 2027, month: 1, day: 15 },
         basis: "etrian",
         offset: -1,
+      },
+      // 鬼乎ノ日の前は怒猪ノ月
+      {
+        anchor: { year: 2026, month: 12, day: 31 },
+        basis: "etrian",
+        offset: -1,
+      },
+      // 鬼乎ノ日から 14 ページ送ると翌年の鬼乎ノ日 (年送り)
+      {
+        anchor: { year: 2026, month: 12, day: 31 },
+        basis: "etrian",
+        offset: 14,
+      },
+      // 鬼乎ノ日から 14 ページ戻すと前年の鬼乎ノ日 (年送り)
+      {
+        anchor: { year: 2026, month: 12, day: 31 },
+        basis: "etrian",
+        offset: -14,
+      },
+      // 怒猪ノ月から 14 ページ送ると翌年の怒猪ノ月 (年送り)
+      {
+        anchor: { year: 2026, month: 12, day: 19 },
+        basis: "etrian",
+        offset: 14,
       },
       {
         anchor: { year: 2026, month: 12, day: 15 },
@@ -274,21 +306,14 @@ describe("基準日の往復", () => {
 
     // Then
     expect(results).toEqual([
-      {
-        year: 2027,
-        month: 1,
-        day: 14,
-      },
-      {
-        year: 2025,
-        month: 12,
-        day: 16,
-      },
-      {
-        year: 2027,
-        month: 1,
-        day: 15,
-      },
+      { year: 2026, month: 12, day: 31 },
+      { year: 2027, month: 1, day: 14 },
+      { year: 2026, month: 12, day: 31 },
+      { year: 2026, month: 12, day: 16 },
+      { year: 2027, month: 12, day: 31 },
+      { year: 2025, month: 12, day: 31 },
+      { year: 2027, month: 12, day: 16 },
+      { year: 2027, month: 1, day: 15 },
     ]);
   });
 

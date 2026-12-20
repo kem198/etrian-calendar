@@ -100,15 +100,31 @@ function solarBasisCells(year: number, month: number): CalendarCell[] {
 
 /**
  * 世界樹歴基準のセルを作る。各セルに対応する太陽暦を添える。
- * 閏年の天牛ノ月 3 日は 2 月 28 日と 29 日で 2 セル並べ、
- * 鬼乎ノ日は怒猪ノ月 28 日の次のセルに置く。
+ * 閏年の天牛ノ月 3 日は 2 月 28 日と 29 日で 2 セル並べる。
+ * 鬼乎ノ日は 14 ページ目として主役 1 セルだけを置き、
+ * 前後の怒猪ノ月と皇帝ノ月は薄表示で埋める。
  *
  * @param year - 表示する年
- * @param month - 表示する月 (1〜13)
+ * @param month - 表示する月 (1〜13 または `"year-end"`)
  * @returns セルの並び
  */
-function etrianBasisCells(year: number, month: number): CalendarCell[] {
-  const etrianMonth = month as EtrianMonth;
+function etrianBasisCells(year: number, month: EtrianMonth): CalendarCell[] {
+  if (month === "year-end") {
+    const solarDate = etrianToSolar({ year, month: "year-end", day: 1 });
+    return [
+      {
+        key: "etrian-year-end",
+        primaryLabel: etrianMonthName("year-end"),
+        primaryColorClass: etrianMonthColorClass("year-end"),
+        secondaryLabel: formatSolarDate(solarDate),
+        secondaryLines: solarDateLines(solarDate),
+        secondaryColorClass: etrianMonthColorClass("year-end"),
+        hoverBackgroundClass: etrianMonthHoverBackgroundClass("year-end"),
+        solarDate,
+      },
+    ];
+  }
+  const etrianMonth = month;
   const cells: CalendarCell[] = [];
   for (let day = 1; day <= 28; day += 1) {
     const solarDate = etrianToSolar({ year, month: etrianMonth, day });
@@ -134,19 +150,6 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
         solarDate: secondSolarDate,
       });
     }
-  }
-  if (month === 13) {
-    const solarDate = etrianToSolar({ year, month: "year-end", day: 1 });
-    cells.push({
-      key: "etrian-year-end",
-      primaryLabel: etrianMonthName("year-end"),
-      primaryColorClass: etrianMonthColorClass("year-end"),
-      secondaryLabel: formatSolarDate(solarDate),
-      secondaryLines: solarDateLines(solarDate),
-      secondaryColorClass: etrianMonthColorClass("year-end"),
-      hoverBackgroundClass: etrianMonthHoverBackgroundClass("year-end"),
-      solarDate,
-    });
   }
   return cells;
 }
@@ -330,14 +333,14 @@ function MonthGrid({
   today,
 }: {
   year: number;
-  month: number;
+  month: number | "year-end";
   basis: CalendarBasis;
   today: Date;
 }) {
   const cells =
     basis === "solar"
-      ? solarBasisCells(year, month)
-      : etrianBasisCells(year, month);
+      ? solarBasisCells(year, month as number)
+      : etrianBasisCells(year, month as EtrianMonth);
   const firstCellDate = cells[0].solarDate;
   const firstWeekday = new Date(
     firstCellDate.year,
@@ -388,7 +391,7 @@ function MonthHeading({
   basis,
 }: {
   year: number;
-  month: number;
+  month: number | "year-end";
   basis: CalendarBasis;
 }) {
   const heading =
@@ -396,12 +399,12 @@ function MonthHeading({
       ? `${year} 年 ${month} 月`
       : `${year} 年 ${etrianMonthName(month as EtrianMonth)}`;
   // 下バーは表示月の月色に揃える。太陽暦基準は月の半ばに対応する
-  // 世界樹歴の月 (その月を主に占める月) を使う。鬼乎ノ日を含む
-  // 表示でも見出しの月の色を優先し、鬼乎色にはしない
+  // 世界樹歴の月 (その月を主に占める月) を使う。鬼乎ノ日の
+  // ページでは鬼乎色になる
   const headingMonth =
     basis === "etrian"
       ? (month as EtrianMonth)
-      : solarToEtrian({ year, month, day: 15 }).month;
+      : solarToEtrian({ year, month: month as number, day: 15 }).month;
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
@@ -571,8 +574,9 @@ export function MonthCalendar() {
     );
   };
   const handleMoveYear = (delta: number) => {
-    // 年移動は表示中の月を保つ。太陽暦は 12 か月、世界樹歴は 13 か月送る
-    handleMoveMonth(delta * (basis === "solar" ? 12 : 13));
+    // 年移動は表示中の月を保つ。太陽暦は 12 か月、世界樹歴は
+    // 鬼乎ノ日を含めて 14 ページ送る
+    handleMoveMonth(delta * (basis === "solar" ? 12 : 14));
   };
   const handleGoToday = () => {
     setAnchor(toSolarDate(today));
