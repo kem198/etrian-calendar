@@ -130,9 +130,13 @@
 }
 
 @layer components {
-  /* ページ地は淡い青の単色にする */
+  /* ページ地は淡い青地に細い格子を敷く。パネルとカレンダー内には入れない */
   .etrian-page-background {
     background-color: #eaf4fb;
+    background-image:
+      linear-gradient(rgba(56, 130, 180, 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 130, 180, 0.12) 1px, transparent 1px);
+    background-size: 28px 28px;
   }
 
   /* 時計の上部パネル。深い青のグラデーションだけにする */

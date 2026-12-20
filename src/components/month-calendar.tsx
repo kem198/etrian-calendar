@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EtrianMonthName } from "@/components/etrian-month-name";
 import { Button } from "@/components/ui/button";
 import {
@@ -190,6 +190,170 @@ function adjacentCells(
 }
 
 /**
+ * 1 か月分のグリッド。曜日行と 6 週分のセルを描く。
+ * 通常表示と無限スクロール試作で共用する。
+ *
+ * @param props - 表示する年月と基準、今日
+ * @param props.year - 表示する年
+ * @param props.month - 表示する月
+ * @param props.basis - 表示基準
+ * @param props.today - 今日
+ * @returns 月グリッドの表示要素
+ */
+function MonthGrid({
+  year,
+  month,
+  basis,
+  today,
+}: {
+  year: number;
+  month: number;
+  basis: CalendarBasis;
+  today: Date;
+}) {
+  const cells =
+    basis === "solar"
+      ? solarBasisCells(year, month)
+      : etrianBasisCells(year, month);
+  const firstCellDate = cells[0].solarDate;
+  const firstWeekday = new Date(
+    firstCellDate.year,
+    firstCellDate.month - 1,
+    firstCellDate.day,
+  ).getDay();
+  // 週数で高さが変わらないよう、常に 6 週分を前後の月の日で埋める
+  const allCells = [
+    ...adjacentCells(firstCellDate, firstWeekday, "previous", basis),
+    ...cells,
+    ...adjacentCells(
+      cells[cells.length - 1].solarDate,
+      42 - firstWeekday - cells.length,
+      "next",
+      basis,
+    ),
+  ];
+  return (
+    <div className="mt-3 grid grid-cols-7 text-center text-[15px]">
+      {WEEKDAYS.map((weekday) => (
+        <div key={weekday} className="pt-1 pb-2 text-xs text-muted-foreground">
+          {weekday}
+        </div>
+      ))}
+      {allCells.map((cell) => {
+        const isToday =
+          !cell.isAdjacentMonth &&
+          cell.solarDate.year === today.getFullYear() &&
+          cell.solarDate.month === today.getMonth() + 1 &&
+          cell.solarDate.day === today.getDate();
+        return (
+          <div
+            key={cell.key}
+            aria-current={isToday ? "date" : undefined}
+            className={cn(
+              "flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
+              isToday &&
+                "border-b-[3px] border-sky-600 bg-sky-100 font-bold text-sky-950 ring-1 ring-sky-500",
+            )}
+          >
+            <span
+              className={cn(
+                cell.primaryColorClass,
+                // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
+                cell.primaryLabel.length > 2 &&
+                  "text-[12px] leading-tight whitespace-nowrap",
+              )}
+            >
+              {cell.primaryLabel}
+            </span>
+            {cell.secondaryLines ? (
+              <span
+                className={cn(
+                  "flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight",
+                  cell.secondaryColorClass ?? "text-muted-foreground",
+                )}
+              >
+                <span className="sr-only">{cell.secondaryLabel}</span>
+                {cell.secondaryLines.map((line) => (
+                  <span
+                    key={line}
+                    aria-hidden="true"
+                    className="whitespace-nowrap"
+                  >
+                    {line}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span
+                className={cn(
+                  "flex min-h-[25px] items-center text-[10px] leading-tight whitespace-nowrap",
+                  cell.secondaryColorClass ?? "text-muted-foreground",
+                )}
+              >
+                {cell.isAdjacentMonth ? (
+                  <>
+                    <span className="sr-only">{cell.secondaryLabel}</span>
+                    <span aria-hidden="true">
+                      {cell.secondaryLabel.replace(
+                        `${cell.adjacentLabel} `,
+                        "",
+                      )}
+                    </span>
+                  </>
+                ) : (
+                  cell.secondaryLabel
+                )}
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * 月の見出し。世界樹歴基準では月名にルビと月色を付ける。
+ *
+ * @param props - 表示する年月と基準
+ * @param props.year - 表示する年
+ * @param props.month - 表示する月
+ * @param props.basis - 表示基準
+ * @returns 見出しの表示要素
+ */
+function MonthHeading({
+  year,
+  month,
+  basis,
+}: {
+  year: number;
+  month: number;
+  basis: CalendarBasis;
+}) {
+  const heading =
+    basis === "solar"
+      ? `${year} 年 ${month} 月`
+      : `${year} 年 ${etrianMonthName(month as EtrianMonth)}`;
+  return (
+    <h2
+      aria-label={basis === "etrian" ? heading : undefined}
+      className="flex h-[34px] items-end justify-center border-b-[3px] border-sky-400 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950"
+    >
+      {basis === "etrian" ? (
+        <>
+          <span aria-hidden="true">{year} 年 </span>
+          <span className={etrianMonthColorClass(month as EtrianMonth)}>
+            <EtrianMonthName month={month as EtrianMonth} />
+          </span>
+        </>
+      ) : (
+        heading
+      )}
+    </h2>
+  );
+}
+
+/**
  * 月カレンダー。表示基準を太陽暦と世界樹歴で切り替えられ、
  * 各セルに対応する暦の日付を小さく添え、今日のセルが分かるようにする。
  * 基準日は切り替えで変えず、表示月だけを基準に応じて導出する。
@@ -202,6 +366,15 @@ export function MonthCalendar() {
   const [today, setToday] = useState<Date | null>(null);
   const [anchor, setAnchor] = useState<SolarDate | null>(null);
   const [basis, setBasis] = useState<CalendarBasis | null>(null);
+  // 比較用試作: ?view=infinite のときだけ無限スクロール表示にする
+  const [isInfinite] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("view") === "infinite",
+  );
+  const [monthRange, setMonthRange] = useState({ start: -2, end: 2 });
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const didInitialScrollRef = useRef(false);
 
   useEffect(() => {
     const update = () => {
@@ -238,38 +411,56 @@ export function MonthCalendar() {
   }
 
   const { year, month } = displayMonthForAnchor(anchor, basis);
-  const cells =
-    basis === "solar"
-      ? solarBasisCells(year, month)
-      : etrianBasisCells(year, month);
-  const firstCellDate = cells[0].solarDate;
-  const firstWeekday = new Date(
-    firstCellDate.year,
-    firstCellDate.month - 1,
-    firstCellDate.day,
-  ).getDay();
-  // 週数で高さが変わらないよう、常に 6 週分を前後の月の日で埋める
-  const allCells = [
-    ...adjacentCells(firstCellDate, firstWeekday, "previous", basis),
-    ...cells,
-    ...adjacentCells(
-      cells[cells.length - 1].solarDate,
-      42 - firstWeekday - cells.length,
-      "next",
-      basis,
-    ),
-  ];
-  const heading =
-    basis === "solar"
-      ? `${year} 年 ${month} 月`
-      : `${year} 年 ${etrianMonthName(month as EtrianMonth)}`;
+
+  const scrollToCurrentMonth = () => {
+    const container = scrollRef.current;
+    if (!container) return;
+    const section = container.querySelector<HTMLElement>(
+      "[data-month-offset='0']",
+    );
+    if (section) {
+      container.scrollTop +=
+        section.getBoundingClientRect().top -
+        container.getBoundingClientRect().top;
+    }
+  };
+
+  const handleInfiniteScroll = () => {
+    const container = scrollRef.current;
+    if (!container) return;
+    const nearTop = container.scrollTop < 200;
+    const nearBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight <
+      200;
+    if (nearTop && monthRange.start > -24) {
+      const firstSection = container.querySelector<HTMLElement>(
+        "[data-month-section]",
+      );
+      const sectionHeight = firstSection?.offsetHeight ?? 0;
+      setMonthRange((previous) => ({
+        ...previous,
+        start: previous.start - 3,
+      }));
+      requestAnimationFrame(() => {
+        container.scrollTop += sectionHeight * 3;
+      });
+    } else if (nearBottom && monthRange.end < 24) {
+      setMonthRange((previous) => ({ ...previous, end: previous.end + 3 }));
+    }
+  };
 
   const handleMoveMonth = (delta: number) => {
     setAnchor((previous) =>
       previous === null ? previous : moveAnchorByMonth(previous, basis, delta),
     );
   };
-  const handleGoToday = () => setAnchor(toSolarDate(today));
+  const handleGoToday = () => {
+    setAnchor(toSolarDate(today));
+    if (isInfinite) {
+      setMonthRange({ start: -2, end: 2 });
+      requestAnimationFrame(scrollToCurrentMonth);
+    }
+  };
   const handleChangeBasis = (nextBasis: CalendarBasis) => {
     setBasis(nextBasis);
     try {
@@ -285,6 +476,102 @@ export function MonthCalendar() {
     selected
       ? "h-9 rounded-lg border-2 border-[#FAF75D] bg-[#166A70] px-5 text-[15px] text-white shadow-sm hover:bg-[#1D7F86] focus-visible:ring-[#166A70]/60"
       : "h-9 rounded-lg border-2 border-[#5B7FA6] bg-[#2D4B79] px-5 text-[15px] text-[#BFE3F5] hover:bg-[#35598C] hover:text-white focus-visible:ring-[#2D4B79]/60";
+
+  if (isInfinite) {
+    const offsets = Array.from(
+      { length: monthRange.end - monthRange.start + 1 },
+      (_, index) => monthRange.start + index,
+    );
+    return (
+      <section
+        aria-label="月カレンダー"
+        className="w-full border-t-4 border-sky-400 bg-card px-1 py-4 sm:px-4"
+      >
+        <div className="mb-4 flex items-center justify-center gap-2">
+          <div
+            role="group"
+            aria-label="表示基準"
+            className="flex justify-center gap-2"
+          >
+            <Button
+              type="button"
+              variant={basis === "solar" ? "default" : "ghost"}
+              size="sm"
+              className={basisButtonClass(basis === "solar")}
+              aria-pressed={basis === "solar"}
+              onClick={() => handleChangeBasis("solar")}
+            >
+              太陽暦
+            </Button>
+            <Button
+              type="button"
+              variant={basis === "etrian" ? "default" : "ghost"}
+              size="sm"
+              className={basisButtonClass(basis === "etrian")}
+              aria-pressed={basis === "etrian"}
+              onClick={() => handleChangeBasis("etrian")}
+            >
+              世界樹歴
+            </Button>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="text-[15px] text-teal-800 hover:bg-teal-50 hover:text-teal-900"
+            onClick={handleGoToday}
+          >
+            今日
+          </Button>
+        </div>
+        <div
+          ref={(element) => {
+            scrollRef.current = element;
+            if (element && !didInitialScrollRef.current) {
+              didInitialScrollRef.current = true;
+              const section = element.querySelector<HTMLElement>(
+                "[data-month-offset='0']",
+              );
+              if (section) {
+                element.scrollTop +=
+                  section.getBoundingClientRect().top -
+                  element.getBoundingClientRect().top;
+              }
+            }
+          }}
+          onScroll={handleInfiniteScroll}
+          className="h-[34.125rem] overflow-y-auto"
+        >
+          {offsets.map((offset) => {
+            const target = displayMonthForAnchor(
+              moveAnchorByMonth(anchor, basis, offset),
+              basis,
+            );
+            return (
+              <div
+                key={offset}
+                data-month-section=""
+                data-month-offset={offset}
+                className="border-b border-sky-100 pb-4"
+              >
+                <MonthHeading
+                  year={target.year}
+                  month={target.month}
+                  basis={basis}
+                />
+                <MonthGrid
+                  year={target.year}
+                  month={target.month}
+                  basis={basis}
+                  today={today}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -330,23 +617,7 @@ export function MonthCalendar() {
             <ChevronLeft />
           </Button>
         </div>
-        <h2
-          aria-label={basis === "etrian" ? heading : undefined}
-          className={cn(
-            "flex h-[34px] items-end justify-center border-b-[3px] border-sky-400 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950",
-          )}
-        >
-          {basis === "etrian" ? (
-            <>
-              <span aria-hidden="true">{year} 年 </span>
-              <span className={etrianMonthColorClass(month as EtrianMonth)}>
-                <EtrianMonthName month={month as EtrianMonth} />
-              </span>
-            </>
-          ) : (
-            heading
-          )}
-        </h2>
+        <MonthHeading year={year} month={month} basis={basis} />
         <div className="flex items-center gap-1 justify-self-end">
           <Button
             type="button"
@@ -369,85 +640,7 @@ export function MonthCalendar() {
           </Button>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-7 text-center text-[15px]">
-        {WEEKDAYS.map((weekday) => (
-          <div
-            key={weekday}
-            className="pt-1 pb-2 text-xs text-muted-foreground"
-          >
-            {weekday}
-          </div>
-        ))}
-        {allCells.map((cell) => {
-          const isToday =
-            !cell.isAdjacentMonth &&
-            cell.solarDate.year === today.getFullYear() &&
-            cell.solarDate.month === today.getMonth() + 1 &&
-            cell.solarDate.day === today.getDate();
-          return (
-            <div
-              key={cell.key}
-              aria-current={isToday ? "date" : undefined}
-              className={cn(
-                "flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
-                isToday &&
-                  "border-b-[3px] border-sky-600 bg-sky-100 font-bold text-sky-950 ring-1 ring-sky-500",
-              )}
-            >
-              <span
-                className={cn(
-                  cell.primaryColorClass,
-                  // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
-                  cell.primaryLabel.length > 2 &&
-                    "text-[12px] leading-tight whitespace-nowrap",
-                )}
-              >
-                {cell.primaryLabel}
-              </span>
-              {cell.secondaryLines ? (
-                <span
-                  className={cn(
-                    "flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight",
-                    cell.secondaryColorClass ?? "text-muted-foreground",
-                  )}
-                >
-                  <span className="sr-only">{cell.secondaryLabel}</span>
-                  {cell.secondaryLines.map((line) => (
-                    <span
-                      key={line}
-                      aria-hidden="true"
-                      className="whitespace-nowrap"
-                    >
-                      {line}
-                    </span>
-                  ))}
-                </span>
-              ) : (
-                <span
-                  className={cn(
-                    "flex min-h-[25px] items-center text-[10px] leading-tight whitespace-nowrap",
-                    cell.secondaryColorClass ?? "text-muted-foreground",
-                  )}
-                >
-                  {cell.isAdjacentMonth ? (
-                    <>
-                      <span className="sr-only">{cell.secondaryLabel}</span>
-                      <span aria-hidden="true">
-                        {cell.secondaryLabel.replace(
-                          `${cell.adjacentLabel} `,
-                          "",
-                        )}
-                      </span>
-                    </>
-                  ) : (
-                    cell.secondaryLabel
-                  )}
-                </span>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      <MonthGrid year={year} month={month} basis={basis} today={today} />
     </section>
   );
 }
