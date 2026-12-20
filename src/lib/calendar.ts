@@ -17,10 +17,8 @@ export type CalendarBasis = "solar" | "etrian";
 
 // 月色は Fandom 各月画像から抽出した色を土台にする。春 3 月
 // (笛鼠・天牛・王虎) も抽出色を使い、桜色は残さない。
-// ライト地は白地で
-// 読めるよう暗く調整し、濃い地は画像のアクセント色を使う。
-// 鬼乎ノ日は濃い地で #F05A9C まで明るくする。セルのホバー地は
-// アクセント色を薄めた色にする。ルビの読みは
+// ライト地は白地で読めるよう暗く調整する。セルのホバー地は
+// 画像のアクセント色を薄めた色にし、鬼乎ノ日は赤系にする。ルビの読みは
 // SQ 用語辞典
 // 「世界樹世界の暦 (設定)」による (出典は『世界樹の迷宮IV
 // 伝承の巨神 公式マスターズガイド』とされる)。
@@ -30,8 +28,6 @@ const ETRIAN_MONTHS = [
     name: "皇帝ノ月",
     reading: "こうてい",
     colorClass: "text-[#318078]",
-    darkColorClass: "text-[#6FD2C8]",
-    accentColor: "#6FD2C8",
     hoverBackgroundClass: "hover:bg-[#6FD2C8]/15",
   },
   {
@@ -39,8 +35,6 @@ const ETRIAN_MONTHS = [
     name: "笛鼠ノ月",
     reading: "ふえねずみ",
     colorClass: "text-[#398160]",
-    darkColorClass: "text-[#80D8AF]",
-    accentColor: "#80D8AF",
     hoverBackgroundClass: "hover:bg-[#80D8AF]/15",
   },
   {
@@ -48,8 +42,6 @@ const ETRIAN_MONTHS = [
     name: "天牛ノ月",
     reading: "てんぎゅう",
     colorClass: "text-[#368355]",
-    darkColorClass: "text-[#89F3B4]",
-    accentColor: "#89F3B4",
     hoverBackgroundClass: "hover:bg-[#89F3B4]/15",
   },
   {
@@ -57,8 +49,6 @@ const ETRIAN_MONTHS = [
     name: "王虎ノ月",
     reading: "おうこ",
     colorClass: "text-[#38834E]",
-    darkColorClass: "text-[#90F8AF]",
-    accentColor: "#90F8AF",
     hoverBackgroundClass: "hover:bg-[#90F8AF]/15",
   },
   {
@@ -66,8 +56,6 @@ const ETRIAN_MONTHS = [
     name: "素兎ノ月",
     reading: "すうさぎ",
     colorClass: "text-[#49811C]",
-    darkColorClass: "text-[#9AEC57]",
-    accentColor: "#9AEC57",
     hoverBackgroundClass: "hover:bg-[#9AEC57]/15",
   },
   {
@@ -75,8 +63,6 @@ const ETRIAN_MONTHS = [
     name: "虹竜ノ月",
     reading: "にじりゅう",
     colorClass: "text-[#41811C]",
-    darkColorClass: "text-[#8AE755]",
-    accentColor: "#8AE755",
     hoverBackgroundClass: "hover:bg-[#8AE755]/15",
   },
   {
@@ -84,8 +70,6 @@ const ETRIAN_MONTHS = [
     name: "白蛇ノ月",
     reading: "しろへび",
     colorClass: "text-[#4D801C]",
-    darkColorClass: "text-[#A0EB57]",
-    accentColor: "#A0EB57",
     hoverBackgroundClass: "hover:bg-[#A0EB57]/15",
   },
   {
@@ -93,8 +77,6 @@ const ETRIAN_MONTHS = [
     name: "風馬ノ月",
     reading: "ふうま",
     colorClass: "text-[#976C12]",
-    darkColorClass: "text-[#F3B942]",
-    accentColor: "#F3B942",
     hoverBackgroundClass: "hover:bg-[#F3B942]/15",
   },
   {
@@ -102,8 +84,6 @@ const ETRIAN_MONTHS = [
     name: "金羊ノ月",
     reading: "きんよう",
     colorClass: "text-[#946D15]",
-    darkColorClass: "text-[#E1B042]",
-    accentColor: "#E1B042",
     hoverBackgroundClass: "hover:bg-[#E1B042]/15",
   },
   {
@@ -111,8 +91,6 @@ const ETRIAN_MONTHS = [
     name: "飛猴ノ月",
     reading: "ひろう",
     colorClass: "text-[#927119]",
-    darkColorClass: "text-[#DFB547]",
-    accentColor: "#DFB547",
     hoverBackgroundClass: "hover:bg-[#DFB547]/15",
   },
   {
@@ -120,8 +98,6 @@ const ETRIAN_MONTHS = [
     name: "火鳥ノ月",
     reading: "かちょう",
     colorClass: "text-[#3B7C92]",
-    darkColorClass: "text-[#87D8F3]",
-    accentColor: "#87D8F3",
     hoverBackgroundClass: "hover:bg-[#87D8F3]/15",
   },
   {
@@ -129,8 +105,6 @@ const ETRIAN_MONTHS = [
     name: "戌神ノ月",
     reading: "いぬがみ",
     colorClass: "text-[#3A7B8D]",
-    darkColorClass: "text-[#88DCF3]",
-    accentColor: "#88DCF3",
     hoverBackgroundClass: "hover:bg-[#88DCF3]/15",
   },
   {
@@ -138,8 +112,6 @@ const ETRIAN_MONTHS = [
     name: "怒猪ノ月",
     reading: "どちょ",
     colorClass: "text-[#3B7D8C]",
-    darkColorClass: "text-[#88DAED]",
-    accentColor: "#88DAED",
     hoverBackgroundClass: "hover:bg-[#88DAED]/15",
   },
   {
@@ -147,8 +119,6 @@ const ETRIAN_MONTHS = [
     name: "鬼乎ノ日",
     reading: "ものか",
     colorClass: "text-[#E30D73]",
-    darkColorClass: "text-[#F05A9C]",
-    accentColor: "#F05A9C",
     hoverBackgroundClass: "hover:bg-[#F05A9C]/12",
   },
 ] as const satisfies readonly {
@@ -156,8 +126,6 @@ const ETRIAN_MONTHS = [
   name: string;
   reading: string;
   colorClass: string;
-  darkColorClass: string;
-  accentColor: string;
   hoverBackgroundClass: string;
 }[];
 
@@ -355,18 +323,6 @@ export function etrianMonthColorClass(month: EtrianMonth): string {
 }
 
 /**
- * 濃い地の上で使う、世界樹歴の月の文字色クラスを返す。
- * 色の対応はライト地と同じで、画像のアクセント色を使う。
- *
- * @param month - 月 (1〜13 または `"year-end"`)
- * @returns Tailwind の文字色クラス名
- * @throws {@link RangeError} 型の範囲外の月を渡した場合
- */
-export function etrianMonthColorClassOnDark(month: EtrianMonth): string {
-  return etrianMonthEntry(month).darkColorClass;
-}
-
-/**
  * 世界樹歴の日付を表示用文字列にする。
  *
  * @param etrian - 整形する日付
@@ -425,18 +381,6 @@ export function moveAnchorByMonth(
   const month = index - year * monthCount + 1;
   if (basis === "solar") return { year, month, day: 1 };
   return etrianToSolar({ year, month: month as EtrianMonth, day: 1 });
-}
-
-/**
- * 世界樹歴の月のアクセント色を返す。上部パネルの横バーなど、
- * 文字色クラスではなく色そのものが要る場所で使う。
- *
- * @param month - 月 (1〜13 または `"year-end"`)
- * @returns 16 進カラーコード
- * @throws {@link RangeError} 型の範囲外の月を渡した場合
- */
-export function etrianMonthAccentColor(month: EtrianMonth): string {
-  return etrianMonthEntry(month).accentColor;
 }
 
 /**
