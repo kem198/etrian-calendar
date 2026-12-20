@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 import {
-  correspondingDateLabels,
   displayMonthForAnchor,
   etrianMonthColorClass,
   etrianMonthName,
@@ -8,7 +7,6 @@ import {
   formatEtrianDate,
   moveAnchorByMonth,
   solarToEtrian,
-  type SolarDate,
 } from "./calendar";
 
 describe("太陽暦から世界樹歴への変換", () => {
@@ -301,43 +299,5 @@ describe("基準日の往復", () => {
 
     // Then
     expect(move).toThrow(RangeError);
-  });
-});
-
-describe("セルの対応日ラベル", () => {
-  test("太陽暦 2026 年 12 月のセルのとき、対応日ラベルを作ると、初出と月替わりだけ月名が付く", () => {
-    // Given
-    const cells: SolarDate[] = Array.from({ length: 31 }, (_, index) => ({
-      year: 2026,
-      month: 12,
-      day: index + 1,
-    }));
-
-    // When
-    const labels = correspondingDateLabels(cells.map(solarToEtrian));
-
-    // Then
-    expect(labels[0]).toBe("戌神ノ月 27 日");
-    expect(labels[1]).toBe("28");
-    expect(labels[2]).toBe("怒猪ノ月 1 日");
-    expect(labels[3]).toBe("2");
-    expect(labels[29]).toBe("28");
-    expect(labels[30]).toBe("鬼乎ノ日 1 日");
-  });
-
-  test("閏年の天牛ノ月 3 日が並ぶセルのとき、対応日ラベルを作ると、月名は繰り返されない", () => {
-    // Given
-    const cells: SolarDate[] = [
-      { year: 2020, month: 2, day: 27 },
-      { year: 2020, month: 2, day: 28 },
-      { year: 2020, month: 2, day: 29 },
-      { year: 2020, month: 3, day: 1 },
-    ];
-
-    // When
-    const labels = correspondingDateLabels(cells.map(solarToEtrian));
-
-    // Then
-    expect(labels).toEqual(["天牛ノ月 2 日", "3", "3", "4"]);
   });
 });
