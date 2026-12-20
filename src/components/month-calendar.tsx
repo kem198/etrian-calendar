@@ -1,13 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-} from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { EtrianMonthName } from "@/components/etrian-month-name";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,7 +29,7 @@ type CalendarCell = {
   primaryColorClass?: string;
   secondaryLabel: string;
   // 対応日を 2 行で見せる場合の行。読み上げは secondaryLabel の 1 行で保つ
-  secondaryLines?: readonly [string, string];
+  secondaryLines?: readonly string[];
   secondaryColorClass?: string;
   // ホバー地はその日が属する世界樹歴の月の薄い月色
   hoverBackgroundClass: string;
@@ -43,9 +37,6 @@ type CalendarCell = {
   // 前後の月の日は薄く表示し、今日の強調も付けない
   isAdjacentMonth?: boolean;
   adjacentLabel?: string;
-  // 無限スクロールの月の変わり目。1 日のセルに月名を小さく添える
-  monthMarkerLabel?: string;
-  monthMarkerMonth?: EtrianMonth;
 };
 
 function toSolarDate(date: Date): SolarDate {
@@ -207,147 +198,8 @@ function adjacentCells(
   });
 }
 
-function monthStartSolarDate(
-  anchor: SolarDate,
-  basis: CalendarBasis,
-  offset: number,
-): SolarDate {
-  const target = displayMonthForAnchor(
-    moveAnchorByMonth(anchor, basis, offset),
-    basis,
-  );
-  if (basis === "solar") {
-    return { year: target.year, month: target.month, day: 1 };
-  }
-  return etrianToSolar({
-    year: target.year,
-    month: target.month as EtrianMonth,
-    day: 1,
-  });
-}
-
-function monthEndSolarDate(
-  anchor: SolarDate,
-  basis: CalendarBasis,
-  offset: number,
-): SolarDate {
-  const target = displayMonthForAnchor(
-    moveAnchorByMonth(anchor, basis, offset),
-    basis,
-  );
-  if (basis === "solar") {
-    return {
-      year: target.year,
-      month: target.month,
-      day: new Date(target.year, target.month, 0).getDate(),
-    };
-  }
-  if (target.month === 13) {
-    // 怒猪ノ月の末日の翌日が鬼乎ノ日で、年の終わりまで含める
-    return { year: target.year, month: 12, day: 31 };
-  }
-  return etrianToSolar({
-    year: target.year,
-    month: target.month as EtrianMonth,
-    day: 28,
-  });
-}
-
-function alignedWeekStart(date: SolarDate): SolarDate {
-  const weekday = new Date(date.year, date.month - 1, date.day).getDay();
-  return addSolarDays(date, -weekday);
-}
-
-function continuousCell(
-  solarDate: SolarDate,
-  basis: CalendarBasis,
-): CalendarCell {
-  const etrianDate = solarToEtrian(solarDate);
-  const key = `continuous-${solarDate.year}-${solarDate.month}-${solarDate.day}`;
-  if (basis === "solar") {
-    return {
-      key,
-      primaryLabel: String(solarDate.day),
-      primaryColorClass:
-        etrianDate.month === "year-end"
-          ? etrianMonthColorClass(etrianDate.month)
-          : undefined,
-      secondaryLabel: formatEtrianDate(etrianDate),
-      secondaryLines: [
-        etrianMonthName(etrianDate.month),
-        `${etrianDate.day} 日`,
-      ],
-      secondaryColorClass: etrianMonthColorClass(etrianDate.month),
-      hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
-      solarDate,
-      monthMarkerLabel:
-        solarDate.day === 1 ? `${solarDate.month} 月` : undefined,
-    };
-  }
-  const isYearEnd = etrianDate.month === "year-end";
-  return {
-    key,
-    primaryLabel: isYearEnd
-      ? etrianMonthName("year-end")
-      : String(etrianDate.day),
-    primaryColorClass: isYearEnd
-      ? etrianMonthColorClass("year-end")
-      : undefined,
-    secondaryLabel: formatSolarDate(solarDate),
-    secondaryColorClass: isYearEnd
-      ? etrianMonthColorClass("year-end")
-      : undefined,
-    hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
-    solarDate,
-    monthMarkerLabel:
-      etrianDate.day === 1 && !isYearEnd
-        ? etrianMonthName(etrianDate.month)
-        : undefined,
-    monthMarkerMonth:
-      etrianDate.day === 1 && !isYearEnd ? etrianDate.month : undefined,
-  };
-}
-
 /**
- * 無限スクロール試作の連続グリッドのセルを作る。月の区切りを入れず
- * 週の行が切れ目なく続き、各日は 1 回だけ現れる。
- *
- * @param anchor - 基準日
- * @param basis - 表示基準
- * @param range - 基準月からの前後の月数
- * @returns セルの並びと、最初のセルの日付
- */
-function continuousCells(
-  anchor: SolarDate,
-  basis: CalendarBasis,
-  range: { start: number; end: number },
-): { cells: CalendarCell[]; firstDate: SolarDate } {
-  const firstDate = alignedWeekStart(
-    monthStartSolarDate(anchor, basis, range.start),
-  );
-  const lastDate = addSolarDays(
-    monthEndSolarDate(anchor, basis, range.end),
-    6 -
-      new Date(
-        monthEndSolarDate(anchor, basis, range.end).year,
-        monthEndSolarDate(anchor, basis, range.end).month - 1,
-        monthEndSolarDate(anchor, basis, range.end).day,
-      ).getDay(),
-  );
-  const cells: CalendarCell[] = [];
-  for (
-    let date = firstDate;
-    new Date(date.year, date.month - 1, date.day) <=
-    new Date(lastDate.year, lastDate.month - 1, lastDate.day);
-    date = addSolarDays(date, 1)
-  ) {
-    cells.push(continuousCell(date, basis));
-  }
-  return { cells, firstDate };
-}
-
-/**
- * 日付セル 1 つ分の表示。通常表示と無限スクロール試作で共用する。
+ * 日付セル 1 つ分の表示。
  *
  * @param props - セルの内容と今日
  * @param props.cell - セルの内容
@@ -376,23 +228,6 @@ function CalendarCellView({
           "border-b-[3px] border-sky-600 bg-sky-100 font-bold text-sky-950",
       )}
     >
-      {cell.monthMarkerLabel ? (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute top-0.5 left-1 text-[10px] leading-tight font-bold whitespace-nowrap",
-            cell.monthMarkerMonth
-              ? etrianMonthColorClass(cell.monthMarkerMonth)
-              : "text-teal-700",
-          )}
-        >
-          {cell.monthMarkerMonth ? (
-            <EtrianMonthName month={cell.monthMarkerMonth} />
-          ) : (
-            cell.monthMarkerLabel
-          )}
-        </span>
-      ) : null}
       <span
         className={cn(
           cell.primaryColorClass,
@@ -627,18 +462,6 @@ export function MonthCalendar() {
   const [today, setToday] = useState<Date | null>(null);
   const [anchor, setAnchor] = useState<SolarDate | null>(null);
   const [basis, setBasis] = useState<CalendarBasis | null>(null);
-  // 比較用試作: ?view=infinite のときだけ無限スクロール表示にする。
-  // URL はブラウザでしか読めないため、表示基準と同じく未確定 (null) で
-  // 始め、マウント後に確定させて hydration の不整合を避ける
-  const [isInfinite, setIsInfinite] = useState<boolean | null>(null);
-  const [monthRange, setMonthRange] = useState({ start: -2, end: 2 });
-  // 無限スクロール試作で今見えている月。上部の見出しに使う
-  const [visibleMonth, setVisibleMonth] = useState<{
-    year: number;
-    month: number;
-  } | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const didInitialScrollRef = useRef(false);
 
   useEffect(() => {
     const update = () => {
@@ -650,12 +473,6 @@ export function MonthCalendar() {
       // hydration の描画では未確定のままプレースホルダーを出し、
       // マウント後に今日・基準日と同じタイミングで確定させる。
       // 初期値の太陽暦基準が一瞬見えることもない
-      setIsInfinite(
-        (previous) =>
-          previous ??
-          new URLSearchParams(window.location.search).get("view") ===
-            "infinite",
-      );
       setBasis((previous) => {
         if (previous !== null) return previous;
         try {
@@ -671,22 +488,7 @@ export function MonthCalendar() {
     return () => clearInterval(timer);
   }, []);
 
-  // 無限スクロールのセルはスクロールのたびに作り直さず、
-  // 基準日・基準・表示範囲が変わったときだけ計算する
-  const continuous = useMemo(
-    () =>
-      anchor !== null && basis !== null && isInfinite
-        ? continuousCells(anchor, basis, monthRange)
-        : null,
-    [anchor, basis, isInfinite, monthRange],
-  );
-
-  if (
-    today === null ||
-    anchor === null ||
-    basis === null ||
-    isInfinite === null
-  ) {
+  if (today === null || anchor === null || basis === null) {
     return (
       <div
         aria-hidden="true"
@@ -697,65 +499,6 @@ export function MonthCalendar() {
 
   const { year, month } = displayMonthForAnchor(anchor, basis);
 
-  const scrollToToday = () => {
-    const container = scrollRef.current;
-    if (!container) return;
-    const todayCell = container.querySelector<HTMLElement>(
-      '[aria-current="date"]',
-    );
-    if (todayCell) {
-      container.scrollTop = Math.max(0, todayCell.offsetTop - 64);
-    }
-  };
-
-  const handleInfiniteScroll = () => {
-    const container = scrollRef.current;
-    if (!container || continuous === null) return;
-    // 見出しは今見えている週の真ん中の日が属する月に追随させる
-    const { firstDate } = continuous;
-    const rowIndex = Math.floor(container.scrollTop / 64);
-    const visibleDate = addSolarDays(firstDate, rowIndex * 7 + 3);
-    const nextVisible = displayMonthForAnchor(visibleDate, basis);
-    setVisibleMonth((previous) =>
-      previous?.year === nextVisible.year &&
-      previous?.month === nextVisible.month
-        ? previous
-        : nextVisible,
-    );
-    const nearTop = container.scrollTop < 200;
-    const nearBottom =
-      container.scrollHeight - container.scrollTop - container.clientHeight <
-      200;
-    if (nearTop && monthRange.start > -24) {
-      const nextRange = {
-        ...monthRange,
-        start: Math.max(-24, monthRange.start - 3),
-      };
-      const nextFirstDate = continuousCells(anchor, basis, nextRange).firstDate;
-      const addedDays =
-        (new Date(
-          firstDate.year,
-          firstDate.month - 1,
-          firstDate.day,
-        ).getTime() -
-          new Date(
-            nextFirstDate.year,
-            nextFirstDate.month - 1,
-            nextFirstDate.day,
-          ).getTime()) /
-        86_400_000;
-      setMonthRange(nextRange);
-      requestAnimationFrame(() => {
-        container.scrollTop += (addedDays / 7) * 64;
-      });
-    } else if (nearBottom && monthRange.end < 24) {
-      setMonthRange((previous) => ({
-        ...previous,
-        end: Math.min(24, previous.end + 3),
-      }));
-    }
-  };
-
   const handleMoveMonth = (delta: number) => {
     setAnchor((previous) =>
       previous === null ? previous : moveAnchorByMonth(previous, basis, delta),
@@ -763,88 +506,15 @@ export function MonthCalendar() {
   };
   const handleGoToday = () => {
     setAnchor(toSolarDate(today));
-    if (isInfinite) {
-      setMonthRange({ start: -2, end: 2 });
-      setVisibleMonth(displayMonthForAnchor(toSolarDate(today), basis));
-      requestAnimationFrame(scrollToToday);
-    }
   };
   const handleChangeBasis = (nextBasis: CalendarBasis) => {
     setBasis(nextBasis);
-    if (isInfinite) {
-      setMonthRange({ start: -2, end: 2 });
-      setVisibleMonth(displayMonthForAnchor(anchor, nextBasis));
-      requestAnimationFrame(scrollToToday);
-    }
     try {
       saveCalendarBasis(window.localStorage, nextBasis);
     } catch {
       // 保存できなくても表示の切り替え自体は止めない
     }
   };
-
-  if (isInfinite && continuous !== null) {
-    const { cells } = continuous;
-    const headingMonth = visibleMonth ?? { year, month };
-    return (
-      <section
-        aria-label="月カレンダー"
-        data-infinite-calendar=""
-        className="flex min-h-0 w-full flex-1 flex-col border-t-4 border-sky-200 bg-card px-1 py-4 sm:px-4"
-      >
-        <div className="mb-3 flex items-center justify-center gap-2">
-          <BasisSwitch basis={basis} onChange={handleChangeBasis} />
-          <CalendarButton
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-[15px] text-teal-800 hover:bg-teal-50 hover:text-teal-900"
-            onClick={handleGoToday}
-          >
-            今日
-          </CalendarButton>
-        </div>
-        <MonthHeading
-          year={headingMonth.year}
-          month={headingMonth.month}
-          basis={basis}
-        />
-        <div className="mt-2 grid grid-cols-7 text-center">
-          {WEEKDAYS.map((weekday) => (
-            <div
-              key={weekday}
-              className="pt-1 pb-2 text-xs text-muted-foreground"
-            >
-              {weekday}
-            </div>
-          ))}
-        </div>
-        <div
-          ref={(element) => {
-            scrollRef.current = element;
-            if (element && !didInitialScrollRef.current) {
-              didInitialScrollRef.current = true;
-              const todayCell = element.querySelector<HTMLElement>(
-                '[aria-current="date"]',
-              );
-              if (todayCell) {
-                element.scrollTop = Math.max(0, todayCell.offsetTop - 64);
-              }
-            }
-          }}
-          onScroll={handleInfiniteScroll}
-          data-infinite-scroll=""
-          className="etrian-infinite-scroll relative min-h-0 flex-1 overflow-y-auto"
-        >
-          <div className="grid grid-cols-7 text-center text-[15px]">
-            {cells.map((cell) => (
-              <CalendarCellView key={cell.key} cell={cell} today={today} />
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section

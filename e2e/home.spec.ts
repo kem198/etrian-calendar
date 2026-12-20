@@ -463,72 +463,6 @@ test("日時が 2026-12-19 16:49 のとき、月を移動したり基準を切�
   });
 });
 
-test("日時が 2026-12-19 16:49 のとき、無限スクロール表示を開くと、月の区切りなく週が連続し、見出しは見えている月に追随する", async ({
-  page,
-}) => {
-  // Given
-  await test.step("前提: 日時が 2026-12-19 16:49 である", async () => {
-    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
-  });
-
-  // When
-  await test.step("操作: ?view=infinite で開く", async () => {
-    await page.goto("/?view=infinite");
-  });
-
-  // Then
-  await test.step("期待: 見出しは上部の 1 つだけで、各日は 1 回だけ現れ、ページはスクロールしない", async () => {
-    const calendar = page.getByRole("region", { name: "月カレンダー" });
-    await expect(calendar.getByRole("heading")).toHaveCount(1);
-    await expect(
-      calendar.getByRole("heading", { name: /2026 年 12 月/ }),
-    ).toBeVisible();
-    // 月の変わり目は 1 日のセルに月名を小さく添える
-    await expect(calendar.getByText("12 月", { exact: true })).toBeAttached();
-    await expect(calendar.getByText("1 月", { exact: true })).toBeAttached();
-    // 前後の月の日を重複させないため、鬼乎ノ日と皇帝ノ月 1 日は 1 回だけ
-    await expect(calendar.getByText("鬼乎ノ日", { exact: true })).toHaveCount(
-      1,
-    );
-    await expect(
-      calendar.getByText("皇帝ノ月 1 日", { exact: true }),
-    ).toHaveCount(1);
-    await expect(calendar.getByRole("button", { name: "今日" })).toBeVisible();
-    // ページ全体はスクロールせず、内部のスクロールバーも出ない
-    const scrollArea = calendar.locator("[data-infinite-scroll]");
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () => document.documentElement.scrollHeight <= window.innerHeight,
-        ),
-      )
-      .toBe(true);
-    await expect(page.locator("body")).toHaveCSS("overflow-y", "hidden");
-    await expect(scrollArea).toHaveCSS("scrollbar-width", "none");
-    await expect
-      .poll(() =>
-        scrollArea.evaluate(
-          (element) => element.scrollHeight > element.clientHeight,
-        ),
-      )
-      .toBe(true);
-    // 下へスクロールすると見出しが見えている月へ追随する
-    await scrollArea.evaluate((element) => {
-      element.scrollTop = element.scrollHeight;
-      element.dispatchEvent(new Event("scroll"));
-    });
-    await expect(
-      calendar.getByRole("heading", { name: /2027 年 [12] 月/ }),
-    ).toBeVisible();
-    // 世界樹歴基準では見出しが月名になり、月の変わり目にも月名が出る
-    await calendar.getByRole("button", { name: "世界樹歴" }).click();
-    await expect(calendar.getByRole("heading")).toHaveCount(1);
-    await expect(
-      calendar.getByRole("heading", { name: /年 .+ノ月/ }),
-    ).toBeVisible();
-  });
-});
-
 test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると、その月の薄い月色が付き、切り替えボタンはピル型になる", async ({
   page,
 }) => {
@@ -655,23 +589,6 @@ test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替え�
       "box-shadow",
       "none",
     );
-    // 無限スクロール試作の月見出しでも年と月の間に空白が空く
-    await page.goto("/?view=infinite");
-    const infiniteHeading = calendar.getByRole("heading", {
-      name: /2026 年 王虎ノ月/,
-    });
-    await expect(infiniteHeading).toBeAttached();
-    await expect
-      .poll(() =>
-        infiniteHeading.evaluate((element) => {
-          const [year, month] = Array.from(element.children);
-          return (
-            month.getBoundingClientRect().left -
-            year.getBoundingClientRect().right
-          );
-        }),
-      )
-      .toBeGreaterThan(3);
   });
 });
 
