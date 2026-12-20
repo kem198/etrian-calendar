@@ -139,6 +139,14 @@
     background-size: 28px 28px;
   }
 
+  /* 鬼乎ノ日の日だけページ地を淡ピンク格子にする */
+  .etrian-page-background-year-end {
+    background-color: #fbeef3;
+    background-image:
+      linear-gradient(rgba(217, 167, 188, 0.55) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(217, 167, 188, 0.55) 1px, transparent 1px);
+  }
+
   /* 時計の上部パネル。深い青のグラデーションだけにする */
   .etrian-status-panel {
     background-image: linear-gradient(

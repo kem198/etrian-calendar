@@ -358,6 +358,10 @@ export function etrianMonthBarClass(month: EtrianMonth): string {
  */
 export function formatEtrianDate(etrian: EtrianDate): string {
   assertEtrianDate(etrian);
+  // 鬼乎ノ日はゲーム内でも日を付けず「鬼乎ノ日」だけで表示する
+  if (etrian.month === "year-end") {
+    return etrianMonthName(etrian.month);
+  }
   return `${etrianMonthName(etrian.month)} ${etrian.day} 日`;
 }
 

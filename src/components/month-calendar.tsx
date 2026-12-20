@@ -49,7 +49,9 @@ function toSolarDate(date: Date): SolarDate {
 }
 
 function formatSolarDate(date: SolarDate): string {
-  return `${date.month} 月 ${date.day} 日`;
+  const month = String(date.month).padStart(2, "0");
+  const day = String(date.day).padStart(2, "0");
+  return `${month}/${day}`;
 }
 
 /**
@@ -105,8 +107,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
       key: `etrian-${day}`,
       primaryLabel: String(day),
       secondaryLabel: formatSolarDate(solarDate),
-      // スマホ幅で隣セルと接しないよう月と日で 2 行にする
-      secondaryLines: [`${solarDate.month} 月`, `${solarDate.day} 日`],
+      secondaryLines: [formatSolarDate(solarDate)],
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
       solarDate,
     });
@@ -119,10 +120,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
         key: "etrian-3-second",
         primaryLabel: String(day),
         secondaryLabel: formatSolarDate(secondSolarDate),
-        secondaryLines: [
-          `${secondSolarDate.month} 月`,
-          `${secondSolarDate.day} 日`,
-        ],
+        secondaryLines: [formatSolarDate(secondSolarDate)],
         hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
         solarDate: secondSolarDate,
       });
@@ -135,7 +133,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
       primaryLabel: etrianMonthName("year-end"),
       primaryColorClass: etrianMonthColorClass("year-end"),
       secondaryLabel: formatSolarDate(solarDate),
-      secondaryLines: [`${solarDate.month} 月`, `${solarDate.day} 日`],
+      secondaryLines: [formatSolarDate(solarDate)],
       secondaryColorClass: etrianMonthColorClass("year-end"),
       hoverBackgroundClass: etrianMonthHoverBackgroundClass("year-end"),
       solarDate,
@@ -202,7 +200,7 @@ function adjacentCells(
         ? "text-[#A8436F]/40"
         : "text-muted-foreground/50",
       secondaryLabel: `${label} ${formatSolarDate(solarDate)}`,
-      secondaryLines: [`${solarDate.month} 月`, `${solarDate.day} 日`],
+      secondaryLines: [formatSolarDate(solarDate)],
       secondaryColorClass: "text-muted-foreground/50",
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
       solarDate,
@@ -264,12 +262,23 @@ function CalendarCellView({
             cell.secondaryColorClass ?? "text-muted-foreground",
           )}
         >
-          <span className="sr-only">{cell.secondaryLabel}</span>
-          {cell.secondaryLines.map((line) => (
-            <span key={line} aria-hidden="true" className="whitespace-nowrap">
-              {line}
-            </span>
-          ))}
+          {cell.secondaryLines.length === 1 &&
+          cell.secondaryLines[0] === cell.secondaryLabel ? (
+            <span className="whitespace-nowrap">{cell.secondaryLabel}</span>
+          ) : (
+            <>
+              <span className="sr-only">{cell.secondaryLabel}</span>
+              {cell.secondaryLines.map((line) => (
+                <span
+                  key={line}
+                  aria-hidden="true"
+                  className="whitespace-nowrap"
+                >
+                  {line}
+                </span>
+              ))}
+            </>
+          )}
         </span>
       ) : (
         <span
