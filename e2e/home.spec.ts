@@ -808,6 +808,7 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
 
   // Then
   await test.step("期待: パネル背景が鬼乎色系で、通常時の青ではない", async () => {
+    await expect(page.getByText("鬼乎ノ日 1 日").first()).toBeVisible();
     const panel = page.locator("header");
     const background = await panel.evaluate(
       (element) => getComputedStyle(element).backgroundImage,
