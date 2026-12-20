@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  etrianMonthColorClass,
-  formatEtrianDate,
-  solarToEtrian,
-} from "@/lib/calendar";
+import { EtrianMonthName } from "@/components/etrian-month-name";
+import { formatEtrianDate, solarToEtrian } from "@/lib/calendar";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
 
@@ -15,6 +12,8 @@ function pad2(value: number): string {
 
 /**
  * 現在の太陽暦日時と世界樹歴を表示する時計。コロンは 1 秒ごとに点滅する。
+ * 上部パネルごと持ち、世界樹歴の文字色は通常月は怒猪ノ月の色で固定し、
+ * 鬼乎ノ日だけ鬼乎色にして大晦日の特別感を出す。
  *
  * @returns 時計の表示要素
  */
@@ -29,7 +28,12 @@ export function Clock() {
   }, []);
 
   if (now === null) {
-    return <div aria-hidden="true" className="min-h-24" />;
+    return (
+      <header
+        aria-hidden="true"
+        className="etrian-status-panel min-h-[9.890625rem]"
+      />
+    );
   }
 
   const etrian = solarToEtrian({
@@ -38,24 +42,36 @@ export function Clock() {
     day: now.getDate(),
   });
   const isColonVisible = now.getSeconds() % 2 === 0;
-
+  // 時計部は月色で変えず怒猪ノ月の色で固定し、鬼乎ノ日だけ鬼乎色にする
+  const clockColorClass =
+    etrian.month === "year-end" ? "text-[#F05A9C]" : "text-[#88DAED]";
+  const clockAccentColor = etrian.month === "year-end" ? "#F05A9C" : "#88DAED";
   return (
-    <div className="text-center">
-      <p className="text-2xl">
+    <header className="etrian-status-panel flex flex-col items-center px-4 pt-7 pb-7 text-center text-white">
+      <h1 className="sr-only">冒険者の暦</h1>
+      <p className="text-lg text-white/85">
         <span>
           {now.getMonth() + 1} 月 {now.getDate()} 日 ({WEEKDAYS[now.getDay()]})
         </span>
-        <span className="ml-[10px] tabular-nums">
+        <span className="ml-[10px] text-white tabular-nums">
           {pad2(now.getHours())}
           <span className={isColonVisible ? undefined : "opacity-0"}>:</span>
           {pad2(now.getMinutes())}
         </span>
       </p>
       <p
-        className={`mt-2 text-3xl font-bold ${etrianMonthColorClass(etrian.month)}`}
+        className={`mt-1 text-[35px] leading-[1.35] font-bold ${clockColorClass}`}
       >
-        {formatEtrianDate(etrian)}
+        <span className="sr-only">{formatEtrianDate(etrian)}</span>
+        <span aria-hidden="true">
+          <EtrianMonthName month={etrian.month} /> {etrian.day} 日
+        </span>
       </p>
-    </div>
+      <div
+        aria-hidden="true"
+        className="mx-auto mt-3 h-1 w-24 rounded-full"
+        style={{ backgroundColor: clockAccentColor }}
+      />
+    </header>
   );
 }

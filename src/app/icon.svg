@@ -5,7 +5,7 @@
     </clipPath>
   </defs>
   <rect x="5" y="7" width="54" height="50" rx="7" fill="#ffffff" />
-  <path d="M5 14a7 7 0 0 1 7-7h40a7 7 0 0 1 7 7v6H5Z" fill="#16a34a" />
+  <path d="M5 14a7 7 0 0 1 7-7h40a7 7 0 0 1 7 7v6H5Z" fill="#0A2348" />
   <g clip-path="url(#frame-inner)">
     <path
       d="M32 52V42"
@@ -25,7 +25,7 @@
     height="50"
     rx="7"
     fill="none"
-    stroke="#166534"
+    stroke="#0A2348"
     stroke-width="5"
   />
 </svg>

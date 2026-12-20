@@ -15,25 +15,118 @@ export type EtrianDate = {
 
 export type CalendarBasis = "solar" | "etrian";
 
+// 月色は Fandom 各月画像から抽出した色を土台にする。春 3 月
+// (笛鼠・天牛・王虎) も抽出色を使い、桜色は残さない。
+// ライト地は白地で読めるよう暗く調整する。セルのホバー地は
+// 画像のアクセント色を薄めた色にし、鬼乎ノ日は赤系にする。ルビの読みは
+// SQ 用語辞典
+// 「世界樹世界の暦 (設定)」による (出典は『世界樹の迷宮IV
+// 伝承の巨神 公式マスターズガイド』とされる)。
 const ETRIAN_MONTHS = [
-  { month: 1, name: "皇帝ノ月", colorClass: "text-cyan-700" },
-  { month: 2, name: "笛鼠ノ月", colorClass: "text-pink-500" },
-  { month: 3, name: "天牛ノ月", colorClass: "text-pink-500" },
-  { month: 4, name: "王虎ノ月", colorClass: "text-pink-500" },
-  { month: 5, name: "素兎ノ月", colorClass: "text-green-700" },
-  { month: 6, name: "虹竜ノ月", colorClass: "text-green-700" },
-  { month: 7, name: "白蛇ノ月", colorClass: "text-green-700" },
-  { month: 8, name: "風馬ノ月", colorClass: "text-amber-700" },
-  { month: 9, name: "金羊ノ月", colorClass: "text-amber-700" },
-  { month: 10, name: "飛猴ノ月", colorClass: "text-amber-700" },
-  { month: 11, name: "火鳥ノ月", colorClass: "text-slate-600" },
-  { month: 12, name: "戌神ノ月", colorClass: "text-slate-600" },
-  { month: 13, name: "怒猪ノ月", colorClass: "text-slate-600" },
-  { month: "year-end", name: "鬼乎ノ日", colorClass: "text-gray-950" },
+  {
+    month: 1,
+    name: "皇帝ノ月",
+    reading: "こうてい",
+    colorClass: "text-[#318078]",
+    hoverBackgroundClass: "hover:bg-[#6FD2C8]/15",
+  },
+  {
+    month: 2,
+    name: "笛鼠ノ月",
+    reading: "ふえねずみ",
+    colorClass: "text-[#398160]",
+    hoverBackgroundClass: "hover:bg-[#80D8AF]/15",
+  },
+  {
+    month: 3,
+    name: "天牛ノ月",
+    reading: "てんぎゅう",
+    colorClass: "text-[#368355]",
+    hoverBackgroundClass: "hover:bg-[#89F3B4]/15",
+  },
+  {
+    month: 4,
+    name: "王虎ノ月",
+    reading: "おうこ",
+    colorClass: "text-[#38834E]",
+    hoverBackgroundClass: "hover:bg-[#90F8AF]/15",
+  },
+  {
+    month: 5,
+    name: "素兎ノ月",
+    reading: "すうさぎ",
+    colorClass: "text-[#49811C]",
+    hoverBackgroundClass: "hover:bg-[#9AEC57]/15",
+  },
+  {
+    month: 6,
+    name: "虹竜ノ月",
+    reading: "にじりゅう",
+    colorClass: "text-[#41811C]",
+    hoverBackgroundClass: "hover:bg-[#8AE755]/15",
+  },
+  {
+    month: 7,
+    name: "白蛇ノ月",
+    reading: "しろへび",
+    colorClass: "text-[#4D801C]",
+    hoverBackgroundClass: "hover:bg-[#A0EB57]/15",
+  },
+  {
+    month: 8,
+    name: "風馬ノ月",
+    reading: "ふうま",
+    colorClass: "text-[#976C12]",
+    hoverBackgroundClass: "hover:bg-[#F3B942]/15",
+  },
+  {
+    month: 9,
+    name: "金羊ノ月",
+    reading: "きんよう",
+    colorClass: "text-[#946D15]",
+    hoverBackgroundClass: "hover:bg-[#E1B042]/15",
+  },
+  {
+    month: 10,
+    name: "飛猴ノ月",
+    reading: "ひろう",
+    colorClass: "text-[#927119]",
+    hoverBackgroundClass: "hover:bg-[#DFB547]/15",
+  },
+  {
+    month: 11,
+    name: "火鳥ノ月",
+    reading: "かちょう",
+    colorClass: "text-[#3B7C92]",
+    hoverBackgroundClass: "hover:bg-[#87D8F3]/15",
+  },
+  {
+    month: 12,
+    name: "戌神ノ月",
+    reading: "いぬがみ",
+    colorClass: "text-[#3A7B8D]",
+    hoverBackgroundClass: "hover:bg-[#88DCF3]/15",
+  },
+  {
+    month: 13,
+    name: "怒猪ノ月",
+    reading: "どちょ",
+    colorClass: "text-[#3B7D8C]",
+    hoverBackgroundClass: "hover:bg-[#88DAED]/15",
+  },
+  {
+    month: "year-end",
+    name: "鬼乎ノ日",
+    reading: "ものか",
+    colorClass: "text-[#E30D73]",
+    hoverBackgroundClass: "hover:bg-[#F05A9C]/12",
+  },
 ] as const satisfies readonly {
   month: EtrianMonth;
   name: string;
+  reading: string;
   colorClass: string;
+  hoverBackgroundClass: string;
 }[];
 
 const SOLAR_MONTH_DAYS = [
@@ -288,4 +381,27 @@ export function moveAnchorByMonth(
   const month = index - year * monthCount + 1;
   if (basis === "solar") return { year, month, day: 1 };
   return etrianToSolar({ year, month: month as EtrianMonth, day: 1 });
+}
+
+/**
+ * 世界樹歴の月名の漢字部分の読みを返す。ルビ表示で使う。
+ *
+ * @param month - 月 (1〜13 または `"year-end"`)
+ * @returns 漢字部分の読み (かな)
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
+ */
+export function etrianMonthReading(month: EtrianMonth): string {
+  return etrianMonthEntry(month).reading;
+}
+
+/**
+ * 日付セルにホバーしたときの背景色クラスを返す。アクセント色を
+ * 薄めた色で、鬼乎ノ日は赤系になる。
+ *
+ * @param month - 月 (1〜13 または `"year-end"`)
+ * @returns Tailwind のホバー背景色クラス名
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
+ */
+export function etrianMonthHoverBackgroundClass(month: EtrianMonth): string {
+  return etrianMonthEntry(month).hoverBackgroundClass;
 }
