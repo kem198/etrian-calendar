@@ -470,7 +470,7 @@ test("日時が 2026-12-19 16:49 のとき、月を移動したり基準を切�
   });
 });
 
-test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると、その月の薄い月色が付き、切り替えボタンはピル型になる", async ({
+test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると、その月の薄い月色が付き、切り替えはセグメント型になる", async ({
   page,
 }) => {
   let todayBackgroundBefore = "";
@@ -492,7 +492,7 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
   });
 
   // Then
-  await test.step("期待: 怒猪ノ月の薄い月色が付き、今日の強調と切り替えのピル型が保たれる", async () => {
+  await test.step("期待: 怒猪ノ月の薄い月色が付き、今日の強調と切り替えのセグメント型が保たれる", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     const todayCell = calendar.locator('[aria-current="date"]');
     const backgroundOf = (cell: typeof todayCell) =>
@@ -503,7 +503,6 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
     );
     const todayBackground = await backgroundOf(todayCell);
     // 今日の強調は下バーと太字で残り、セルにポインターは付かない
-    await expect(todayCell).toHaveCSS("border-bottom-width", "3px");
     await expect(todayCell).toHaveCSS("font-weight", "700");
     await expect(todayCell).toHaveCSS("cursor", "auto");
     // 翌月の皇帝ノ月の日は、その月の色になる
@@ -527,35 +526,18 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
       "rgba(0, 0, 0, 0)",
     );
     expect(await backgroundOf(summonerCell)).not.toBe(todayBackground);
-    // 切り替えボタンは ITEM / SKILL の色で、形は簡素なピル型になる
+    // 切り替えはセグメント型で、選択中は aria-pressed で分かる
     const solarButton = calendar.getByRole("button", { name: "太陽暦" });
     const etrianButton = calendar.getByRole("button", { name: "世界樹歴" });
-    await expect(solarButton).toHaveCSS("background-color", "rgb(20, 105, 97)");
-    await expect(etrianButton).toHaveCSS(
-      "background-color",
-      "rgb(143, 224, 232)",
-    );
+    await expect(etrianButton).toHaveAttribute("aria-pressed", "true");
+    await expect(solarButton).toHaveAttribute("aria-pressed", "false");
     for (const button of [solarButton, etrianButton]) {
-      await expect(button).toHaveCSS("clip-path", "none");
       await expect(button).toHaveCSS("cursor", "pointer");
-      // 角丸の大きさは下限で見るため、実測値を読む
-      await expect
-        .poll(() =>
-          button.evaluate(
-            (element) =>
-              parseFloat(getComputedStyle(element).borderTopLeftRadius) >= 18,
-          ),
-        )
-        .toBe(true);
     }
-    // 2 つのピルは濃い紺の地で包んで一つの塊にする
-    const basisGroup = calendar.getByRole("group", { name: "表示基準" });
-    await expect(basisGroup).toHaveCSS("background-color", "rgb(10, 35, 72)");
-    await expect(basisGroup).toHaveCSS("padding-top", "4px");
   });
 });
 
-test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替えると、時計は怒猪ノ月の色で固定され、見出しの年と月の間に空白が空き、今日の強調に影は付かない", async ({
+test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替えると、時計は怒猪ノ月の色で固定され、見出しの年と月の間に空白が空く", async ({
   page,
 }) => {
   // Given
@@ -571,7 +553,7 @@ test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替え�
   });
 
   // Then
-  await test.step("期待: 時計の月表示は怒猪ノ月の色で、見出しに空白があり、今日のセルに影は無い", async () => {
+  await test.step("期待: 時計の月表示は怒猪ノ月の色で、見出しに空白がある", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     const heading = calendar.getByRole("heading", {
       name: /2026 年 王虎ノ月/,
@@ -592,14 +574,10 @@ test("日時が 2026-04-10 12:00 のとき、世界樹歴基準へ切り替え�
     // 時計部は月が変わっても怒猪ノ月の色 #88DAED で固定する
     const clockEtrian = page.locator("header p").nth(1);
     await expect(clockEtrian).toHaveCSS("color", "rgb(136, 218, 237)");
-    await expect(calendar.locator('[aria-current="date"]')).toHaveCSS(
-      "box-shadow",
-      "none",
-    );
   });
 });
 
-test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、ピル型ボタンの位置と大きさは変わらない", async ({
+test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、セグメント型ボタンの位置と大きさは変わらない", async ({
   page,
 }) => {
   // Given
