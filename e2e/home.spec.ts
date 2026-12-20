@@ -582,16 +582,16 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
         return [
           style.backgroundColor,
           style.clipPath,
-          style.borderTopLeftRadius,
+          parseFloat(style.borderTopLeftRadius) >= 18,
           style.cursor,
         ];
       });
     await expect
       .poll(() => buttonStyle(solarButton))
-      .toEqual(["rgb(20, 105, 97)", "none", "9999px", "pointer"]);
+      .toEqual(["rgb(20, 105, 97)", "none", true, "pointer"]);
     await expect
       .poll(() => buttonStyle(etrianButton))
-      .toEqual(["rgb(143, 224, 232)", "none", "9999px", "pointer"]);
+      .toEqual(["rgb(143, 224, 232)", "none", true, "pointer"]);
   });
 });
 

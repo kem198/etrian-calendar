@@ -364,11 +364,10 @@ function MonthHeading({
 }
 
 /**
- * 表示基準の切り替え。原作の ITEM / SKILL メニューのような横長の
- * メニュー札にする。未選択は深いティール地に水色文字、選択中は
- * 明るい水色地に濃い文字で反転させる。原作は縦積みだが、画面の
- * 高さと現在の配置を保つため横に並べ、大きさは両状態で固定して
- * 押したときに動かないようにする。
+ * 表示基準の切り替え。色は原作の ITEM / SKILL メニューのティールと
+ * 水色を使い、形は簡素な横並びのピル型にする。未選択は深い
+ * ティール地に水色文字、選択中は明るい水色地に濃い文字で反転させ、
+ * 大きさは両状態で固定して押したときに動かないようにする。
  *
  * @param props - 現在の基準と切り替え時の処理
  * @param props.basis - 現在の表示基準
@@ -384,7 +383,7 @@ function BasisSwitch({
 }) {
   const buttonClass = (selected: boolean) =>
     cn(
-      "h-9 flex-1 rounded-none pr-7 pl-5 text-[15px] font-bold [clip-path:polygon(12px_0,calc(100%-14px)_0,100%_50%,calc(100%-14px)_100%,12px_100%,4px_88%,0_50%,4px_12%)] focus-visible:underline focus-visible:underline-offset-4",
+      "h-9 flex-1 rounded-full px-5 text-[15px] font-bold",
       selected
         ? "bg-[#8FE0E8] text-[#06333B] hover:bg-[#A5EAF0] hover:text-[#06333B]"
         : "bg-[#146961] text-[#A8E6EC] hover:bg-[#1B7D72] hover:text-white",
