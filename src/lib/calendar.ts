@@ -15,96 +15,115 @@ export type EtrianDate = {
 
 export type CalendarBasis = "solar" | "etrian";
 
+// 月色は Fandom 各月画像から抽出した色を土台にする。春 3 月
+// (笛鼠・天牛・王虎) は画像色を採用せず現行 pink を維持する。
+// ライト地は白地で読めるよう暗く調整し、濃い地は画像の
+// アクセント色を使う。鬼乎ノ日は濃い地で #F05A9C まで明るくする。
 const ETRIAN_MONTHS = [
   {
     month: 1,
     name: "皇帝ノ月",
-    colorClass: "text-cyan-700",
-    darkColorClass: "text-cyan-300",
+    colorClass: "text-[#318078]",
+    darkColorClass: "text-[#6FD2C8]",
+    accentColor: "#6FD2C8",
   },
   {
     month: 2,
     name: "笛鼠ノ月",
     colorClass: "text-pink-500",
     darkColorClass: "text-pink-300",
+    accentColor: "#F9A8D4",
   },
   {
     month: 3,
     name: "天牛ノ月",
     colorClass: "text-pink-500",
     darkColorClass: "text-pink-300",
+    accentColor: "#F9A8D4",
   },
   {
     month: 4,
     name: "王虎ノ月",
     colorClass: "text-pink-500",
     darkColorClass: "text-pink-300",
+    accentColor: "#F9A8D4",
   },
   {
     month: 5,
     name: "素兎ノ月",
-    colorClass: "text-green-700",
-    darkColorClass: "text-green-300",
+    colorClass: "text-[#49811C]",
+    darkColorClass: "text-[#9AEC57]",
+    accentColor: "#9AEC57",
   },
   {
     month: 6,
     name: "虹竜ノ月",
-    colorClass: "text-green-700",
-    darkColorClass: "text-green-300",
+    colorClass: "text-[#41811C]",
+    darkColorClass: "text-[#8AE755]",
+    accentColor: "#8AE755",
   },
   {
     month: 7,
     name: "白蛇ノ月",
-    colorClass: "text-green-700",
-    darkColorClass: "text-green-300",
+    colorClass: "text-[#4D801C]",
+    darkColorClass: "text-[#A0EB57]",
+    accentColor: "#A0EB57",
   },
   {
     month: 8,
     name: "風馬ノ月",
-    colorClass: "text-amber-700",
-    darkColorClass: "text-amber-300",
+    colorClass: "text-[#976C12]",
+    darkColorClass: "text-[#F3B942]",
+    accentColor: "#F3B942",
   },
   {
     month: 9,
     name: "金羊ノ月",
-    colorClass: "text-amber-700",
-    darkColorClass: "text-amber-300",
+    colorClass: "text-[#946D15]",
+    darkColorClass: "text-[#E1B042]",
+    accentColor: "#E1B042",
   },
   {
     month: 10,
     name: "飛猴ノ月",
-    colorClass: "text-amber-700",
-    darkColorClass: "text-amber-300",
+    colorClass: "text-[#927119]",
+    darkColorClass: "text-[#DFB547]",
+    accentColor: "#DFB547",
   },
   {
     month: 11,
     name: "火鳥ノ月",
-    colorClass: "text-slate-600",
-    darkColorClass: "text-slate-200",
+    colorClass: "text-[#3B7C92]",
+    darkColorClass: "text-[#87D8F3]",
+    accentColor: "#87D8F3",
   },
   {
     month: 12,
     name: "戌神ノ月",
-    colorClass: "text-slate-600",
-    darkColorClass: "text-slate-200",
+    colorClass: "text-[#3A7B8D]",
+    darkColorClass: "text-[#88DCF3]",
+    accentColor: "#88DCF3",
   },
   {
     month: 13,
     name: "怒猪ノ月",
-    colorClass: "text-slate-600",
-    darkColorClass: "text-slate-200",
+    colorClass: "text-[#3B7D8C]",
+    darkColorClass: "text-[#88DAED]",
+    accentColor: "#88DAED",
   },
   {
     month: "year-end",
     name: "鬼乎ノ日",
-    colorClass: "text-gray-950",
-    darkColorClass: "text-red-300",
+    colorClass: "text-[#E30D73]",
+    darkColorClass: "text-[#F05A9C]",
+    accentColor: "#F05A9C",
   },
 ] as const satisfies readonly {
   month: EtrianMonth;
   name: string;
   colorClass: string;
   darkColorClass: string;
+  accentColor: string;
 }[];
 
 const SOLAR_MONTH_DAYS = [
@@ -302,9 +321,7 @@ export function etrianMonthColorClass(month: EtrianMonth): string {
 
 /**
  * 濃い地の上で使う、世界樹歴の月の文字色クラスを返す。
- * 色の対応はライト地と同じで、明度だけを上げる。火鳥・戌神・
- * 怒猪ノ月の slate と鬼乎ノ日の gray は濃い青に沈むため、
- * それぞれ淡い灰青と淡い赤に寄せる。
+ * 色の対応はライト地と同じで、画像のアクセント色を使う。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns Tailwind の文字色クラス名
@@ -373,4 +390,16 @@ export function moveAnchorByMonth(
   const month = index - year * monthCount + 1;
   if (basis === "solar") return { year, month, day: 1 };
   return etrianToSolar({ year, month: month as EtrianMonth, day: 1 });
+}
+
+/**
+ * 世界樹歴の月のアクセント色を返す。上部パネルの横バーなど、
+ * 文字色クラスではなく色そのものが要る場所で使う。
+ *
+ * @param month - 月 (1〜13 または `"year-end"`)
+ * @returns 16 進カラーコード
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
+ */
+export function etrianMonthAccentColor(month: EtrianMonth): string {
+  return etrianMonthEntry(month).accentColor;
 }

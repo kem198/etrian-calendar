@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  etrianMonthAccentColor,
   etrianMonthColorClassOnDark,
   formatEtrianDate,
   solarToEtrian,
@@ -56,6 +57,11 @@ export function Clock() {
       >
         {formatEtrianDate(etrian)}
       </p>
+      <div
+        aria-hidden="true"
+        className="mx-auto mt-3 h-1 w-24 rounded-full"
+        style={{ backgroundColor: etrianMonthAccentColor(etrian.month) }}
+      />
     </div>
   );
 }
