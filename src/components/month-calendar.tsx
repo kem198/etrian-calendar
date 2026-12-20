@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useState } from "react";
 import { EtrianMonthName } from "@/components/etrian-month-name";
 import { Button } from "@/components/ui/button";
 import {
@@ -378,27 +378,6 @@ function MonthHeading({
 }
 
 /**
- * カレンダー内のボタン。shadcn/ui 生成物の Button を包み、
- * クリックできることが分かるポインター表示をここで統一する。
- * 生成物本体は触らない。
- *
- * @param props - Button の props
- * @param props.className - 追加のクラス名
- * @returns ボタンの表示要素
- */
-function CalendarButton({ className, ...rest }: ComponentProps<typeof Button>) {
-  return (
-    <Button
-      className={cn(
-        "cursor-pointer disabled:cursor-not-allowed disabled:pointer-events-auto",
-        className,
-      )}
-      {...rest}
-    />
-  );
-}
-
-/**
  * 表示基準の切り替え。色は原作の ITEM / SKILL メニューのティールと
  * 水色を使い、2 つの簡素なピル型ボタンを濃い紺の地で包んで
  * 一つの塊にする。未選択は深いティール地に水色文字、選択中は
@@ -430,7 +409,7 @@ function BasisSwitch({
       aria-label="表示基準"
       className="flex w-full max-w-[18rem] justify-center gap-2 rounded-full bg-[#0A2348] p-1 shadow-sm"
     >
-      <CalendarButton
+      <Button
         type="button"
         variant={basis === "solar" ? "default" : "ghost"}
         size="sm"
@@ -439,8 +418,8 @@ function BasisSwitch({
         onClick={() => onChange("solar")}
       >
         太陽暦
-      </CalendarButton>
-      <CalendarButton
+      </Button>
+      <Button
         type="button"
         variant={basis === "etrian" ? "default" : "ghost"}
         size="sm"
@@ -449,7 +428,7 @@ function BasisSwitch({
         onClick={() => onChange("etrian")}
       >
         世界樹歴
-      </CalendarButton>
+      </Button>
     </div>
   );
 }
@@ -531,7 +510,7 @@ export function MonthCalendar() {
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center">
         <div className="flex items-center gap-1 justify-self-start">
-          <CalendarButton
+          <Button
             type="button"
             variant="ghost"
             size="icon"
@@ -540,11 +519,11 @@ export function MonthCalendar() {
             onClick={() => handleMoveMonth(-1)}
           >
             <ChevronLeft />
-          </CalendarButton>
+          </Button>
         </div>
         <MonthHeading year={year} month={month} basis={basis} />
         <div className="flex items-center gap-1 justify-self-end">
-          <CalendarButton
+          <Button
             type="button"
             variant="ghost"
             size="sm"
@@ -552,8 +531,8 @@ export function MonthCalendar() {
             onClick={handleGoToday}
           >
             今日
-          </CalendarButton>
-          <CalendarButton
+          </Button>
+          <Button
             type="button"
             variant="ghost"
             size="icon"
@@ -562,7 +541,7 @@ export function MonthCalendar() {
             onClick={() => handleMoveMonth(1)}
           >
             <ChevronRight />
-          </CalendarButton>
+          </Button>
         </div>
       </div>
       <MonthGrid year={year} month={month} basis={basis} today={today} />
