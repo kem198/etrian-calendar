@@ -422,7 +422,7 @@ function BasisSwitch({
         aria-hidden="true"
         className={cn(
           "absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-[#8FE0E8] transition-transform duration-200 motion-reduce:transition-none",
-          basis === "etrian" && "translate-x-full",
+          basis === "etrian" ? "translate-x-full" : "translate-x-0",
         )}
       />
       <Button
