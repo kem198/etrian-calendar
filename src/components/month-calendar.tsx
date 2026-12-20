@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -404,7 +403,7 @@ function MonthHeading({
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
-      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-2 text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:pb-1.5 sm:text-[22px]"
+      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-[10px] text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:pb-[7px] sm:text-[22px]"
     >
       {basis === "etrian" ? (
         <>
@@ -450,14 +449,14 @@ function BasisSwitch({
 }) {
   const buttonClass = (selected: boolean) =>
     cn(
-      "relative z-10 h-9 flex-1 cursor-pointer rounded-full bg-transparent px-5 text-sm font-bold active:not-aria-[haspopup]:translate-y-0 sm:text-[15px]",
+      "relative z-10 h-9 min-w-0 flex-1 cursor-pointer rounded-full bg-transparent px-3 text-sm font-bold active:not-aria-[haspopup]:translate-y-0 sm:px-5 sm:text-[15px]",
       selected
         ? isYearEnd
           ? "text-[#6B1038] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#6B1038]"
           : "text-[#06333B] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#06333B]"
         : isYearEnd
-          ? "text-[#F7C6DD]/70 group-hover:bg-white/[0.07] group-hover:text-[#F7C6DD]"
-          : "text-[#A8E6EC]/70 group-hover:bg-white/[0.07] group-hover:text-white",
+          ? "text-[#F7C6DD]/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-[#F7C6DD]"
+          : "text-[#A8E6EC]/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-white",
     );
   return (
     <div
@@ -467,7 +466,7 @@ function BasisSwitch({
       // 余白を押しても反対側へ切り替える
       onClick={() => onChange(basis === "solar" ? "etrian" : "solar")}
       className={cn(
-        "group relative flex w-full max-w-[15rem] cursor-pointer justify-center gap-1 rounded-full p-0.5 shadow-sm sm:max-w-[18rem] sm:p-1",
+        "relative flex w-full max-w-[15rem] min-w-0 cursor-pointer justify-center gap-1 rounded-full p-0.5 shadow-sm sm:max-w-[18rem] sm:p-1",
         isYearEnd ? "bg-[#6B1038]" : "bg-[#0A2348]",
       )}
     >
@@ -589,25 +588,27 @@ export function MonthCalendar() {
         isYearEndToday ? "border-[#A8436F]" : "border-sky-200",
       )}
     >
-      <div className="relative mb-4 flex justify-center sm:mb-5">
+      <div className="mb-4 flex items-center justify-center gap-2 sm:mb-5 sm:grid sm:grid-cols-[1fr_auto_1fr]">
+        {/* デスクトップでも切り替えを中央に保つための左側の空き */}
+        <div aria-hidden="true" className="hidden sm:block" />
         <BasisSwitch
           basis={basis}
           onChange={handleChangeBasis}
           isYearEnd={isYearEndToday}
         />
-        {/* スマホは見出し行が詰まるため、「今日」は切り替え行の右端にアイコンで置く */}
+        {/* 見出し行の左右を矢印だけにして対称に保つため、
+            「今日」は切り替え行の右に文字で置く */}
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="sm"
           className={cn(
-            "absolute top-1/2 right-0 -translate-y-1/2 sm:hidden",
+            "h-9 shrink-0 rounded-full border-current/25 px-2.5 text-sm font-bold sm:justify-self-end sm:text-[15px]",
             navButtonClass,
           )}
-          aria-label="今日"
           onClick={handleGoToday}
         >
-          <CalendarDays />
+          今日
         </Button>
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center">
@@ -635,18 +636,6 @@ export function MonthCalendar() {
         </div>
         <MonthHeading year={year} month={month} basis={basis} />
         <div className="flex items-center justify-self-end">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className={cn(
-              "hidden text-[15px] font-bold sm:inline-flex",
-              navButtonClass,
-            )}
-            onClick={handleGoToday}
-          >
-            今日
-          </Button>
           <Button
             type="button"
             variant="ghost"
