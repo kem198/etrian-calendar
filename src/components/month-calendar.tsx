@@ -557,9 +557,13 @@ export function MonthCalendar() {
   const { year, month } = displayMonthForAnchor(anchor, basis);
   // 今日が鬼乎ノ日の日は、切り替えや操作ボタンも E6 トーンに揃える
   const isYearEndToday = solarToEtrian(toSolarDate(today)).month === "year-end";
-  const navButtonClass = isYearEndToday
-    ? "cursor-pointer text-[#A8436F] [&:not(:disabled)]:hover:bg-[#F7C6DD]/40 [&:not(:disabled)]:hover:text-[#6B1038]"
-    : "cursor-pointer text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900";
+  const navButtonClass = cn(
+    // 矢印の見た目は 36px のまま、スマホでは疑似要素でタップ領域を広げる
+    "relative cursor-pointer after:absolute after:-inset-1.5 [&_svg]:size-5 sm:after:inset-0 sm:[&_svg]:size-4",
+    isYearEndToday
+      ? "text-[#A8436F] [&:not(:disabled)]:hover:bg-[#F7C6DD]/40 [&:not(:disabled)]:hover:text-[#6B1038]"
+      : "text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900",
+  );
 
   const handleMoveMonth = (delta: number) => {
     setAnchor((previous) =>
