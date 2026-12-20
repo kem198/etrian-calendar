@@ -418,7 +418,7 @@ function MonthHeading({
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-x-0 bottom-[4px] h-[2px] rounded-full",
+          "absolute inset-x-0 bottom-[6px] h-[2px] rounded-full",
           etrianMonthBarClass(headingMonth),
         )}
       />
