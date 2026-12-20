@@ -605,6 +605,9 @@ export function MonthCalendar() {
           className={cn(
             "h-9 shrink-0 rounded-full border border-current/25 px-2.5 text-sm font-bold sm:justify-self-end sm:text-[15px]",
             navButtonClass,
+            isYearEndToday
+              ? "[&:not(:disabled)]:hover:border-current/50 [&:not(:disabled)]:hover:bg-[#F7C6DD]/70"
+              : "[&:not(:disabled)]:hover:border-current/50 [&:not(:disabled)]:hover:bg-teal-100",
           )}
           onClick={handleGoToday}
         >
