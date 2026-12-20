@@ -366,38 +366,38 @@ export function formatEtrianDate(etrian: EtrianDate): string {
 }
 
 /**
- * 基準日を含む表示月を返す。鬼乎ノ日は独立した月ページにせず
- * 怒猪ノ月 (13) のページに置くため、12 月 31 日も 13 を返す。
- * 基準を切り替えても基準日自体は変えないので、往復してもずれない。
+ * 基準日を含む表示月を返す。世界樹歴基準では鬼乎ノ日も
+ * 14 ページ目として独立に表示するため、12 月 31 日は
+ * `"year-end"` を返す。基準を切り替えても基準日自体は
+ * 変えないので、往復してもずれない。
  *
  * @param anchor - 基準日 (太陽暦)
  * @param basis - 表示基準
- * @returns 表示する年と月。月は太陽暦基準で 1〜12、世界樹歴基準で 1〜13
+ * @returns 表示する年と月。月は太陽暦基準で 1〜12、世界樹歴基準で 1〜13 または `"year-end"`
  * @throws {@link RangeError} 基準日が存在しない日付の場合
  */
 export function displayMonthForAnchor(
   anchor: SolarDate,
   basis: CalendarBasis,
-): { year: number; month: number } {
+): { year: number; month: number | "year-end" } {
   assertSolarDate(anchor);
   if (basis === "solar") return { year: anchor.year, month: anchor.month };
   const etrian = solarToEtrian(anchor);
-  return {
-    year: etrian.year,
-    month: etrian.month === "year-end" ? 13 : etrian.month,
-  };
+  return { year: etrian.year, month: etrian.month };
 }
 
 /**
  * 月送り後の基準日を返す。移動先の月の半ばの日を基準日にする。
  * 初日にすると、基準を切り替えたときに表示していた月と対応しない
  * 前の月が出る場合があるため (例: 太陽暦 12 月から切り替えると
- * 鬼乎ノ日を含む怒猪ノ月ではなく戌神ノ月になる)。
+ * 怒猪ノ月ではなく戌神ノ月になる)。世界樹歴基準は鬼乎ノ日を
+ * 14 ページ目として数え、鬼乎ノ日へ送った場合はその日自体
+ * (12 月 31 日) を基準日にする。
  *
  * @param anchor - 現在の基準日 (太陽暦)
  * @param basis - 表示基準
  * @param delta - 送る月数 (整数)。負数で前月方向
- * @returns 移動先の月の半ばの日 (太陽暦)
+ * @returns 移動先の月の半ばの日 (太陽暦)。鬼乎ノ日へ送った場合は 12 月 31 日
  * @throws {@link RangeError} 基準日が存在しない日付、または delta が整数でない場合
  */
 export function moveAnchorByMonth(
@@ -409,11 +409,14 @@ export function moveAnchorByMonth(
     throw new RangeError(`不正な月送り数: ${delta}`);
   }
   const current = displayMonthForAnchor(anchor, basis);
-  const monthCount = basis === "solar" ? 12 : 13;
-  const index = current.year * monthCount + (current.month - 1) + delta;
+  const monthCount = basis === "solar" ? 12 : 14;
+  // 鬼乎ノ日は世界樹歴の 14 ページ目として位置を数える
+  const currentMonth = current.month === "year-end" ? 14 : current.month;
+  const index = current.year * monthCount + (currentMonth - 1) + delta;
   const year = Math.floor(index / monthCount);
   const month = index - year * monthCount + 1;
   if (basis === "solar") return { year, month, day: 15 };
+  if (month === 14) return etrianToSolar({ year, month: "year-end", day: 1 });
   return etrianToSolar({ year, month: month as EtrianMonth, day: 14 });
 }
 
