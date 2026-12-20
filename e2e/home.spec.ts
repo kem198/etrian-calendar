@@ -42,9 +42,14 @@ test("日時が 2026-12-19 16:49 のとき、トップページを開くと、�
     await expect(
       calendar.getByRole("heading", { name: /2026 年 12 月/ }),
     ).toBeVisible();
-    await expect(calendar.getByText("怒猪ノ月 1 日")).toBeVisible();
+    await expect(calendar.getByLabel("怒猪ノ月 1 日")).toBeVisible();
     // 月の切り替わりでない日にも月名が付く
-    await expect(calendar.getByText("怒猪ノ月 20 日")).toBeVisible();
+    await expect(calendar.getByLabel("怒猪ノ月 20 日")).toBeVisible();
+    // 対応日は月名と日で改行して表示される
+    await expect(
+      calendar.getByText("怒猪ノ月", { exact: true }).first(),
+    ).toBeVisible();
+    await expect(calendar.getByText("20 日", { exact: true })).toBeVisible();
     await expect(calendar.locator('[aria-current="date"]')).toContainText("19");
   });
 });
@@ -70,7 +75,7 @@ test("日時が 2026-12-19 16:49 のとき、次月へ送ると、翌年 1 月�
     await expect(
       calendar.getByRole("heading", { name: /2027 年 1 月/ }),
     ).toBeVisible();
-    await expect(calendar.getByText("皇帝ノ月 1 日")).toBeVisible();
+    await expect(calendar.getByLabel("皇帝ノ月 1 日")).toBeVisible();
     await expect(calendar.locator('[aria-current="date"]')).toHaveCount(0);
   });
 });
@@ -96,7 +101,7 @@ test("日時が 2026-12-19 16:49 のとき、前月へ送ると、前月のカ�
     await expect(
       calendar.getByRole("heading", { name: /2026 年 11 月/ }),
     ).toBeVisible();
-    await expect(calendar.getByText("火鳥ノ月 25 日")).toBeVisible();
+    await expect(calendar.getByLabel("火鳥ノ月 25 日")).toBeVisible();
     await expect(calendar.locator('[aria-current="date"]')).toHaveCount(0);
   });
 });
