@@ -232,7 +232,7 @@ export function MonthCalendar() {
     return (
       <div
         aria-hidden="true"
-        className="min-h-[34.375rem] w-full border-t-4 border-sky-400 bg-card"
+        className="min-h-[34.125rem] w-full border-t-4 border-sky-400 bg-card"
       />
     );
   }
@@ -279,11 +279,12 @@ export function MonthCalendar() {
     }
   };
 
-  // 基準切り替えは初代のメニュー色。選択中は黄色地、未選択は深いティール地
+  // 基準切り替えはパーティ選択の色。選択中はティール地に黄色の太い縁、
+  // 未選択は紺地に細い縁で、横長の角丸矩形にする
   const basisButtonClass = (selected: boolean) =>
     selected
-      ? "rounded-full border border-[#000320] bg-[#EDF461] px-4 text-[15px] text-[#000320] shadow-sm hover:bg-[#E2E84E] focus-visible:ring-[#146961]/60"
-      : "rounded-full border border-[#000320] bg-[#146961] px-4 text-[15px] text-cyan-100 hover:bg-[#1A7A70] hover:text-white focus-visible:ring-[#146961]/60";
+      ? "h-9 rounded-lg border-2 border-[#FAF75D] bg-[#166A70] px-5 text-[15px] text-white shadow-sm hover:bg-[#1D7F86] focus-visible:ring-[#166A70]/60"
+      : "h-9 rounded-lg border border-[#5B7FA6] bg-[#2D4B79] px-5 text-[15px] text-[#BFE3F5] hover:bg-[#35598C] hover:text-white focus-visible:ring-[#2D4B79]/60";
 
   return (
     <section
@@ -293,7 +294,7 @@ export function MonthCalendar() {
       <div
         role="group"
         aria-label="表示基準"
-        className="mx-auto mb-4 flex w-fit justify-center gap-1 rounded-full border-2 border-[#000320] bg-[#000320] p-1"
+        className="mx-auto mb-4 flex w-fit justify-center gap-2"
       >
         <Button
           type="button"
