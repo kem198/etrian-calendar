@@ -329,6 +329,10 @@ test("トップページを開くと、favicon の link が出る", async ({ pag
   await test.step("期待: SVG favicon の link が出る", async () => {
     const iconLink = page.locator('link[rel="icon"][type="image/svg+xml"]');
     await expect(iconLink).toHaveCount(1);
-    await expect(iconLink).toHaveAttribute("href", /icon/);
+    const href = await iconLink.getAttribute("href");
+    expect(href).toBeTruthy();
+    const response = await page.request.get(href as string);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain("image/svg+xml");
   });
 });
