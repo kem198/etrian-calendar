@@ -61,11 +61,12 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 詳細は [.github/instructions/testing.instructions.md](.github/instructions/testing.instructions.md) を正とする。要点のみ以下に置く。
 
-- ハイブリッド (二重ループ): 外側は BDD / ATDD で主要フローを [Playwright](https://playwright.dev/) E2E、内側は TDD で核のロジックを [Vitest](https://vitest.dev/) 単体で検証する。機能ごとに E2E を赤くし、単体 TDD で実装して E2E を緑にする。
+- ハイブリッド (二重ループ): 外側は BDD / ATDD で主要フローを [Playwright](https://playwright.dev/) E2E、内側は TDD で核のロジックを [Vitest](https://vitest.dev/) 単体で検証する。約束に当たる機能は、受け入れシナリオで E2E を赤くし、単体 TDD で実装して E2E を緑にする。
+- テストの要否は 3 段階で判断する。約束 (仕様書の振る舞い、データ破損、操作不能、意味の変化) はテスト必須。振る舞いの小規模変更は、既存テストが守っていれば直接変更して緑を確認し、守られていなければ追加する。あしらい (色、余白、位置、動きの好み) は新規テスト不要で、プレビューと実機で確認する。判定に迷ったら「失敗したら誰が困るか」で決め、利用者が困るなら約束とする。
 - テスト駆動で進める場合は、レッド・グリーン・リファクタリングのループごとに細かくコミットを切る。push は承認回数を抑えるためまとめてよいが、コミットの粒度は分ける。
 - 単体テストは colocation (対象ファイルの隣)、E2E は e2e/ に外置きする。
 - ふるまいのテストは `// Given` `// When` `// Then` でブロックを分け、タイトルも同じ構造にする (3A と混ぜない)。
-- Assert を不当に弱めたり、テストを削除・スキップしたりしない。未実行のテストを成功済みと報告しない。
+- Assert を不当に弱めたり、テストを削除・スキップしたりしない。守っていた約束が消える場合は代替を用意し、好みの固定だけのテストは削除してよいが、理由を PR に書く。未実行のテストを成功済みと報告しない。
 
 ## レビュー体制
 
