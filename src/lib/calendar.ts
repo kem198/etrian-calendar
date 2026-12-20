@@ -28,6 +28,7 @@ const ETRIAN_MONTHS = [
     name: "皇帝ノ月",
     reading: "こうてい",
     colorClass: "text-[#318078]",
+    todayBarClass: "bg-[#318078]",
     hoverBackgroundClass: "hover:bg-[#6FD2C8]/15",
   },
   {
@@ -35,6 +36,7 @@ const ETRIAN_MONTHS = [
     name: "笛鼠ノ月",
     reading: "ふえねずみ",
     colorClass: "text-[#398160]",
+    todayBarClass: "bg-[#398160]",
     hoverBackgroundClass: "hover:bg-[#80D8AF]/15",
   },
   {
@@ -42,6 +44,7 @@ const ETRIAN_MONTHS = [
     name: "天牛ノ月",
     reading: "てんぎゅう",
     colorClass: "text-[#368355]",
+    todayBarClass: "bg-[#368355]",
     hoverBackgroundClass: "hover:bg-[#89F3B4]/15",
   },
   {
@@ -49,6 +52,7 @@ const ETRIAN_MONTHS = [
     name: "王虎ノ月",
     reading: "おうこ",
     colorClass: "text-[#38834E]",
+    todayBarClass: "bg-[#38834E]",
     hoverBackgroundClass: "hover:bg-[#90F8AF]/15",
   },
   {
@@ -56,6 +60,7 @@ const ETRIAN_MONTHS = [
     name: "素兎ノ月",
     reading: "すうさぎ",
     colorClass: "text-[#49811C]",
+    todayBarClass: "bg-[#49811C]",
     hoverBackgroundClass: "hover:bg-[#9AEC57]/15",
   },
   {
@@ -63,6 +68,7 @@ const ETRIAN_MONTHS = [
     name: "虹竜ノ月",
     reading: "にじりゅう",
     colorClass: "text-[#41811C]",
+    todayBarClass: "bg-[#41811C]",
     hoverBackgroundClass: "hover:bg-[#8AE755]/15",
   },
   {
@@ -70,6 +76,7 @@ const ETRIAN_MONTHS = [
     name: "白蛇ノ月",
     reading: "しろへび",
     colorClass: "text-[#4D801C]",
+    todayBarClass: "bg-[#4D801C]",
     hoverBackgroundClass: "hover:bg-[#A0EB57]/15",
   },
   {
@@ -77,6 +84,7 @@ const ETRIAN_MONTHS = [
     name: "風馬ノ月",
     reading: "ふうま",
     colorClass: "text-[#976C12]",
+    todayBarClass: "bg-[#976C12]",
     hoverBackgroundClass: "hover:bg-[#F3B942]/15",
   },
   {
@@ -84,6 +92,7 @@ const ETRIAN_MONTHS = [
     name: "金羊ノ月",
     reading: "きんよう",
     colorClass: "text-[#946D15]",
+    todayBarClass: "bg-[#946D15]",
     hoverBackgroundClass: "hover:bg-[#E1B042]/15",
   },
   {
@@ -91,6 +100,7 @@ const ETRIAN_MONTHS = [
     name: "飛猴ノ月",
     reading: "ひろう",
     colorClass: "text-[#927119]",
+    todayBarClass: "bg-[#927119]",
     hoverBackgroundClass: "hover:bg-[#DFB547]/15",
   },
   {
@@ -98,6 +108,7 @@ const ETRIAN_MONTHS = [
     name: "火鳥ノ月",
     reading: "かちょう",
     colorClass: "text-[#3B7C92]",
+    todayBarClass: "bg-[#3B7C92]",
     hoverBackgroundClass: "hover:bg-[#87D8F3]/15",
   },
   {
@@ -105,6 +116,7 @@ const ETRIAN_MONTHS = [
     name: "戌神ノ月",
     reading: "いぬがみ",
     colorClass: "text-[#3A7B8D]",
+    todayBarClass: "bg-[#3A7B8D]",
     hoverBackgroundClass: "hover:bg-[#88DCF3]/15",
   },
   {
@@ -112,6 +124,7 @@ const ETRIAN_MONTHS = [
     name: "怒猪ノ月",
     reading: "どちょ",
     colorClass: "text-[#3B7D8C]",
+    todayBarClass: "bg-[#3B7D8C]",
     hoverBackgroundClass: "hover:bg-[#88DAED]/15",
   },
   {
@@ -119,6 +132,7 @@ const ETRIAN_MONTHS = [
     name: "鬼乎ノ日",
     reading: "ものか",
     colorClass: "text-[#E30D73]",
+    todayBarClass: "bg-[#E30D73]",
     hoverBackgroundClass: "hover:bg-[#F05A9C]/12",
   },
 ] as const satisfies readonly {
@@ -126,6 +140,7 @@ const ETRIAN_MONTHS = [
   name: string;
   reading: string;
   colorClass: string;
+  todayBarClass: string;
   hoverBackgroundClass: string;
 }[];
 
@@ -320,6 +335,18 @@ export function etrianMonthName(month: EtrianMonth): string {
  */
 export function etrianMonthColorClass(month: EtrianMonth): string {
   return etrianMonthEntry(month).colorClass;
+}
+
+/**
+ * 今日セルの下バーの色クラスを返す。文字色と同じ濃い月色を使い、
+ * 淡い月でも今日の印が埋もれないようにする。鬼乎ノ日は赤になる。
+ *
+ * @param month - 月 (1〜13 または `"year-end"`)
+ * @returns Tailwind の背景色クラス名
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
+ */
+export function etrianMonthTodayBarClass(month: EtrianMonth): string {
+  return etrianMonthEntry(month).todayBarClass;
 }
 
 /**
