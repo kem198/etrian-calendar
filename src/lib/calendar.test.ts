@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   displayMonthForAnchor,
   etrianMonthColorClass,
+  etrianMonthColorClassOnDark,
   etrianMonthName,
   etrianToSolar,
   formatEtrianDate,
@@ -169,6 +170,9 @@ describe("月名と月色", () => {
     // When
     const names = months.map((month) => etrianMonthName(month));
     const colors = months.map((month) => etrianMonthColorClass(month));
+    const darkColors = months.map((month) =>
+      etrianMonthColorClassOnDark(month),
+    );
 
     // Then
     expect(names).toEqual([
@@ -203,6 +207,22 @@ describe("月名と月色", () => {
       "text-slate-600",
       "text-gray-950",
     ]);
+    expect(darkColors).toEqual([
+      "text-cyan-300",
+      "text-pink-300",
+      "text-pink-300",
+      "text-pink-300",
+      "text-green-300",
+      "text-green-300",
+      "text-green-300",
+      "text-amber-300",
+      "text-amber-300",
+      "text-amber-300",
+      "text-slate-200",
+      "text-slate-200",
+      "text-slate-200",
+      "text-red-300",
+    ]);
   });
 
   test("存在しない月のとき、名前と色を取得すると、範囲外のエラーになる", () => {
@@ -212,10 +232,12 @@ describe("月名と月色", () => {
     // When
     const getName = () => etrianMonthName(month);
     const getColor = () => etrianMonthColorClass(month);
+    const getDarkColor = () => etrianMonthColorClassOnDark(month);
 
     // Then
     expect(getName).toThrow(RangeError);
     expect(getColor).toThrow(RangeError);
+    expect(getDarkColor).toThrow(RangeError);
   });
 });
 
