@@ -244,7 +244,7 @@ function CalendarCellView({
     <div
       aria-current={isToday ? "date" : undefined}
       className={cn(
-        "relative flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
+        "relative flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
         // 今日セルは月の薄いホバー地で強調が上書きされないよう、ホバーも強調色の濃い方にする
         !isToday && cell.hoverBackgroundClass,
         // 今日の強調は淡い地色と太字だけにし、枠や影や下バーは付けない。
@@ -355,8 +355,9 @@ function MonthGrid({
       basis,
     ),
   ];
+  // セル間に隙間を置き、ホバー地と今日の強調地が隣同士でくっついて見えないようにする
   return (
-    <div className="mt-4 grid grid-cols-7 text-center text-[15px]">
+    <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[15px]">
       {WEEKDAYS.map((weekday) => (
         <div
           key={weekday}
