@@ -486,12 +486,13 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
   });
 
   // Then
-  await test.step("期待: 怒猪ノ月の薄い月色が付き、今日の強調と切り替えのセグメント型が保たれる", async () => {
+  await test.step("期待: 今日の強調がホバーで上書きされず、切り替えのセグメント型が保たれる", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     const todayCell = calendar.locator('[aria-current="date"]');
     const backgroundOf = (cell: typeof todayCell) =>
       cell.evaluate((element) => getComputedStyle(element).backgroundColor);
-    await expect(todayCell).not.toHaveCSS(
+    // 今日セルはホバーしても強調色のままで、月の薄い月色に上書きされない
+    await expect(todayCell).toHaveCSS(
       "background-color",
       todayBackgroundBefore,
     );
