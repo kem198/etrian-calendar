@@ -390,7 +390,8 @@ function MonthHeading({
 /**
  * 表示基準の切り替え。濃い紺の包みの中で選択中だけ明るい面が
  * 移動するセグメント型にし、未選択は面なしで muted 文字にする。
- * ホバーは未選択側だけ薄い面を出し、選択状態と混ざらないようにする。
+ * ホバーは未選択側だけ薄い面を出し、選択面とは隙間を空けて
+ * くっついて見えないようにする。
  * 大きさは両状態で固定して押したときに動かないようにする。
  *
  * @param props - 現在の基準と切り替え時の処理
@@ -410,19 +411,21 @@ function BasisSwitch({
       "relative z-10 h-9 flex-1 cursor-pointer rounded-full bg-transparent px-5 text-[15px] font-bold",
       selected
         ? "text-[#06333B] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#06333B]"
-        : "text-[#A8E6EC]/70 [&:not(:disabled)]:hover:bg-white/10 [&:not(:disabled)]:hover:text-white",
+        : "text-[#A8E6EC]/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-white",
     );
   return (
     <div
       role="group"
       aria-label="表示基準"
-      className="relative flex w-full max-w-[18rem] justify-center rounded-full bg-[#0A2348] p-1 shadow-sm"
+      className="relative flex w-full max-w-[18rem] justify-center gap-1 rounded-full bg-[#0A2348] p-1 shadow-sm"
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-[#8FE0E8] transition-transform duration-200 motion-reduce:transition-none",
-          basis === "etrian" ? "translate-x-full" : "translate-x-0",
+          "absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-full bg-[#8FE0E8] transition-transform duration-200 motion-reduce:transition-none",
+          basis === "etrian"
+            ? "translate-x-[calc(100%+0.25rem)]"
+            : "translate-x-0",
         )}
       />
       <Button
