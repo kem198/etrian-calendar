@@ -70,11 +70,15 @@ function solarBasisCells(year: number, month: number): CalendarCell[] {
         etrianDate.month === "year-end"
           ? etrianMonthColorClass(etrianDate.month)
           : undefined,
-      secondaryLabel: formatEtrianDate(etrianDate),
-      secondaryLines: [
-        etrianMonthName(etrianDate.month),
-        `${etrianDate.day} 日`,
-      ],
+      // 鬼乎ノ日は 1 日しかないため「1 日」は付けない
+      secondaryLabel:
+        etrianDate.month === "year-end"
+          ? etrianMonthName(etrianDate.month)
+          : formatEtrianDate(etrianDate),
+      secondaryLines:
+        etrianDate.month === "year-end"
+          ? [etrianMonthName(etrianDate.month)]
+          : [etrianMonthName(etrianDate.month), `${etrianDate.day} 日`],
       secondaryColorClass: etrianMonthColorClass(etrianDate.month),
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
       solarDate,
@@ -166,11 +170,12 @@ function adjacentCells(
         primaryColorClass: isYearEnd
           ? "text-[#E30D73]/40"
           : "text-muted-foreground/50",
-        secondaryLabel: `${label} ${formatEtrianDate(etrianDate)}`,
-        secondaryLines: [
-          etrianMonthName(etrianDate.month),
-          `${etrianDate.day} 日`,
-        ],
+        secondaryLabel: isYearEnd
+          ? `${label} ${etrianMonthName(etrianDate.month)}`
+          : `${label} ${formatEtrianDate(etrianDate)}`,
+        secondaryLines: isYearEnd
+          ? [etrianMonthName(etrianDate.month)]
+          : [etrianMonthName(etrianDate.month), `${etrianDate.day} 日`],
         secondaryColorClass: isYearEnd
           ? "text-[#E30D73]/40"
           : "text-muted-foreground/50",
