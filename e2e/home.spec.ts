@@ -409,14 +409,14 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
     const solarDay = calendar.getByText("31", { exact: true });
     await expect(solarDay).toBeVisible();
     // 鬼乎ノ日は通常の日と違う色で、大晦日の特別感を出す
-    const normalDay = calendar.getByText("30", { exact: true }).nth(1);
+    const normalDay = calendar.getByText("15", { exact: true });
     const colorOf = (day: typeof solarDay) =>
       day.evaluate((element) => getComputedStyle(element).color);
     expect(await colorOf(solarDay)).not.toBe(await colorOf(normalDay));
     await calendar.getByRole("button", { name: "世界樹歴" }).click();
     const summoner = calendar.getByText("鬼乎ノ日", { exact: true });
     await expect(summoner).toBeVisible();
-    const normalEtrianDay = calendar.getByText("28", { exact: true }).first();
+    const normalEtrianDay = calendar.getByText("15", { exact: true });
     expect(await colorOf(summoner)).not.toBe(await colorOf(normalEtrianDay));
   });
 });
