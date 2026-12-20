@@ -31,6 +31,9 @@ type CalendarCell = {
   secondaryLines?: readonly [string, string];
   secondaryColorClass?: string;
   solarDate: SolarDate;
+  // 前後の月の日は薄く表示し、今日の強調も付けない
+  isAdjacentMonth?: boolean;
+  adjacentLabel?: string;
 };
 
 function toSolarDate(date: Date): SolarDate {
@@ -122,6 +125,70 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
   return cells;
 }
 
+function addSolarDays(date: SolarDate, delta: number): SolarDate {
+  return toSolarDate(new Date(date.year, date.month - 1, date.day + delta));
+}
+
+/**
+ * 前後の月のセルを作る。当月の前後の空きを埋めて常に 6 週分にし、
+ * 主の日付と対応日を薄く表示する。太陽暦の日付の連続で作るため、
+ * 鬼乎ノ日や閏年も暦変換どおりに並ぶ。
+ *
+ * @param anchorDate - 当月の端の日 (前月側は初日、翌月側は末日)
+ * @param count - 作るセル数
+ * @param direction - 前月側か翌月側か
+ * @param basis - 表示基準
+ * @returns セルの並び
+ */
+function adjacentCells(
+  anchorDate: SolarDate,
+  count: number,
+  direction: "previous" | "next",
+  basis: CalendarBasis,
+): CalendarCell[] {
+  const label = direction === "previous" ? "前月" : "翌月";
+  return Array.from({ length: count }, (_, index) => {
+    const offset = direction === "previous" ? index - count : index + 1;
+    const solarDate = addSolarDays(anchorDate, offset);
+    const etrianDate = solarToEtrian(solarDate);
+    const isYearEnd = etrianDate.month === "year-end";
+    if (basis === "solar") {
+      return {
+        key: `${direction}-${solarDate.year}-${solarDate.month}-${solarDate.day}`,
+        primaryLabel: String(solarDate.day),
+        primaryColorClass: isYearEnd
+          ? "text-[#E30D73]/50"
+          : "text-muted-foreground/60",
+        secondaryLabel: `${label} ${formatEtrianDate(etrianDate)}`,
+        secondaryLines: [
+          etrianMonthName(etrianDate.month),
+          `${etrianDate.day} 日`,
+        ],
+        secondaryColorClass: isYearEnd
+          ? "text-[#E30D73]/50"
+          : "text-muted-foreground/60",
+        solarDate,
+        isAdjacentMonth: true,
+        adjacentLabel: label,
+      };
+    }
+    return {
+      key: `${direction}-${solarDate.year}-${solarDate.month}-${solarDate.day}`,
+      primaryLabel: isYearEnd
+        ? etrianMonthName("year-end")
+        : String(etrianDate.day),
+      primaryColorClass: isYearEnd
+        ? "text-[#E30D73]/50"
+        : "text-muted-foreground/60",
+      secondaryLabel: `${label} ${formatSolarDate(solarDate)}`,
+      secondaryColorClass: "text-muted-foreground/60",
+      solarDate,
+      isAdjacentMonth: true,
+      adjacentLabel: label,
+    };
+  });
+}
+
 /**
  * 月カレンダー。表示基準を太陽暦と世界樹歴で切り替えられ、
  * 各セルに対応する暦の日付を小さく添え、今日のセルが分かるようにする。
@@ -165,7 +232,7 @@ export function MonthCalendar() {
     return (
       <div
         aria-hidden="true"
-        className="min-h-[30rem] w-full border-t-4 border-sky-400 bg-card"
+        className="min-h-[34.375rem] w-full border-t-4 border-sky-400 bg-card"
       />
     );
   }
@@ -181,6 +248,17 @@ export function MonthCalendar() {
     firstCellDate.month - 1,
     firstCellDate.day,
   ).getDay();
+  // 週数で高さが変わらないよう、常に 6 週分を前後の月の日で埋める
+  const allCells = [
+    ...adjacentCells(firstCellDate, firstWeekday, "previous", basis),
+    ...cells,
+    ...adjacentCells(
+      cells[cells.length - 1].solarDate,
+      42 - firstWeekday - cells.length,
+      "next",
+      basis,
+    ),
+  ];
   const heading =
     basis === "solar"
       ? `${year} 年 ${month} 月`
@@ -254,14 +332,15 @@ export function MonthCalendar() {
         <h2
           aria-label={basis === "etrian" ? heading : undefined}
           className={cn(
-            "border-b-[3px] border-sky-400 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950",
-            basis === "etrian" && etrianMonthColorClass(month as EtrianMonth),
+            "flex h-[34px] items-end justify-center border-b-[3px] border-sky-400 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950",
           )}
         >
           {basis === "etrian" ? (
             <>
               <span aria-hidden="true">{year} 年 </span>
-              <EtrianMonthName month={month as EtrianMonth} />
+              <span className={etrianMonthColorClass(month as EtrianMonth)}>
+                <EtrianMonthName month={month as EtrianMonth} />
+              </span>
             </>
           ) : (
             heading
@@ -298,11 +377,9 @@ export function MonthCalendar() {
             {weekday}
           </div>
         ))}
-        {Array.from({ length: firstWeekday }, (_, index) => (
-          <div key={`blank-${index}`} aria-hidden="true" />
-        ))}
-        {cells.map((cell) => {
+        {allCells.map((cell) => {
           const isToday =
+            !cell.isAdjacentMonth &&
             cell.solarDate.year === today.getFullYear() &&
             cell.solarDate.month === today.getMonth() + 1 &&
             cell.solarDate.day === today.getDate();
@@ -311,7 +388,7 @@ export function MonthCalendar() {
               key={cell.key}
               aria-current={isToday ? "date" : undefined}
               className={cn(
-                "flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
+                "flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
                 isToday &&
                   "bg-sky-100 font-bold text-sky-950 ring-1 ring-sky-500 shadow-[inset_0_-3px_0_#0284c7]",
               )}
@@ -328,9 +405,10 @@ export function MonthCalendar() {
               </span>
               {cell.secondaryLines ? (
                 <span
+                  role="text"
                   aria-label={cell.secondaryLabel}
                   className={cn(
-                    "flex flex-col items-center text-[10px] leading-tight",
+                    "flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight",
                     cell.secondaryColorClass ?? "text-muted-foreground",
                   )}
                 >
@@ -346,12 +424,23 @@ export function MonthCalendar() {
                 </span>
               ) : (
                 <span
+                  role={cell.isAdjacentMonth ? "text" : undefined}
+                  aria-label={
+                    cell.isAdjacentMonth ? cell.secondaryLabel : undefined
+                  }
                   className={cn(
-                    "text-[10px] leading-tight whitespace-nowrap",
+                    "flex min-h-[25px] items-center text-[10px] leading-tight whitespace-nowrap",
                     cell.secondaryColorClass ?? "text-muted-foreground",
                   )}
                 >
-                  {cell.secondaryLabel}
+                  <span aria-hidden={cell.isAdjacentMonth || undefined}>
+                    {cell.isAdjacentMonth
+                      ? cell.secondaryLabel.replace(
+                          `${cell.adjacentLabel} `,
+                          "",
+                        )
+                      : cell.secondaryLabel}
+                  </span>
                 </span>
               )}
             </div>

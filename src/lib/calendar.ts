@@ -19,8 +19,8 @@ export type CalendarBasis = "solar" | "etrian";
 // (笛鼠・天牛・王虎) は画像色を採用せず現行 pink を維持し、
 // パネル背景も pink に合う濃い色にする。ライト地は白地で
 // 読めるよう暗く調整し、濃い地は画像のアクセント色を使う。
-// 鬼乎ノ日は濃い地で #F05A9C まで明るくする。パネル背景は
-// 画像の背景色を土台にする。ルビの読みは SQ 用語辞典
+// 鬼乎ノ日は濃い地で #F05A9C まで明るくする。ルビの読みは
+// SQ 用語辞典
 // 「世界樹世界の暦 (設定)」による (出典は『世界樹の迷宮IV
 // 伝承の巨神 公式マスターズガイド』とされる)。
 const ETRIAN_MONTHS = [
@@ -31,7 +31,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#318078]",
     darkColorClass: "text-[#6FD2C8]",
     accentColor: "#6FD2C8",
-    panelBackgroundColor: "#0F4B87",
   },
   {
     month: 2,
@@ -40,7 +39,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-pink-500",
     darkColorClass: "text-pink-300",
     accentColor: "#F9A8D4",
-    panelBackgroundColor: "#4A2438",
   },
   {
     month: 3,
@@ -49,7 +47,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-pink-500",
     darkColorClass: "text-pink-300",
     accentColor: "#F9A8D4",
-    panelBackgroundColor: "#4A2438",
   },
   {
     month: 4,
@@ -58,7 +55,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-pink-500",
     darkColorClass: "text-pink-300",
     accentColor: "#F9A8D4",
-    panelBackgroundColor: "#4A2438",
   },
   {
     month: 5,
@@ -67,7 +63,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#49811C]",
     darkColorClass: "text-[#9AEC57]",
     accentColor: "#9AEC57",
-    panelBackgroundColor: "#05554B",
   },
   {
     month: 6,
@@ -76,7 +71,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#41811C]",
     darkColorClass: "text-[#8AE755]",
     accentColor: "#8AE755",
-    panelBackgroundColor: "#05554B",
   },
   {
     month: 7,
@@ -85,7 +79,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#4D801C]",
     darkColorClass: "text-[#A0EB57]",
     accentColor: "#A0EB57",
-    panelBackgroundColor: "#05554B",
   },
   {
     month: 8,
@@ -94,7 +87,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#976C12]",
     darkColorClass: "text-[#F3B942]",
     accentColor: "#F3B942",
-    panelBackgroundColor: "#4B3C0F",
   },
   {
     month: 9,
@@ -103,7 +95,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#946D15]",
     darkColorClass: "text-[#E1B042]",
     accentColor: "#E1B042",
-    panelBackgroundColor: "#4B3C0F",
   },
   {
     month: 10,
@@ -112,7 +103,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#927119]",
     darkColorClass: "text-[#DFB547]",
     accentColor: "#DFB547",
-    panelBackgroundColor: "#4B3C0F",
   },
   {
     month: 11,
@@ -121,7 +111,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#3B7C92]",
     darkColorClass: "text-[#87D8F3]",
     accentColor: "#87D8F3",
-    panelBackgroundColor: "#23323F",
   },
   {
     month: 12,
@@ -130,7 +119,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#3A7B8D]",
     darkColorClass: "text-[#88DCF3]",
     accentColor: "#88DCF3",
-    panelBackgroundColor: "#23323F",
   },
   {
     month: 13,
@@ -139,7 +127,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#3B7D8C]",
     darkColorClass: "text-[#88DAED]",
     accentColor: "#88DAED",
-    panelBackgroundColor: "#23323F",
   },
   {
     month: "year-end",
@@ -148,7 +135,6 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#E30D73]",
     darkColorClass: "text-[#F05A9C]",
     accentColor: "#F05A9C",
-    panelBackgroundColor: "#2A1C21",
   },
 ] as const satisfies readonly {
   month: EtrianMonth;
@@ -157,7 +143,6 @@ const ETRIAN_MONTHS = [
   colorClass: string;
   darkColorClass: string;
   accentColor: string;
-  panelBackgroundColor: string;
 }[];
 
 const SOLAR_MONTH_DAYS = [
@@ -436,18 +421,6 @@ export function moveAnchorByMonth(
  */
 export function etrianMonthAccentColor(month: EtrianMonth): string {
   return etrianMonthEntry(month).accentColor;
-}
-
-/**
- * 上部パネルの背景色を返す。現在の月の月色でパネル全体の
- * 色味が変わるよう、画像の背景色を土台にする。
- *
- * @param month - 月 (1〜13 または `"year-end"`)
- * @returns 16 進カラーコード
- * @throws {@link RangeError} 型の範囲外の月を渡した場合
- */
-export function etrianMonthPanelBackgroundColor(month: EtrianMonth): string {
-  return etrianMonthEntry(month).panelBackgroundColor;
 }
 
 /**

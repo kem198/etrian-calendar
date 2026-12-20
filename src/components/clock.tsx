@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { EtrianMonthName } from "@/components/etrian-month-name";
 import {
   etrianMonthAccentColor,
   etrianMonthColorClassOnDark,
-  etrianMonthPanelBackgroundColor,
   formatEtrianDate,
   solarToEtrian,
 } from "@/lib/calendar";
@@ -18,7 +17,7 @@ function pad2(value: number): string {
 
 /**
  * 現在の太陽暦日時と世界樹歴を表示する時計。コロンは 1 秒ごとに点滅する。
- * 上部パネルごと持ち、背景色は現在の月の月色に合わせる。
+ * 上部パネルごと持ち、月名の文字色を現在の月の月色にする。
  *
  * @returns 時計の表示要素
  */
@@ -47,15 +46,8 @@ export function Clock() {
     day: now.getDate(),
   });
   const isColonVisible = now.getSeconds() % 2 === 0;
-  const panelStyle = {
-    "--etrian-panel-background": etrianMonthPanelBackgroundColor(etrian.month),
-  } as CSSProperties;
-
   return (
-    <header
-      className="etrian-status-panel flex flex-col items-center px-4 pt-7 pb-7 text-center text-white"
-      style={panelStyle}
-    >
+    <header className="etrian-status-panel flex flex-col items-center px-4 pt-7 pb-7 text-center text-white">
       <h1 className="sr-only">冒険者の暦</h1>
       <p className="text-lg text-white/85">
         <span>
@@ -68,10 +60,13 @@ export function Clock() {
         </span>
       </p>
       <p
+        role="text"
         aria-label={formatEtrianDate(etrian)}
-        className={`mt-1 text-[35px] leading-[1.35] font-bold ${etrianMonthColorClassOnDark(etrian.month)}`}
+        className="mt-1 text-[35px] leading-[1.35] font-bold text-white"
       >
-        <EtrianMonthName month={etrian.month} />
+        <span className={etrianMonthColorClassOnDark(etrian.month)}>
+          <EtrianMonthName month={etrian.month} />
+        </span>
         <span
           aria-hidden="true"
           className={etrian.month === "year-end" ? "text-[#F05A9C]" : undefined}
