@@ -571,7 +571,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="sm"
-            className="cursor-pointer text-[15px] text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900"
+            className="cursor-pointer text-[15px] font-bold text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900"
             onClick={handleGoToday}
           >
             今日
