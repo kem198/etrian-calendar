@@ -688,3 +688,52 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
     await expect(bar).toHaveCSS("height", "3px");
   });
 });
+
+test("日時が 2026-12-19 16:49 のとき、月を送ったり基準を切り替えたりすると、見出しの下バーが表示月の月色になる", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  const calendar = page.getByRole("region", { name: "月カレンダー" });
+  const headingBarColor = async () => {
+    const heading = calendar.getByRole("heading");
+    return heading
+      .locator(':scope > span[aria-hidden="true"]')
+      .last()
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+  };
+  let solarBarColor = "";
+  await test.step("操作: 太陽暦基準で次月へ送る", async () => {
+    solarBarColor = await headingBarColor();
+    await calendar.getByRole("button", { name: "次月" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2027 年 1 月/ }),
+    ).toBeVisible();
+  });
+
+  // Then
+  await test.step("期待: 太陽暦基準でも月で下バーの色が変わる", async () => {
+    expect(await headingBarColor()).not.toBe(solarBarColor);
+  });
+  await test.step("期待: 世界樹歴基準では下バーが見出しの月名と同じ色になる", async () => {
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+    const heading = calendar.getByRole("heading");
+    await expect(heading).toHaveAccessibleName(/皇帝ノ月/);
+    const monthNameColor = await heading
+      .locator(":scope > span")
+      .nth(1)
+      .evaluate((element) => getComputedStyle(element).color);
+    expect(await headingBarColor()).toBe(monthNameColor);
+    const etrianBarColor = await headingBarColor();
+    await calendar.getByRole("button", { name: "次月" }).click();
+    await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+      /笛鼠ノ月/,
+    );
+    expect(await headingBarColor()).not.toBe(etrianBarColor);
+  });
+});
