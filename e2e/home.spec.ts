@@ -561,6 +561,6 @@ test("日時が 2026-12-20 12:00 のとき、日付セルにホバーすると�
           return [style.backgroundColor, style.borderTopLeftRadius];
         }),
       )
-      .toEqual(["rgb(10, 35, 72)", "12px"]);
+      .toEqual(["rgb(10, 35, 72)", "14px"]);
   });
 });
