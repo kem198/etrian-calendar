@@ -25,6 +25,8 @@ type CalendarCell = {
   key: string;
   primaryLabel: string;
   secondaryLabel: string;
+  // 対応日を 2 行で見せる場合の行。読み上げは secondaryLabel の 1 行で保つ
+  secondaryLines?: readonly [string, string];
   secondaryColorClass?: string;
   solarDate: SolarDate;
 };
@@ -57,6 +59,10 @@ function solarBasisCells(year: number, month: number): CalendarCell[] {
       key: `solar-${solarDate.day}`,
       primaryLabel: String(solarDate.day),
       secondaryLabel: formatEtrianDate(etrianDate),
+      secondaryLines: [
+        etrianMonthName(etrianDate.month),
+        `${etrianDate.day} 日`,
+      ],
       secondaryColorClass: etrianMonthColorClass(etrianDate.month),
       solarDate,
     };
@@ -152,7 +158,7 @@ export function MonthCalendar() {
     return (
       <div
         aria-hidden="true"
-        className="min-h-[28rem] w-full border-t-4 border-sky-400 bg-card"
+        className="min-h-[30rem] w-full border-t-4 border-sky-400 bg-card"
       />
     );
   }
@@ -292,20 +298,40 @@ export function MonthCalendar() {
               key={cell.key}
               aria-current={isToday ? "date" : undefined}
               className={cn(
-                "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
+                "flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
                 isToday &&
                   "bg-sky-100 font-bold text-sky-950 ring-1 ring-sky-500 shadow-[inset_0_-3px_0_#0284c7]",
               )}
             >
               <span>{cell.primaryLabel}</span>
-              <span
-                className={cn(
-                  "text-[10px] leading-tight",
-                  cell.secondaryColorClass ?? "text-muted-foreground",
-                )}
-              >
-                {cell.secondaryLabel}
-              </span>
+              {cell.secondaryLines ? (
+                <span
+                  aria-label={cell.secondaryLabel}
+                  className={cn(
+                    "flex flex-col items-center text-[10px] leading-tight",
+                    cell.secondaryColorClass ?? "text-muted-foreground",
+                  )}
+                >
+                  {cell.secondaryLines.map((line) => (
+                    <span
+                      key={line}
+                      aria-hidden="true"
+                      className="whitespace-nowrap"
+                    >
+                      {line}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <span
+                  className={cn(
+                    "text-[10px] leading-tight whitespace-nowrap",
+                    cell.secondaryColorClass ?? "text-muted-foreground",
+                  )}
+                >
+                  {cell.secondaryLabel}
+                </span>
+              )}
             </div>
           );
         })}
