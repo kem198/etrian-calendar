@@ -130,3 +130,124 @@ test("日時が 2026-12-19 16:49 で次月を表示しているとき、「今�
     await expect(calendar.locator('[aria-current="date"]')).toContainText("19");
   });
 });
+
+test("日時が 2026-12-19 16:49 のとき、世界樹歴基準へ切り替えると、基準日を含む怒猪ノ月と鬼乎ノ日が表示される", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 世界樹歴基準へ切り替える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // Then
+  await test.step("期待: 怒猪ノ月の見出しと対応する太陽暦、鬼乎ノ日、今日のセルが表示される", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+    ).toBeVisible();
+    await expect(calendar.getByText("12 月 3 日")).toBeVisible();
+    await expect(calendar.getByText("12 月 19 日")).toBeVisible();
+    await expect(calendar.getByText("鬼乎ノ日")).toBeVisible();
+    await expect(calendar.getByText("12 月 31 日")).toBeVisible();
+    await expect(calendar.locator('[aria-current="date"]')).toContainText("17");
+    await expect(calendar.locator('[aria-current="date"]')).toContainText(
+      "12 月 19 日",
+    );
+  });
+});
+
+test("日時が 2026-12-19 16:49 で世界樹歴基準を表示しているとき、太陽暦基準へ戻すと、元の 12 月のカレンダーに戻る", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、世界樹歴基準を表示している", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+    ).toBeVisible();
+  });
+
+  // When
+  await test.step("操作: 太陽暦基準へ戻す", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "太陽暦" }).click();
+  });
+
+  // Then
+  await test.step("期待: 元の 12 月の見出しが表示され、今日が強調される", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+    ).toBeVisible();
+    await expect(calendar.locator('[aria-current="date"]')).toContainText("19");
+  });
+});
+
+test("日時が 2026-12-19 16:49 で世界樹歴基準を表示しているとき、次月へ送ると、翌年の皇帝ノ月が表示され、今日の強調は付かない", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 で、世界樹歴基準を表示している", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await page.goto("/");
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // When
+  await test.step("操作: 次月へ送る", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "次月" }).click();
+  });
+
+  // Then
+  await test.step("期待: 翌年の皇帝ノ月の見出しと対応する太陽暦が表示され、今日の強調は無い", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("heading", { name: /2027 年 皇帝ノ月/ }),
+    ).toBeVisible();
+    await expect(calendar.getByText("1 月 1 日")).toBeVisible();
+    await expect(calendar.getByText("1 月 28 日")).toBeVisible();
+    await expect(calendar.locator('[aria-current="date"]')).toHaveCount(0);
+  });
+});
+
+test("日時が 2020-02-29 12:00 のとき、世界樹歴基準へ切り替えると、天牛ノ月 3 日のセルが 2 月 28 日と 29 日で 2 つ並ぶ", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2020-02-29 12:00 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2020, 1, 29, 12, 0, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 世界樹歴基準へ切り替える", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // Then
+  await test.step("期待: 天牛ノ月の見出しと、2 月 28 日・29 日に対応するセルが表示され、29 日が強調される", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(
+      calendar.getByRole("heading", { name: /2020 年 天牛ノ月/ }),
+    ).toBeVisible();
+    await expect(calendar.getByText("2 月 28 日")).toBeVisible();
+    await expect(calendar.getByText("2 月 29 日")).toBeVisible();
+    await expect(calendar.locator('[aria-current="date"]')).toContainText("3");
+    await expect(calendar.locator('[aria-current="date"]')).toContainText(
+      "2 月 29 日",
+    );
+  });
+});
