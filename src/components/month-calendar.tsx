@@ -71,31 +71,40 @@ export function MonthCalendar() {
 
   return (
     <section aria-label="月カレンダー" className="w-full max-w-md">
-      <div className="flex items-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="前月"
-          onClick={() => handleMoveMonth(-1)}
-        >
-          <ChevronLeft />
-        </Button>
-        <h2 className="flex-1 text-center text-lg font-bold">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center">
+        <div className="flex items-center gap-1 justify-self-start">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="前月"
+            onClick={() => handleMoveMonth(-1)}
+          >
+            <ChevronLeft />
+          </Button>
+        </div>
+        <h2 className="text-center text-lg font-bold">
           {year} 年 {month} 月
         </h2>
-        <Button type="button" variant="ghost" size="sm" onClick={handleGoToday}>
-          今日
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="次月"
-          onClick={() => handleMoveMonth(1)}
-        >
-          <ChevronRight />
-        </Button>
+        <div className="flex items-center gap-1 justify-self-end">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleGoToday}
+          >
+            今日
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="次月"
+            onClick={() => handleMoveMonth(1)}
+          >
+            <ChevronRight />
+          </Button>
+        </div>
       </div>
       <div className="mt-2 grid grid-cols-7 text-center text-sm">
         {WEEKDAYS.map((weekday) => (
