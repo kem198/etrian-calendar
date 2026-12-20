@@ -152,7 +152,7 @@ export function MonthCalendar() {
     return (
       <div
         aria-hidden="true"
-        className="min-h-[28rem] w-full rounded-2xl border border-border bg-card shadow-sm"
+        className="min-h-[28rem] w-full border-t-4 border-sky-400 bg-card"
       />
     );
   }
@@ -191,17 +191,22 @@ export function MonthCalendar() {
   return (
     <section
       aria-label="月カレンダー"
-      className="w-full rounded-2xl border border-border bg-card px-1 py-4 shadow-sm sm:px-4"
+      className="w-full border-t-4 border-sky-400 bg-card px-1 py-4 sm:px-4"
     >
       <div
         role="group"
         aria-label="表示基準"
-        className="mb-4 flex justify-center gap-1"
+        className="mx-auto mb-4 flex w-fit justify-center gap-1 rounded-full border border-sky-200 bg-sky-50 p-1"
       >
         <Button
           type="button"
-          variant={basis === "solar" ? "default" : "outline"}
+          variant={basis === "solar" ? "default" : "ghost"}
           size="sm"
+          className={
+            basis === "solar"
+              ? "rounded-full bg-sky-700 px-4 text-white shadow-sm hover:bg-sky-700/90"
+              : "rounded-full px-4 text-sky-900 hover:bg-sky-100"
+          }
           aria-pressed={basis === "solar"}
           onClick={() => handleChangeBasis("solar")}
         >
@@ -209,8 +214,13 @@ export function MonthCalendar() {
         </Button>
         <Button
           type="button"
-          variant={basis === "etrian" ? "default" : "outline"}
+          variant={basis === "etrian" ? "default" : "ghost"}
           size="sm"
+          className={
+            basis === "etrian"
+              ? "rounded-full bg-sky-700 px-4 text-white shadow-sm hover:bg-sky-700/90"
+              : "rounded-full px-4 text-sky-900 hover:bg-sky-100"
+          }
           aria-pressed={basis === "etrian"}
           onClick={() => handleChangeBasis("etrian")}
         >
@@ -223,6 +233,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="icon"
+            className="text-sky-800 hover:bg-sky-50"
             aria-label="前月"
             onClick={() => handleMoveMonth(-1)}
           >
@@ -231,7 +242,7 @@ export function MonthCalendar() {
         </div>
         <h2
           className={cn(
-            "text-center text-xl font-bold",
+            "border-b-[3px] border-sky-400 pb-1 text-center text-xl font-bold text-sky-950",
             basis === "etrian" && etrianMonthColorClass(month as EtrianMonth),
           )}
         >
@@ -242,6 +253,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="sm"
+            className="text-sky-800 hover:bg-sky-50"
             onClick={handleGoToday}
           >
             今日
@@ -250,6 +262,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="icon"
+            className="text-sky-800 hover:bg-sky-50"
             aria-label="次月"
             onClick={() => handleMoveMonth(1)}
           >
@@ -280,7 +293,8 @@ export function MonthCalendar() {
               aria-current={isToday ? "date" : undefined}
               className={cn(
                 "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
-                isToday && "bg-accent font-bold ring-1 ring-ring",
+                isToday &&
+                  "bg-sky-100 font-bold text-sky-950 ring-1 ring-sky-500 shadow-[inset_0_-3px_0_#0284c7]",
               )}
             >
               <span>{cell.primaryLabel}</span>

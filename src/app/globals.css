@@ -128,3 +128,29 @@
     @apply font-sans;
   }
 }
+
+@layer components {
+  /* 淡い青地に細い格子を敷く。マッピング用紙の雰囲気を出す */
+  .etrian-page-background {
+    background-color: #eaf4fb;
+    background-image:
+      linear-gradient(rgba(56, 130, 180, 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 130, 180, 0.12) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* 題名と時計の上部パネル。深い青のグラデーションに格子を重ねる */
+  .etrian-status-panel {
+    background-image:
+      linear-gradient(rgba(125, 211, 252, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(125, 211, 252, 0.16) 1px, transparent 1px),
+      linear-gradient(180deg, #0d5a94 0%, #07406e 48%, #032f56 100%);
+    background-size:
+      28px 28px,
+      28px 28px,
+      auto;
+    box-shadow:
+      inset 0 1px 0 rgba(186, 230, 253, 0.35),
+      inset 0 -18px 30px rgba(2, 32, 62, 0.35);
+  }
+}
