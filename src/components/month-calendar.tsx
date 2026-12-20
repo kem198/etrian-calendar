@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -245,14 +244,15 @@ function CalendarCellView({
     <div
       aria-current={isToday ? "date" : undefined}
       className={cn(
-        "relative flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
-        cell.hoverBackgroundClass,
+        "relative flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
+        // 今日セルは月の薄いホバー地で強調が上書きされないよう、ホバーも強調色の濃い方にする
+        !isToday && cell.hoverBackgroundClass,
         // 今日の強調は淡い地色と太字だけにし、枠や影や下バーは付けない。
         // 鬼乎ノ日が今日のときは E6 トーンに揃える
         isToday &&
           (isYearEnd
-            ? "bg-[#F7C6DD]/50 font-bold text-[#6B1038]"
-            : "bg-sky-100 font-bold text-sky-950"),
+            ? "bg-[#F7C6DD]/50 font-bold text-[#6B1038] hover:bg-[#F7C6DD]/60"
+            : "bg-sky-100 font-bold text-sky-950 hover:bg-sky-100"),
       )}
     >
       <span
@@ -355,8 +355,9 @@ function MonthGrid({
       basis,
     ),
   ];
+  // セル間に隙間を置き、ホバー地と今日の強調地が隣同士でくっついて見えないようにする
   return (
-    <div className="mt-4 grid grid-cols-7 text-center text-[15px]">
+    <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[15px]">
       {WEEKDAYS.map((weekday) => (
         <div
           key={weekday}
@@ -404,7 +405,7 @@ function MonthHeading({
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
-      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-2 text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:pb-1.5 sm:text-[22px]"
+      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-[14px] text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:pb-[11px] sm:text-[22px]"
     >
       {basis === "etrian" ? (
         <>
@@ -419,7 +420,7 @@ function MonthHeading({
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-x-0 bottom-0 h-[3px] rounded-full",
+          "absolute inset-x-0 bottom-[6px] h-[2px] rounded-full",
           etrianMonthBarClass(headingMonth),
         )}
       />
@@ -450,14 +451,14 @@ function BasisSwitch({
 }) {
   const buttonClass = (selected: boolean) =>
     cn(
-      "relative z-10 h-9 flex-1 cursor-pointer rounded-full bg-transparent px-5 text-sm font-bold active:not-aria-[haspopup]:translate-y-0 sm:text-[15px]",
+      "relative z-10 h-9 min-w-0 flex-1 cursor-pointer rounded-full bg-transparent px-3 text-sm font-bold active:not-aria-[haspopup]:translate-y-0 sm:px-5 sm:text-[15px]",
       selected
         ? isYearEnd
           ? "text-[#6B1038] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#6B1038]"
           : "text-[#06333B] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#06333B]"
         : isYearEnd
-          ? "text-[#F7C6DD]/70 group-hover:bg-white/[0.07] group-hover:text-[#F7C6DD]"
-          : "text-[#A8E6EC]/70 group-hover:bg-white/[0.07] group-hover:text-white",
+          ? "text-[#F7C6DD]/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-[#F7C6DD]"
+          : "text-[#A8E6EC]/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-white",
     );
   return (
     <div
@@ -467,17 +468,17 @@ function BasisSwitch({
       // 余白を押しても反対側へ切り替える
       onClick={() => onChange(basis === "solar" ? "etrian" : "solar")}
       className={cn(
-        "group relative flex w-full max-w-[15rem] cursor-pointer justify-center gap-1 rounded-full p-0.5 shadow-sm sm:max-w-[18rem] sm:p-1",
+        "relative flex w-[15rem] max-w-full min-w-0 cursor-pointer justify-center gap-1 rounded-full p-0.5 shadow-sm sm:w-[18rem] sm:p-1",
         isYearEnd ? "bg-[#6B1038]" : "bg-[#0A2348]",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-0.5 left-0.5 w-[calc(50%_-_0.25rem)] rounded-full transition-transform duration-200 motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[calc(50%_-_0.375rem)]",
+          "absolute inset-y-0.5 left-0.5 w-[116px] rounded-full transition-transform duration-200 motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[138px]",
           isYearEnd ? "bg-[#F7C6DD]" : "bg-[#8FE0E8]",
           basis === "etrian"
-            ? "translate-x-[calc(100%_+_0.25rem)]"
+            ? "translate-x-[120px] sm:translate-x-[142px]"
             : "translate-x-0",
         )}
       />
@@ -556,9 +557,13 @@ export function MonthCalendar() {
   const { year, month } = displayMonthForAnchor(anchor, basis);
   // 今日が鬼乎ノ日の日は、切り替えや操作ボタンも E6 トーンに揃える
   const isYearEndToday = solarToEtrian(toSolarDate(today)).month === "year-end";
-  const navButtonClass = isYearEndToday
-    ? "cursor-pointer text-[#A8436F] [&:not(:disabled)]:hover:bg-[#F7C6DD]/40 [&:not(:disabled)]:hover:text-[#6B1038]"
-    : "cursor-pointer text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900";
+  const navButtonClass = cn(
+    // 矢印の見た目は 36px のまま、スマホでは疑似要素でタップ領域を広げる
+    "relative cursor-pointer after:absolute after:-inset-1.5 [&_svg]:size-5 sm:after:inset-0 sm:[&_svg]:size-4",
+    isYearEndToday
+      ? "text-[#A8436F] [&:not(:disabled)]:hover:bg-[#F7C6DD]/40 [&:not(:disabled)]:hover:text-[#6B1038]"
+      : "text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900",
+  );
 
   const handleMoveMonth = (delta: number) => {
     setAnchor((previous) =>
@@ -589,25 +594,27 @@ export function MonthCalendar() {
         isYearEndToday ? "border-[#A8436F]" : "border-sky-200",
       )}
     >
-      <div className="relative mb-4 flex justify-center sm:mb-5">
+      <div className="mb-4 flex items-center justify-center gap-2 sm:mb-5 sm:grid sm:grid-cols-[1fr_auto_1fr]">
+        {/* デスクトップでも切り替えを中央に保つための左側の空き */}
+        <div aria-hidden="true" className="hidden sm:block" />
         <BasisSwitch
           basis={basis}
           onChange={handleChangeBasis}
           isYearEnd={isYearEndToday}
         />
-        {/* スマホは見出し行が詰まるため、「今日」は切り替え行の右端にアイコンで置く */}
+        {/* 見出し行の左右を矢印だけにして対称に保つため、
+            「今日」は切り替え行の右に文字で置く */}
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="sm"
           className={cn(
-            "absolute top-1/2 right-0 -translate-y-1/2 sm:hidden",
+            "h-9 shrink-0 rounded-full border border-current/25 px-2.5 text-sm font-bold sm:justify-self-end sm:text-[15px]",
             navButtonClass,
           )}
-          aria-label="今日"
           onClick={handleGoToday}
         >
-          <CalendarDays />
+          今日
         </Button>
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center">
@@ -635,18 +642,6 @@ export function MonthCalendar() {
         </div>
         <MonthHeading year={year} month={month} basis={basis} />
         <div className="flex items-center justify-self-end">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className={cn(
-              "hidden text-[15px] font-bold sm:inline-flex",
-              navButtonClass,
-            )}
-            onClick={handleGoToday}
-          >
-            今日
-          </Button>
           <Button
             type="button"
             variant="ghost"
