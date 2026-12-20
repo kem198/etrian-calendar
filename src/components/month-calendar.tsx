@@ -337,7 +337,7 @@ function MonthHeading({
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
-      className="flex h-[34px] items-end justify-center border-b-[3px] border-sky-400 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950"
+      className="flex h-[34px] items-end justify-center border-b-[3px] border-sky-200 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950"
     >
       {basis === "etrian" ? (
         <>
@@ -405,7 +405,7 @@ export function MonthCalendar() {
     return (
       <div
         aria-hidden="true"
-        className="min-h-[34.125rem] w-full border-t-4 border-sky-400 bg-card"
+        className="min-h-[34.125rem] w-full border-t-4 border-sky-200 bg-card"
       />
     );
   }
@@ -485,7 +485,7 @@ export function MonthCalendar() {
     return (
       <section
         aria-label="月カレンダー"
-        className="w-full border-t-4 border-sky-400 bg-card px-1 py-4 sm:px-4"
+        className="w-full border-t-4 border-sky-200 bg-card px-1 py-4 sm:px-4"
       >
         <div className="mb-4 flex items-center justify-center gap-2">
           <div
@@ -576,7 +576,7 @@ export function MonthCalendar() {
   return (
     <section
       aria-label="月カレンダー"
-      className="w-full border-t-4 border-sky-400 bg-card px-1 py-4 sm:px-4"
+      className="w-full border-t-4 border-sky-200 bg-card px-1 py-4 sm:px-4"
     >
       <div
         role="group"
