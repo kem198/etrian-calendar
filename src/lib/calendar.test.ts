@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   displayMonthForAnchor,
   etrianMonthColorClass,
+  etrianMonthAccentColor,
   etrianMonthColorClassOnDark,
   etrianMonthName,
   etrianToSolar,
@@ -173,6 +174,7 @@ describe("月名と月色", () => {
     const darkColors = months.map((month) =>
       etrianMonthColorClassOnDark(month),
     );
+    const accentColors = months.map((month) => etrianMonthAccentColor(month));
 
     // Then
     expect(names).toEqual([
@@ -191,37 +193,55 @@ describe("月名と月色", () => {
       "怒猪ノ月",
       "鬼乎ノ日",
     ]);
+    // 春 3 月は画像色を採用せず現行 pink を維持し、それ以外は
+    // Fandom 各月画像から抽出した色を土台にする
     expect(colors).toEqual([
-      "text-cyan-700",
+      "text-[#318078]",
       "text-pink-500",
       "text-pink-500",
       "text-pink-500",
-      "text-green-700",
-      "text-green-700",
-      "text-green-700",
-      "text-amber-700",
-      "text-amber-700",
-      "text-amber-700",
-      "text-slate-600",
-      "text-slate-600",
-      "text-slate-600",
-      "text-gray-950",
+      "text-[#49811C]",
+      "text-[#41811C]",
+      "text-[#4D801C]",
+      "text-[#976C12]",
+      "text-[#946D15]",
+      "text-[#927119]",
+      "text-[#3B7C92]",
+      "text-[#3A7B8D]",
+      "text-[#3B7D8C]",
+      "text-[#E30D73]",
     ]);
     expect(darkColors).toEqual([
-      "text-cyan-300",
+      "text-[#6FD2C8]",
       "text-pink-300",
       "text-pink-300",
       "text-pink-300",
-      "text-green-300",
-      "text-green-300",
-      "text-green-300",
-      "text-amber-300",
-      "text-amber-300",
-      "text-amber-300",
-      "text-slate-200",
-      "text-slate-200",
-      "text-slate-200",
-      "text-red-300",
+      "text-[#9AEC57]",
+      "text-[#8AE755]",
+      "text-[#A0EB57]",
+      "text-[#F3B942]",
+      "text-[#E1B042]",
+      "text-[#DFB547]",
+      "text-[#87D8F3]",
+      "text-[#88DCF3]",
+      "text-[#88DAED]",
+      "text-[#F05A9C]",
+    ]);
+    expect(accentColors).toEqual([
+      "#6FD2C8",
+      "#F9A8D4",
+      "#F9A8D4",
+      "#F9A8D4",
+      "#9AEC57",
+      "#8AE755",
+      "#A0EB57",
+      "#F3B942",
+      "#E1B042",
+      "#DFB547",
+      "#87D8F3",
+      "#88DCF3",
+      "#88DAED",
+      "#F05A9C",
     ]);
   });
 
@@ -233,11 +253,13 @@ describe("月名と月色", () => {
     const getName = () => etrianMonthName(month);
     const getColor = () => etrianMonthColorClass(month);
     const getDarkColor = () => etrianMonthColorClassOnDark(month);
+    const getAccentColor = () => etrianMonthAccentColor(month);
 
     // Then
     expect(getName).toThrow(RangeError);
     expect(getColor).toThrow(RangeError);
     expect(getDarkColor).toThrow(RangeError);
+    expect(getAccentColor).toThrow(RangeError);
   });
 });
 
