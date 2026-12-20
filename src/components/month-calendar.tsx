@@ -121,18 +121,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
 export function MonthCalendar() {
   const [today, setToday] = useState<Date | null>(null);
   const [anchor, setAnchor] = useState<SolarDate | null>(null);
-  // 保存された表示基準を初期値にする。サーバーと初回描画では
-  // 今日が未確定でプレースホルダーだけが出るため、表示基準の
-  // 違いが hydration のずれや一瞬の切り替わりにはならない
-  const [basis, setBasis] = useState<CalendarBasis>(() => {
-    if (typeof window === "undefined") return "solar";
-    try {
-      return loadCalendarBasis(window.localStorage);
-    } catch {
-      // 保存先が使えない場合は初期値の太陽暦基準で表示する
-      return "solar";
-    }
-  });
+  const [basis, setBasis] = useState<CalendarBasis | null>(null);
 
   useEffect(() => {
     const update = () => {
@@ -140,13 +129,26 @@ export function MonthCalendar() {
       setToday(now);
       // 基準日の初期値は端末の今日。表示月は保存せず開くたび今日から始める
       setAnchor((previous) => previous ?? toSolarDate(now));
+      // 保存された表示基準はブラウザでしか読めないため、サーバーと
+      // hydration の描画では未確定のままプレースホルダーを出し、
+      // マウント後に今日・基準日と同じタイミングで確定させる。
+      // 初期値の太陽暦基準が一瞬見えることもない
+      setBasis((previous) => {
+        if (previous !== null) return previous;
+        try {
+          return loadCalendarBasis(window.localStorage);
+        } catch {
+          // 保存先が使えない場合は初期値の太陽暦基準で表示する
+          return "solar";
+        }
+      });
     };
     update();
     const timer = setInterval(update, 30_000);
     return () => clearInterval(timer);
   }, []);
 
-  if (today === null || anchor === null) {
+  if (today === null || anchor === null || basis === null) {
     return <div aria-hidden="true" className="min-h-80 w-full max-w-md" />;
   }
 
