@@ -1032,3 +1032,34 @@ test("日時が 2026-12-20 12:00 で幅が 639px のとき、トップページ�
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });
+
+test("日時が 2026-12-30 23:59 のとき、日付が変わると、今日の強調と画面の色が鬼乎ノ日へ切り替わる", async ({
+  page,
+}) => {
+  // Given
+  let segmentColorBefore = "";
+  await test.step("前提: 日時が 2026-12-30 23:59:30 でトップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 30, 23, 59, 30) });
+    await page.goto("/");
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(calendar.locator('[aria-current="date"]')).toContainText("30");
+    segmentColorBefore = await calendar
+      .getByRole("group", { name: "表示基準" })
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+  });
+
+  // When
+  await test.step("操作: 1 分進めて鬼乎ノ日へまたぐ", async () => {
+    await page.clock.fastForward(60_000);
+  });
+
+  // Then
+  await test.step("期待: 今日の強調が 31 日へ移り、切り替え UI の地色が変わる", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await expect(calendar.locator('[aria-current="date"]')).toContainText("31");
+    // 正確な色値ではなく、鬼乎ノ日へ切り替わったことだけを見る
+    await expect(
+      calendar.getByRole("group", { name: "表示基準" }),
+    ).not.toHaveCSS("background-color", segmentColorBefore);
+  });
+});
