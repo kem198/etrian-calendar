@@ -50,7 +50,7 @@ export function Clock() {
     return (
       <header
         aria-hidden="true"
-        className="etrian-status-panel min-h-[6.5625rem] sm:min-h-[8.890625rem]"
+        className="etrian-status-panel min-h-[7.0625rem] sm:min-h-[9.640625rem]"
       />
     );
   }
@@ -87,7 +87,7 @@ export function Clock() {
         </span>
       </p>
       <p
-        className={`mt-1 text-[28px] leading-[1.35] font-bold sm:text-[35px] ${clockColorClass}`}
+        className={`mt-3 text-[28px] sm:mt-4 leading-[1.35] font-bold sm:text-[35px] ${clockColorClass}`}
       >
         <span className="sr-only">{formatEtrianDate(etrian)}</span>
         <span aria-hidden="true">

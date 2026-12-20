@@ -23,7 +23,7 @@ export function EtrianMonthName({ month }: { month: EtrianMonth }) {
       {/* ネイティブ ruby は Safari と Chromium で縦位置がずれるため、
           読みを漢字の上に重ねる縦並びで間隔を固定する */}
       <span className="relative inline-block">
-        <span className="absolute -top-[0.42em] left-1/2 -translate-x-1/2 text-[0.4em] leading-none font-normal tracking-wide whitespace-nowrap">
+        <span className="absolute -top-[0.6em] left-1/2 -translate-x-1/2 text-[0.4em] leading-none font-normal tracking-wide whitespace-nowrap">
           {etrianMonthReading(month)}
         </span>
         {kanji}
