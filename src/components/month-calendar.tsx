@@ -468,17 +468,17 @@ function BasisSwitch({
       // 余白を押しても反対側へ切り替える
       onClick={() => onChange(basis === "solar" ? "etrian" : "solar")}
       className={cn(
-        "relative flex w-full max-w-[15rem] min-w-0 cursor-pointer justify-center gap-1 rounded-full p-0.5 shadow-sm sm:max-w-[18rem] sm:p-1",
+        "relative flex w-[15rem] max-w-full min-w-0 cursor-pointer justify-center gap-1 rounded-full p-0.5 shadow-sm sm:w-[18rem] sm:p-1",
         isYearEnd ? "bg-[#6B1038]" : "bg-[#0A2348]",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-0.5 left-0.5 w-[calc(50%_-_0.25rem)] rounded-full transition-transform duration-200 motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[calc(50%_-_0.375rem)]",
+          "absolute inset-y-0.5 left-0.5 w-[116px] rounded-full transition-transform duration-200 motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[138px]",
           isYearEnd ? "bg-[#F7C6DD]" : "bg-[#8FE0E8]",
           basis === "etrian"
-            ? "translate-x-[calc(100%_+_0.25rem)]"
+            ? "translate-x-[120px] sm:translate-x-[142px]"
             : "translate-x-0",
         )}
       />
