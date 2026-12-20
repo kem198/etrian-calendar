@@ -6,12 +6,12 @@ import {
   getBackupInfo,
   importCalendarData,
   loadCalendarData,
-  loadCalendarSettings,
+  loadCalendarBasis,
   MAX_DATA_LENGTH,
   resetCalendarData,
   restoreBackup,
   saveCalendarData,
-  saveCalendarSettings,
+  saveCalendarBasis,
   SETTINGS_STORAGE_KEY,
   type KeyValueStorage,
 } from "./storage";
@@ -299,10 +299,10 @@ describe("表示基準の設定", () => {
     const storage = memoryStorage();
 
     // When
-    const result = loadCalendarSettings(storage);
+    const result = loadCalendarBasis(storage);
 
     // Then
-    expect(result).toEqual({ basis: "solar" });
+    expect(result).toBe("solar");
   });
 
   test("設定が壊れているとき、読み込むと、初期値で起動できる", () => {
@@ -310,10 +310,10 @@ describe("表示基準の設定", () => {
     const storage = memoryStorage({ [SETTINGS_STORAGE_KEY]: "{broken" });
 
     // When
-    const result = loadCalendarSettings(storage);
+    const result = loadCalendarBasis(storage);
 
     // Then
-    expect(result).toEqual({ basis: "solar" });
+    expect(result).toBe("solar");
   });
 
   test("世界樹歴基準に変えたとき、保存して読み込むと、世界樹歴基準が戻る", () => {
@@ -321,10 +321,10 @@ describe("表示基準の設定", () => {
     const storage = memoryStorage();
 
     // When
-    saveCalendarSettings(storage, { basis: "etrian" });
-    const result = loadCalendarSettings(storage);
+    saveCalendarBasis(storage, "etrian");
+    const result = loadCalendarBasis(storage);
 
     // Then
-    expect(result).toEqual({ basis: "etrian" });
+    expect(result).toBe("etrian");
   });
 });

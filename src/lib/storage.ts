@@ -42,10 +42,6 @@ export type RestoreBackupResult =
   | { isRestored: true; data: CalendarData }
   | { isRestored: false; reason: "unavailable" | "storage-error" };
 
-export type CalendarSettings = {
-  basis: CalendarBasis;
-};
-
 /**
  * 1 世代保持分 (§8 保存) が復元候補になるか確認する。検証を通らない
  * 保持分は無いものとして扱う。
@@ -250,13 +246,11 @@ export function resetCalendarData(
  * 復旧画面を出さず、初期値の太陽暦基準を返す。
  *
  * @param storage - 保存先
- * @returns 表示基準の設定
+ * @returns 表示基準
  */
-export function loadCalendarSettings(
-  storage: KeyValueStorage,
-): CalendarSettings {
+export function loadCalendarBasis(storage: KeyValueStorage): CalendarBasis {
   const raw = storage.getItem(SETTINGS_STORAGE_KEY);
-  if (raw === null) return { basis: "solar" };
+  if (raw === null) return "solar";
   try {
     const value = JSON.parse(raw) as unknown;
     if (
@@ -267,30 +261,27 @@ export function loadCalendarSettings(
       ((value as { basis?: unknown }).basis === "solar" ||
         (value as { basis?: unknown }).basis === "etrian")
     ) {
-      return { basis: (value as { basis: CalendarBasis }).basis };
+      return (value as { basis: CalendarBasis }).basis;
     }
   } catch {
     // 壊れた設定は初期値で起動し、次回変更時に上書きする。
   }
-  return { basis: "solar" };
+  return "solar";
 }
 
 /**
- * 表示基準の設定を保存する (§8 保存)。
+ * 表示基準を保存する (§8 保存)。
  *
  * @param storage - 保存先
- * @param settings - 保存する設定
+ * @param basis - 保存する表示基準
  * @throws {@link RangeError} 表示基準が太陽暦でも世界樹歴でもない場合
  */
-export function saveCalendarSettings(
+export function saveCalendarBasis(
   storage: KeyValueStorage,
-  settings: CalendarSettings,
+  basis: CalendarBasis,
 ): void {
-  if (settings.basis !== "solar" && settings.basis !== "etrian") {
-    throw new RangeError(`不正な表示基準: ${settings.basis}`);
+  if (basis !== "solar" && basis !== "etrian") {
+    throw new RangeError(`不正な表示基準: ${basis}`);
   }
-  storage.setItem(
-    SETTINGS_STORAGE_KEY,
-    JSON.stringify({ basis: settings.basis }),
-  );
+  storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ basis }));
 }
