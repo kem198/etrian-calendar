@@ -28,8 +28,7 @@ export function Clock() {
     return () => clearInterval(timer);
   }, []);
 
-  // 鬼乎ノ日の日だけページ地を淡ピンク格子にし、ブラウザ UI の色も
-  // ページ背景色に揃える
+  // 鬼乎ノ日の日だけページ地を淡ピンク格子にする
   useEffect(() => {
     if (now === null) {
       return;
@@ -42,9 +41,6 @@ export function Clock() {
       }).month === "year-end";
     const page = document.querySelector(".etrian-page-background");
     page?.classList.toggle("etrian-page-background-year-end", isYearEnd);
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", isYearEnd ? "#fbeef3" : "#eaf4fb");
     return () => {
       page?.classList.remove("etrian-page-background-year-end");
     };

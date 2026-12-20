@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 
@@ -12,12 +12,6 @@ const notoSansJP = Noto_Sans_JP({
 export const metadata: Metadata = {
   title: "冒険者の暦",
   description: "今日は何ノ月？",
-};
-
-// ブラウザ UI の色はページ背景色に揃える。鬼乎ノ日の日は
-// Clock が淡ピンクへ差し替える
-export const viewport: Viewport = {
-  themeColor: "#eaf4fb",
 };
 
 /**

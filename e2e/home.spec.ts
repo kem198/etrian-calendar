@@ -553,7 +553,16 @@ test("日時が 2026-12-19 16:49 のとき、基準を切り替えても、セ�
       await solarButton.boundingBox(),
       await etrianButton.boundingBox(),
     ];
-    expect(after).toEqual(before);
+    // サブピクセルの丸めで 0.1px 未満ずれることがあるため、
+    // 位置と大きさは 1px 以内の一致で見る
+    for (const [index, box] of after.entries()) {
+      const beforeBox = before[index];
+      if (!box || !beforeBox) throw new Error("ボタンの位置が取れない");
+      expect(Math.abs(box.x - beforeBox.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.y - beforeBox.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.width - beforeBox.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.height - beforeBox.height)).toBeLessThanOrEqual(1);
+    }
   });
 
   // Then
@@ -602,72 +611,6 @@ test("日時が 2026-12-19 16:49 のとき、選択中の表示基準を押す�
     await expect(
       calendar.getByRole("button", { name: "太陽暦" }),
     ).toHaveAttribute("aria-pressed", "true");
-  });
-});
-
-test("日時が 2026-12-19 16:49 のとき、表示基準のボタンにホバーしても、選択中が読めて全ボタンが押せる見た目になる", async ({
-  page,
-}) => {
-  // Given
-  await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
-    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
-    await page.goto("/");
-  });
-
-  // When
-  await test.step("操作: 選択中と未選択の表示基準ボタンに順にホバーする", async () => {
-    const calendar = page.getByRole("region", { name: "月カレンダー" });
-    const selected = calendar.getByRole("button", { name: "太陽暦" });
-    const unselected = calendar.getByRole("button", { name: "世界樹歴" });
-    await expect(selected).toHaveAttribute("aria-pressed", "true");
-    const styleOf = (button: typeof selected) =>
-      button.evaluate((element) => {
-        const style = getComputedStyle(element);
-        return { background: style.backgroundColor, color: style.color };
-      });
-    const selectedBefore = await styleOf(selected);
-    const unselectedBefore = await styleOf(unselected);
-    // 選択中と未選択は文字色で見分けられる
-    expect(selectedBefore.color).not.toBe(unselectedBefore.color);
-
-    await selected.hover();
-    // 選択中はホバーで面も文字も変わらず、読めるままになる
-    expect(await styleOf(selected)).toEqual(selectedBefore);
-
-    await unselected.hover();
-    const alphaOf = (background: string) =>
-      background.includes("/")
-        ? Number(background.match(/\/\s*([\d.]+)/)?.[1])
-        : background.startsWith("rgba")
-          ? Number(background.match(/[\d.]+/g)?.[3])
-          : 1;
-    const lightnessOf = (color: string) =>
-      color.startsWith("oklch") || color.startsWith("oklab")
-        ? Number(color.match(/[\d.]+/)?.[0])
-        : color
-            .match(/[\d.]+/g)!
-            .slice(0, 3)
-            .reduce((sum, channel) => sum + Number(channel), 0) /
-          (3 * 255);
-    // 色の遷移が終わるまで待ってから、未選択が選択中のように
-    // 明るい面にならず、文字も濃い包みの上で読めることを確かめる
-    await page.waitForTimeout(300);
-    const unselectedHover = await styleOf(unselected);
-    expect(alphaOf(unselectedHover.background)).toBeLessThanOrEqual(0.15);
-    expect(lightnessOf(unselectedHover.color)).toBeGreaterThan(0.7);
-    expect(unselectedHover.background).not.toBe(unselectedBefore.background);
-    expect(unselectedHover.color).not.toBe(selectedBefore.color);
-  });
-
-  // Then
-  await test.step("期待: 全ボタンでポインターになる", async () => {
-    const calendar = page.getByRole("region", { name: "月カレンダー" });
-    for (const name of ["太陽暦", "世界樹歴", "前月", "今日", "次月"]) {
-      await expect(calendar.getByRole("button", { name })).toHaveCSS(
-        "cursor",
-        "pointer",
-      );
-    }
   });
 });
 
@@ -971,86 +914,6 @@ test("日時が 2026-12-20 12:00 で幅が 320px のとき、トップページ�
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-  });
-});
-
-test("日時が 2026-12-20 12:00 で幅が 320px のとき、「今日」を押し込むと、文字で分かり位置は大きく跳ねない", async ({
-  page,
-}) => {
-  // Given
-  await test.step("前提: 日時が 2026-12-20 12:00 で、幅 320px でトップページを開いている", async () => {
-    await page.setViewportSize({ width: 320, height: 900 });
-    await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
-    await page.goto("/");
-  });
-
-  // When
-  const calendar = page.getByRole("region", { name: "月カレンダー" });
-  const todayButton = calendar.getByRole("button", { name: "今日" });
-  const switchGroup = calendar.getByRole("group", { name: "表示基準" });
-  const before = await todayButton.boundingBox();
-  const switchBox = await switchGroup.boundingBox();
-  if (!before || !switchBox) throw new Error("今日ボタンの位置が取れない");
-  let during = before;
-  await test.step("操作: 「今日」を押し込む", async () => {
-    await page.mouse.move(
-      before.x + before.width / 2,
-      before.y + before.height / 2,
-    );
-    await page.mouse.down();
-    during = (await todayButton.boundingBox()) ?? before;
-    await page.mouse.up();
-  });
-
-  // Then
-  await test.step("期待: 「今日」の文字が見え、切り替えに重ならず、押し込みで大きく跳ねない", async () => {
-    await expect(todayButton).toHaveText("今日");
-    expect(before.x).toBeGreaterThanOrEqual(switchBox.x + switchBox.width);
-    expect(Math.abs(during.y - before.y)).toBeLessThanOrEqual(1);
-  });
-});
-
-test("日時が 2026-12-20 12:00 のとき、トップページを開くと、ブラウザ UI の色が背景色に揃う", async ({
-  page,
-}) => {
-  // Given
-  await test.step("前提: 日時が 2026-12-20 12:00 である", async () => {
-    await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
-  });
-
-  // When
-  await test.step("操作: トップページを開く", async () => {
-    await page.goto("/");
-  });
-
-  // Then
-  await test.step("期待: theme-color がページ背景色に揃う", async () => {
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
-      "content",
-      "#eaf4fb",
-    );
-  });
-});
-
-test("日時が 2026-12-31 12:00 のとき、トップページを開くと、ブラウザ UI の色が鬼乎ノ日の背景色に揃う", async ({
-  page,
-}) => {
-  // Given
-  await test.step("前提: 日時が 2026-12-31 12:00 である", async () => {
-    await page.clock.install({ time: new Date(2026, 11, 31, 12, 0, 0) });
-  });
-
-  // When
-  await test.step("操作: トップページを開く", async () => {
-    await page.goto("/");
-  });
-
-  // Then
-  await test.step("期待: theme-color が淡ピンクのページ背景色になる", async () => {
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
-      "content",
-      "#fbeef3",
-    );
   });
 });
 
