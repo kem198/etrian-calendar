@@ -603,7 +603,7 @@ export function MonthCalendar() {
           variant="ghost"
           size="sm"
           className={cn(
-            "h-9 shrink-0 rounded-full border-current/25 px-2.5 text-sm font-bold sm:justify-self-end sm:text-[15px]",
+            "h-9 shrink-0 rounded-full border border-current/25 px-2.5 text-sm font-bold sm:justify-self-end sm:text-[15px]",
             navButtonClass,
           )}
           onClick={handleGoToday}
