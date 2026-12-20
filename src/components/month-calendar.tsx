@@ -1,7 +1,13 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react";
 import { EtrianMonthName } from "@/components/etrian-month-name";
 import { Button } from "@/components/ui/button";
 import {
@@ -665,6 +671,16 @@ export function MonthCalendar() {
     return () => clearInterval(timer);
   }, []);
 
+  // 無限スクロールのセルはスクロールのたびに作り直さず、
+  // 基準日・基準・表示範囲が変わったときだけ計算する
+  const continuous = useMemo(
+    () =>
+      anchor !== null && basis !== null && isInfinite
+        ? continuousCells(anchor, basis, monthRange)
+        : null,
+    [anchor, basis, isInfinite, monthRange],
+  );
+
   if (
     today === null ||
     anchor === null ||
@@ -694,9 +710,9 @@ export function MonthCalendar() {
 
   const handleInfiniteScroll = () => {
     const container = scrollRef.current;
-    if (!container) return;
+    if (!container || continuous === null) return;
     // 見出しは今見えている週の真ん中の日が属する月に追随させる
-    const { firstDate } = continuousCells(anchor, basis, monthRange);
+    const { firstDate } = continuous;
     const rowIndex = Math.floor(container.scrollTop / 64);
     const visibleDate = addSolarDays(firstDate, rowIndex * 7 + 3);
     const nextVisible = displayMonthForAnchor(visibleDate, basis);
@@ -715,6 +731,7 @@ export function MonthCalendar() {
         ...monthRange,
         start: Math.max(-24, monthRange.start - 3),
       };
+      const nextFirstDate = continuousCells(anchor, basis, nextRange).firstDate;
       const addedDays =
         (new Date(
           firstDate.year,
@@ -722,9 +739,9 @@ export function MonthCalendar() {
           firstDate.day,
         ).getTime() -
           new Date(
-            continuousCells(anchor, basis, nextRange).firstDate.year,
-            continuousCells(anchor, basis, nextRange).firstDate.month - 1,
-            continuousCells(anchor, basis, nextRange).firstDate.day,
+            nextFirstDate.year,
+            nextFirstDate.month - 1,
+            nextFirstDate.day,
           ).getTime()) /
         86_400_000;
       setMonthRange(nextRange);
@@ -766,8 +783,8 @@ export function MonthCalendar() {
     }
   };
 
-  if (isInfinite) {
-    const { cells } = continuousCells(anchor, basis, monthRange);
+  if (isInfinite && continuous !== null) {
+    const { cells } = continuous;
     const headingMonth = visibleMonth ?? { year, month };
     return (
       <section
