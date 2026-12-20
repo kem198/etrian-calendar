@@ -245,13 +245,14 @@ function CalendarCellView({
       aria-current={isToday ? "date" : undefined}
       className={cn(
         "relative flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
-        cell.hoverBackgroundClass,
+        // 今日セルは月の薄いホバー地で強調が上書きされないよう、ホバーも強調色の濃い方にする
+        !isToday && cell.hoverBackgroundClass,
         // 今日の強調は淡い地色と太字だけにし、枠や影や下バーは付けない。
         // 鬼乎ノ日が今日のときは E6 トーンに揃える
         isToday &&
           (isYearEnd
-            ? "bg-[#F7C6DD]/50 font-bold text-[#6B1038]"
-            : "bg-sky-100 font-bold text-sky-950"),
+            ? "bg-[#F7C6DD]/50 font-bold text-[#6B1038] hover:bg-[#F7C6DD]/70"
+            : "bg-sky-100 font-bold text-sky-950 hover:bg-sky-200"),
       )}
     >
       <span
@@ -605,9 +606,6 @@ export function MonthCalendar() {
           className={cn(
             "h-9 shrink-0 rounded-full border border-current/25 px-2.5 text-sm font-bold sm:justify-self-end sm:text-[15px]",
             navButtonClass,
-            isYearEndToday
-              ? "[&:not(:disabled)]:hover:border-current/50 [&:not(:disabled)]:hover:bg-[#F7C6DD]/70"
-              : "[&:not(:disabled)]:hover:border-current/50 [&:not(:disabled)]:hover:bg-teal-100",
           )}
           onClick={handleGoToday}
         >
