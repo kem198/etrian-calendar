@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  etrianMonthColorClass,
+  etrianMonthColorClassOnDark,
   formatEtrianDate,
   solarToEtrian,
 } from "@/lib/calendar";
@@ -41,18 +41,18 @@ export function Clock() {
 
   return (
     <div className="text-center">
-      <p className="text-base text-muted-foreground">
+      <p className="text-base text-sky-100/85">
         <span>
           {now.getMonth() + 1} 月 {now.getDate()} 日 ({WEEKDAYS[now.getDay()]})
         </span>
-        <span className="ml-[10px] tabular-nums">
+        <span className="ml-[10px] text-sky-50 tabular-nums">
           {pad2(now.getHours())}
           <span className={isColonVisible ? undefined : "opacity-0"}>:</span>
           {pad2(now.getMinutes())}
         </span>
       </p>
       <p
-        className={`mt-1 text-4xl leading-tight font-bold ${etrianMonthColorClass(etrian.month)}`}
+        className={`mt-1 text-4xl leading-tight font-bold drop-shadow-[0_0_12px_rgba(125,211,252,0.35)] ${etrianMonthColorClassOnDark(etrian.month)}`}
       >
         {formatEtrianDate(etrian)}
       </p>

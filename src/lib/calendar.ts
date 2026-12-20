@@ -16,24 +16,95 @@ export type EtrianDate = {
 export type CalendarBasis = "solar" | "etrian";
 
 const ETRIAN_MONTHS = [
-  { month: 1, name: "皇帝ノ月", colorClass: "text-cyan-700" },
-  { month: 2, name: "笛鼠ノ月", colorClass: "text-pink-500" },
-  { month: 3, name: "天牛ノ月", colorClass: "text-pink-500" },
-  { month: 4, name: "王虎ノ月", colorClass: "text-pink-500" },
-  { month: 5, name: "素兎ノ月", colorClass: "text-green-700" },
-  { month: 6, name: "虹竜ノ月", colorClass: "text-green-700" },
-  { month: 7, name: "白蛇ノ月", colorClass: "text-green-700" },
-  { month: 8, name: "風馬ノ月", colorClass: "text-amber-700" },
-  { month: 9, name: "金羊ノ月", colorClass: "text-amber-700" },
-  { month: 10, name: "飛猴ノ月", colorClass: "text-amber-700" },
-  { month: 11, name: "火鳥ノ月", colorClass: "text-slate-600" },
-  { month: 12, name: "戌神ノ月", colorClass: "text-slate-600" },
-  { month: 13, name: "怒猪ノ月", colorClass: "text-slate-600" },
-  { month: "year-end", name: "鬼乎ノ日", colorClass: "text-gray-950" },
+  {
+    month: 1,
+    name: "皇帝ノ月",
+    colorClass: "text-cyan-700",
+    darkColorClass: "text-cyan-300",
+  },
+  {
+    month: 2,
+    name: "笛鼠ノ月",
+    colorClass: "text-pink-500",
+    darkColorClass: "text-pink-300",
+  },
+  {
+    month: 3,
+    name: "天牛ノ月",
+    colorClass: "text-pink-500",
+    darkColorClass: "text-pink-300",
+  },
+  {
+    month: 4,
+    name: "王虎ノ月",
+    colorClass: "text-pink-500",
+    darkColorClass: "text-pink-300",
+  },
+  {
+    month: 5,
+    name: "素兎ノ月",
+    colorClass: "text-green-700",
+    darkColorClass: "text-green-300",
+  },
+  {
+    month: 6,
+    name: "虹竜ノ月",
+    colorClass: "text-green-700",
+    darkColorClass: "text-green-300",
+  },
+  {
+    month: 7,
+    name: "白蛇ノ月",
+    colorClass: "text-green-700",
+    darkColorClass: "text-green-300",
+  },
+  {
+    month: 8,
+    name: "風馬ノ月",
+    colorClass: "text-amber-700",
+    darkColorClass: "text-amber-300",
+  },
+  {
+    month: 9,
+    name: "金羊ノ月",
+    colorClass: "text-amber-700",
+    darkColorClass: "text-amber-300",
+  },
+  {
+    month: 10,
+    name: "飛猴ノ月",
+    colorClass: "text-amber-700",
+    darkColorClass: "text-amber-300",
+  },
+  {
+    month: 11,
+    name: "火鳥ノ月",
+    colorClass: "text-slate-600",
+    darkColorClass: "text-slate-200",
+  },
+  {
+    month: 12,
+    name: "戌神ノ月",
+    colorClass: "text-slate-600",
+    darkColorClass: "text-slate-200",
+  },
+  {
+    month: 13,
+    name: "怒猪ノ月",
+    colorClass: "text-slate-600",
+    darkColorClass: "text-slate-200",
+  },
+  {
+    month: "year-end",
+    name: "鬼乎ノ日",
+    colorClass: "text-gray-950",
+    darkColorClass: "text-red-300",
+  },
 ] as const satisfies readonly {
   month: EtrianMonth;
   name: string;
   colorClass: string;
+  darkColorClass: string;
 }[];
 
 const SOLAR_MONTH_DAYS = [
@@ -227,6 +298,20 @@ export function etrianMonthName(month: EtrianMonth): string {
  */
 export function etrianMonthColorClass(month: EtrianMonth): string {
   return etrianMonthEntry(month).colorClass;
+}
+
+/**
+ * 濃い地の上で使う、世界樹歴の月の文字色クラスを返す。
+ * 色の対応はライト地と同じで、明度だけを上げる。火鳥・戌神・
+ * 怒猪ノ月の slate と鬼乎ノ日の gray は濃い青に沈むため、
+ * それぞれ淡い灰青と淡い赤に寄せる。
+ *
+ * @param month - 月 (1〜13 または `"year-end"`)
+ * @returns Tailwind の文字色クラス名
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
+ */
+export function etrianMonthColorClassOnDark(month: EtrianMonth): string {
+  return etrianMonthEntry(month).darkColorClass;
 }
 
 /**
