@@ -62,6 +62,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 詳細は [.github/instructions/testing.instructions.md](.github/instructions/testing.instructions.md) を正とする。要点のみ以下に置く。
 
 - ハイブリッド (二重ループ): 外側は BDD / ATDD で主要フローを [Playwright](https://playwright.dev/) E2E、内側は TDD で核のロジックを [Vitest](https://vitest.dev/) 単体で検証する。機能ごとに E2E を赤くし、単体 TDD で実装して E2E を緑にする。
+- テスト駆動で進める場合は、レッド・グリーン・リファクタリングのループごとに細かくコミットを切る。push は承認回数を抑えるためまとめてよいが、コミットの粒度は分ける。
 - 単体テストは colocation (対象ファイルの隣)、E2E は e2e/ に外置きする。
 - ふるまいのテストは `// Given` `// When` `// Then` でブロックを分け、タイトルも同じ構造にする (3A と混ぜない)。
 - Assert を不当に弱めたり、テストを削除・スキップしたりしない。未実行のテストを成功済みと報告しない。
