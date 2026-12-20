@@ -621,12 +621,10 @@ export function MonthCalendar() {
   const [today, setToday] = useState<Date | null>(null);
   const [anchor, setAnchor] = useState<SolarDate | null>(null);
   const [basis, setBasis] = useState<CalendarBasis | null>(null);
-  // 比較用試作: ?view=infinite のときだけ無限スクロール表示にする
-  const [isInfinite] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      new URLSearchParams(window.location.search).get("view") === "infinite",
-  );
+  // 比較用試作: ?view=infinite のときだけ無限スクロール表示にする。
+  // URL はブラウザでしか読めないため、表示基準と同じく未確定 (null) で
+  // 始め、マウント後に確定させて hydration の不整合を避ける
+  const [isInfinite, setIsInfinite] = useState<boolean | null>(null);
   const [monthRange, setMonthRange] = useState({ start: -2, end: 2 });
   // 無限スクロール試作で今見えている月。上部の見出しに使う
   const [visibleMonth, setVisibleMonth] = useState<{
@@ -646,6 +644,12 @@ export function MonthCalendar() {
       // hydration の描画では未確定のままプレースホルダーを出し、
       // マウント後に今日・基準日と同じタイミングで確定させる。
       // 初期値の太陽暦基準が一瞬見えることもない
+      setIsInfinite(
+        (previous) =>
+          previous ??
+          new URLSearchParams(window.location.search).get("view") ===
+            "infinite",
+      );
       setBasis((previous) => {
         if (previous !== null) return previous;
         try {
