@@ -365,9 +365,10 @@ function MonthHeading({
 
 /**
  * 表示基準の切り替え。色は原作の ITEM / SKILL メニューのティールと
- * 水色を使い、形は簡素な横並びのピル型にする。未選択は深い
- * ティール地に水色文字、選択中は明るい水色地に濃い文字で反転させ、
- * 大きさは両状態で固定して押したときに動かないようにする。
+ * 水色を使い、2 つの簡素なピル型ボタンを濃い紺の地で包んで
+ * 一つの塊にする。未選択は深いティール地に水色文字、選択中は
+ * 明るい水色地に濃い文字で反転させ、大きさは両状態で固定して
+ * 押したときに動かないようにする。
  *
  * @param props - 現在の基準と切り替え時の処理
  * @param props.basis - 現在の表示基準
@@ -392,7 +393,7 @@ function BasisSwitch({
     <div
       role="group"
       aria-label="表示基準"
-      className="flex w-full max-w-[17rem] justify-center gap-2"
+      className="flex w-full max-w-[18rem] justify-center gap-2 rounded-full bg-[#0A2348] p-1.5 shadow-sm"
     >
       <Button
         type="button"
