@@ -845,3 +845,113 @@ test("日時が 2026-12-20 18:20 のとき、月を送って戻してから基�
     ).toBeVisible();
   });
 });
+
+test("日時が 2026-12-20 12:00 のとき、翌年と前年へ送ると、表示中の月を保ったまま年だけ移動する", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 12:00 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  await test.step("操作: 太陽暦基準で翌年へ送り、前年で戻す", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "翌年" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2027 年 12 月/ }),
+    ).toBeVisible();
+    await calendar.getByRole("button", { name: "前年" }).click();
+    await expect(
+      calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+    ).toBeVisible();
+  });
+
+  // Then
+  await test.step("期待: 世界樹歴基準でも月を保ったまま年だけ移動する", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+    await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+      /2026 年 怒猪ノ月/,
+    );
+    await calendar.getByRole("button", { name: "翌年" }).click();
+    await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+      /2027 年 怒猪ノ月/,
+    );
+    await calendar.getByRole("button", { name: "前年" }).click();
+    await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+      /2026 年 怒猪ノ月/,
+    );
+  });
+});
+
+test("日時が 2026-12-20 12:00 のとき、切り替え UI を押しても、どちらのボタンも動かない", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 12:00 で、トップページを開いている", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
+    await page.goto("/");
+  });
+
+  // When
+  const calendar = page.getByRole("region", { name: "月カレンダー" });
+  const etrianButton = calendar.getByRole("button", { name: "世界樹歴" });
+  const solarButton = calendar.getByRole("button", { name: "太陽暦" });
+  const before = {
+    solar: await solarButton.boundingBox(),
+    etrian: await etrianButton.boundingBox(),
+  };
+  await test.step("操作: 世界樹歴ボタンを押し込む", async () => {
+    const box = before.etrian;
+    if (!box) throw new Error("世界樹歴ボタンの位置が取れない");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+  });
+
+  // Then
+  await test.step("期待: 押している間も両ボタンの位置は変わらない", async () => {
+    const during = {
+      solar: await solarButton.boundingBox(),
+      etrian: await etrianButton.boundingBox(),
+    };
+    expect(during.solar?.y).toBe(before.solar?.y);
+    expect(during.etrian?.y).toBe(before.etrian?.y);
+    await page.mouse.up();
+  });
+});
+
+test("日時が 2026-12-20 12:00 で幅が 320px のとき、トップページを開くと、年移動と今日が収まり見出しが中央に来る", async ({
+  page,
+}) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-20 12:00 で、幅 320px である", async () => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開いて世界樹歴基準へ切り替える", async () => {
+    await page.goto("/");
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    await calendar.getByRole("button", { name: "世界樹歴" }).click();
+  });
+
+  // Then
+  await test.step("期待: 前年・翌年・今日が表示され、見出しの中心が画面中央に合う", async () => {
+    const calendar = page.getByRole("region", { name: "月カレンダー" });
+    for (const name of ["前年", "前月", "次月", "翌年", "今日"]) {
+      await expect(calendar.getByRole("button", { name })).toBeVisible();
+    }
+    const headingBox = await calendar.getByRole("heading").boundingBox();
+    if (!headingBox) throw new Error("見出しの位置が取れない");
+    expect(
+      Math.abs(headingBox.x + headingBox.width / 2 - 160),
+    ).toBeLessThanOrEqual(1);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});

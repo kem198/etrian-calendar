@@ -50,7 +50,7 @@ export function Clock() {
     return (
       <header
         aria-hidden="true"
-        className="etrian-status-panel min-h-[7.3125rem] sm:min-h-[9.890625rem]"
+        className="etrian-status-panel min-h-[6.5625rem] sm:min-h-[8.890625rem]"
       />
     );
   }
@@ -65,7 +65,6 @@ export function Clock() {
   // 背景と文字を含めたパネル全体を鬼乎色にする
   const isYearEnd = etrian.month === "year-end";
   const clockColorClass = isYearEnd ? "text-[#F7C6DD]" : "text-[#88DAED]";
-  const clockAccentColor = isYearEnd ? "#F7C6DD" : "#88DAED";
   return (
     <header
       className={`etrian-status-panel flex flex-col items-center px-4 pt-4 pb-4 text-center text-white sm:pt-7 sm:pb-7 ${
@@ -96,11 +95,6 @@ export function Clock() {
           {isYearEnd ? null : ` ${etrian.day} 日`}
         </span>
       </p>
-      <div
-        aria-hidden="true"
-        className="mx-auto mt-2 h-1 w-24 rounded-full sm:mt-3"
-        style={{ backgroundColor: clockAccentColor }}
-      />
     </header>
   );
 }
