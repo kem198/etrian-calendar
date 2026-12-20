@@ -344,3 +344,26 @@ test("保存された表示基準が壊れているとき、トップページ�
     ).toHaveAttribute("aria-pressed", "true");
   });
 });
+
+test("トップページを開くと、favicon の link が出る", async ({ page }) => {
+  // Given
+  await test.step("前提: 日時が 2026-12-19 16:49 である", async () => {
+    await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+  });
+
+  // When
+  await test.step("操作: トップページを開く", async () => {
+    await page.goto("/");
+  });
+
+  // Then
+  await test.step("期待: SVG favicon の link が出て、URL が SVG を返す", async () => {
+    const iconLink = page.locator('link[rel="icon"][type="image/svg+xml"]');
+    await expect(iconLink).toHaveCount(1);
+    const href = await iconLink.getAttribute("href");
+    expect(href).toBeTruthy();
+    const response = await page.request.get(href as string);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain("image/svg+xml");
+  });
+});
