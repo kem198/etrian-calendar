@@ -9,7 +9,7 @@ import {
   etrianMonthColorClass,
   etrianMonthHoverBackgroundClass,
   etrianMonthName,
-  etrianMonthTodayBarClass,
+  etrianMonthBarClass,
   etrianToSolar,
   formatEtrianDate,
   isLeapYear,
@@ -281,8 +281,8 @@ function CalendarCellView({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-x-2 bottom-1 h-[3px] rounded-full",
-            etrianMonthTodayBarClass(solarToEtrian(cell.solarDate).month),
+            // 今日の下バーは月によらず元の空色で固定する
+            "absolute inset-x-2 bottom-1 h-[3px] rounded-full bg-sky-600",
           )}
         />
       ) : null}
@@ -368,10 +368,17 @@ function MonthHeading({
     basis === "solar"
       ? `${year} 年 ${month} 月`
       : `${year} 年 ${etrianMonthName(month as EtrianMonth)}`;
+  // 下バーは表示月の月色に揃える。太陽暦基準は月の半ばに対応する
+  // 世界樹歴の月 (その月を主に占める月) を使う。鬼乎ノ日を含む
+  // 表示でも見出しの月の色を優先し、鬼乎色にはしない
+  const headingMonth =
+    basis === "etrian"
+      ? (month as EtrianMonth)
+      : solarToEtrian({ year, month, day: 15 }).month;
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
-      className="flex h-[34px] items-end justify-center gap-[0.25em] border-b-[3px] border-sky-200 pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950"
+      className="relative flex h-[34px] items-end justify-center gap-[0.25em] pb-1 text-center text-[22px] leading-[1.35] font-bold text-sky-950"
     >
       {basis === "etrian" ? (
         <>
@@ -383,6 +390,13 @@ function MonthHeading({
       ) : (
         heading
       )}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-x-0 bottom-0 h-[3px] rounded-full",
+          etrianMonthBarClass(headingMonth),
+        )}
+      />
     </h2>
   );
 }

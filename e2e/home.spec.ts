@@ -660,7 +660,7 @@ test("日時が 2026-12-19 16:49 のとき、表示基準のボタンにホバ�
   });
 });
 
-test("日時が 2026-12-31 12:00 のとき、トップページを開くと、今日の鬼乎ノ日セルに赤い下バーが付く", async ({
+test("日時が 2026-12-31 12:00 のとき、トップページを開くと、今日の鬼乎ノ日セルに元の色の下バーが付く", async ({
   page,
 }) => {
   // Given
@@ -674,7 +674,7 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
   });
 
   // Then
-  await test.step("期待: 今日セルの下バーが鬼乎ノ日の赤で、枠や影は付かない", async () => {
+  await test.step("期待: 今日セルの下バーは鬼乎ノ日の赤ではなく元の色で、枠や影は付かない", async () => {
     const calendar = page.getByRole("region", { name: "月カレンダー" });
     const todayCell = calendar.locator('[aria-current="date"]');
     await expect(todayCell).toHaveCSS("border-bottom-width", "0px");
@@ -684,7 +684,11 @@ test("日時が 2026-12-31 12:00 のとき、トップページを開くと、�
       .locator(":scope > span")
       .first()
       .evaluate((element) => getComputedStyle(element).color);
-    await expect(bar).toHaveCSS("background-color", labelColor);
+    expect(
+      await bar.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      ),
+    ).not.toBe(labelColor);
     await expect(bar).toHaveCSS("height", "3px");
   });
 });
