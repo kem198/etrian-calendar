@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   displayMonthForAnchor,
   etrianMonthColorClass,
+  etrianMonthHoverBackgroundClass,
   etrianMonthName,
   etrianToSolar,
   formatEtrianDate,
@@ -30,6 +31,8 @@ type CalendarCell = {
   // 対応日を 2 行で見せる場合の行。読み上げは secondaryLabel の 1 行で保つ
   secondaryLines?: readonly [string, string];
   secondaryColorClass?: string;
+  // ホバー地はその日が属する世界樹歴の月の薄い月色
+  hoverBackgroundClass: string;
   solarDate: SolarDate;
   // 前後の月の日は薄く表示し、今日の強調も付けない
   isAdjacentMonth?: boolean;
@@ -73,6 +76,7 @@ function solarBasisCells(year: number, month: number): CalendarCell[] {
         `${etrianDate.day} 日`,
       ],
       secondaryColorClass: etrianMonthColorClass(etrianDate.month),
+      hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
       solarDate,
     };
   });
@@ -96,6 +100,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
       key: `etrian-${day}`,
       primaryLabel: String(day),
       secondaryLabel: formatSolarDate(solarDate),
+      hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
       solarDate,
     });
     if (month === 3 && day === 3 && isLeapYear(year)) {
@@ -107,6 +112,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
         key: "etrian-3-second",
         primaryLabel: String(day),
         secondaryLabel: formatSolarDate(secondSolarDate),
+        hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
         solarDate: secondSolarDate,
       });
     }
@@ -119,6 +125,7 @@ function etrianBasisCells(year: number, month: number): CalendarCell[] {
       primaryColorClass: etrianMonthColorClass("year-end"),
       secondaryLabel: formatSolarDate(solarDate),
       secondaryColorClass: etrianMonthColorClass("year-end"),
+      hoverBackgroundClass: etrianMonthHoverBackgroundClass("year-end"),
       solarDate,
     });
   }
@@ -167,6 +174,7 @@ function adjacentCells(
         secondaryColorClass: isYearEnd
           ? "text-[#E30D73]/40"
           : "text-muted-foreground/50",
+        hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
         solarDate,
         isAdjacentMonth: true,
         adjacentLabel: label,
@@ -182,6 +190,7 @@ function adjacentCells(
         : "text-muted-foreground/50",
       secondaryLabel: `${label} ${formatSolarDate(solarDate)}`,
       secondaryColorClass: "text-muted-foreground/50",
+      hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
       solarDate,
       isAdjacentMonth: true,
       adjacentLabel: label,
@@ -251,6 +260,7 @@ function MonthGrid({
             aria-current={isToday ? "date" : undefined}
             className={cn(
               "flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
+              cell.hoverBackgroundClass,
               isToday &&
                 "border-b-[3px] border-sky-600 bg-sky-100 font-bold text-sky-950 ring-1 ring-sky-500",
             )}
@@ -350,6 +360,58 @@ function MonthHeading({
         heading
       )}
     </h2>
+  );
+}
+
+/**
+ * 表示基準の切り替え。パーティ選択のように、2 つのボタンを濃い紺の
+ * コンテナへ入れて一つの塊として見せる。選択中はティール地に黄色の
+ * 縁、未選択は紺地に薄い青文字で、縁の太さは両状態で固定して
+ * 押したときに動かないようにする。
+ *
+ * @param props - 現在の基準と切り替え時の処理
+ * @param props.basis - 現在の表示基準
+ * @param props.onChange - 基準を切り替えたときの処理
+ * @returns 切り替えボタンの表示要素
+ */
+function BasisSwitch({
+  basis,
+  onChange,
+}: {
+  basis: CalendarBasis;
+  onChange: (nextBasis: CalendarBasis) => void;
+}) {
+  const buttonClass = (selected: boolean) =>
+    selected
+      ? "h-9 rounded-lg border-2 border-[#FAF75D] bg-[#166A70] px-5 text-[15px] text-white shadow-sm hover:bg-[#1D7F86] focus-visible:ring-[#166A70]/60"
+      : "h-9 rounded-lg border-2 border-[#5B7FA6] bg-[#2D4B79] px-5 text-[15px] text-[#BFE3F5] hover:bg-[#35598C] hover:text-white focus-visible:ring-[#2D4B79]/60";
+  return (
+    <div
+      role="group"
+      aria-label="表示基準"
+      className="flex justify-center gap-2 rounded-xl bg-[#0A2348] p-1.5 shadow-sm"
+    >
+      <Button
+        type="button"
+        variant={basis === "solar" ? "default" : "ghost"}
+        size="sm"
+        className={buttonClass(basis === "solar")}
+        aria-pressed={basis === "solar"}
+        onClick={() => onChange("solar")}
+      >
+        太陽暦
+      </Button>
+      <Button
+        type="button"
+        variant={basis === "etrian" ? "default" : "ghost"}
+        size="sm"
+        className={buttonClass(basis === "etrian")}
+        aria-pressed={basis === "etrian"}
+        onClick={() => onChange("etrian")}
+      >
+        世界樹歴
+      </Button>
+    </div>
   );
 }
 
@@ -470,13 +532,6 @@ export function MonthCalendar() {
     }
   };
 
-  // 基準切り替えはパーティ選択の色。選択中はティール地に黄色の太い縁、
-  // 未選択は紺地に細い縁で、横長の角丸矩形にする
-  const basisButtonClass = (selected: boolean) =>
-    selected
-      ? "h-9 rounded-lg border-2 border-[#FAF75D] bg-[#166A70] px-5 text-[15px] text-white shadow-sm hover:bg-[#1D7F86] focus-visible:ring-[#166A70]/60"
-      : "h-9 rounded-lg border-2 border-[#5B7FA6] bg-[#2D4B79] px-5 text-[15px] text-[#BFE3F5] hover:bg-[#35598C] hover:text-white focus-visible:ring-[#2D4B79]/60";
-
   if (isInfinite) {
     const offsets = Array.from(
       { length: monthRange.end - monthRange.start + 1 },
@@ -488,32 +543,7 @@ export function MonthCalendar() {
         className="w-full border-t-4 border-sky-200 bg-card px-1 py-4 sm:px-4"
       >
         <div className="mb-4 flex items-center justify-center gap-2">
-          <div
-            role="group"
-            aria-label="表示基準"
-            className="flex justify-center gap-2"
-          >
-            <Button
-              type="button"
-              variant={basis === "solar" ? "default" : "ghost"}
-              size="sm"
-              className={basisButtonClass(basis === "solar")}
-              aria-pressed={basis === "solar"}
-              onClick={() => handleChangeBasis("solar")}
-            >
-              太陽暦
-            </Button>
-            <Button
-              type="button"
-              variant={basis === "etrian" ? "default" : "ghost"}
-              size="sm"
-              className={basisButtonClass(basis === "etrian")}
-              aria-pressed={basis === "etrian"}
-              onClick={() => handleChangeBasis("etrian")}
-            >
-              世界樹歴
-            </Button>
-          </div>
+          <BasisSwitch basis={basis} onChange={handleChangeBasis} />
           <Button
             type="button"
             variant="ghost"
@@ -578,31 +608,8 @@ export function MonthCalendar() {
       aria-label="月カレンダー"
       className="w-full border-t-4 border-sky-200 bg-card px-1 py-4 sm:px-4"
     >
-      <div
-        role="group"
-        aria-label="表示基準"
-        className="mx-auto mb-4 flex w-fit justify-center gap-2"
-      >
-        <Button
-          type="button"
-          variant={basis === "solar" ? "default" : "ghost"}
-          size="sm"
-          className={basisButtonClass(basis === "solar")}
-          aria-pressed={basis === "solar"}
-          onClick={() => handleChangeBasis("solar")}
-        >
-          太陽暦
-        </Button>
-        <Button
-          type="button"
-          variant={basis === "etrian" ? "default" : "ghost"}
-          size="sm"
-          className={basisButtonClass(basis === "etrian")}
-          aria-pressed={basis === "etrian"}
-          onClick={() => handleChangeBasis("etrian")}
-        >
-          世界樹歴
-        </Button>
+      <div className="mb-4 flex justify-center">
+        <BasisSwitch basis={basis} onChange={handleChangeBasis} />
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center">
         <div className="flex items-center gap-1 justify-self-start">
