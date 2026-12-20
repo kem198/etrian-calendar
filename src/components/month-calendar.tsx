@@ -9,6 +9,7 @@ import {
   etrianMonthColorClass,
   etrianMonthHoverBackgroundClass,
   etrianMonthName,
+  etrianMonthTodayBarClass,
   etrianToSolar,
   formatEtrianDate,
   isLeapYear,
@@ -229,8 +230,8 @@ function CalendarCellView({
       className={cn(
         "relative flex h-16 flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
         cell.hoverBackgroundClass,
-        isToday &&
-          "border-b-[3px] border-sky-600 bg-sky-100 font-bold text-sky-950",
+        // 今日の強調は淡い地色と太字と下バーだけにし、枠や影は付けない
+        isToday && "bg-sky-100 font-bold text-sky-950",
       )}
     >
       <span
@@ -276,6 +277,15 @@ function CalendarCellView({
           )}
         </span>
       )}
+      {isToday ? (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-x-2 bottom-1 h-[3px] rounded-full",
+            etrianMonthTodayBarClass(solarToEtrian(cell.solarDate).month),
+          )}
+        />
+      ) : null}
     </div>
   );
 }
@@ -378,11 +388,10 @@ function MonthHeading({
 }
 
 /**
- * 表示基準の切り替え。色は原作の ITEM / SKILL メニューのティールと
- * 水色を使い、2 つの簡素なピル型ボタンを濃い紺の地で包んで
- * 一つの塊にする。未選択は深いティール地に水色文字、選択中は
- * 明るい水色地に濃い文字で反転させ、大きさは両状態で固定して
- * 押したときに動かないようにする。
+ * 表示基準の切り替え。濃い紺の包みの中で選択中だけ明るい面が
+ * 移動するセグメント型にし、未選択は面なしで muted 文字にする。
+ * ホバーは未選択側だけ薄い面を出し、選択状態と混ざらないようにする。
+ * 大きさは両状態で固定して押したときに動かないようにする。
  *
  * @param props - 現在の基準と切り替え時の処理
  * @param props.basis - 現在の表示基準
@@ -398,20 +407,27 @@ function BasisSwitch({
 }) {
   const buttonClass = (selected: boolean) =>
     cn(
-      "h-9 flex-1 rounded-full px-5 text-[15px] font-bold",
+      "relative z-10 h-9 flex-1 cursor-pointer rounded-full bg-transparent px-5 text-[15px] font-bold",
       selected
-        ? "bg-[#8FE0E8] text-[#06333B] hover:bg-[#A5EAF0] hover:text-[#06333B]"
-        : "bg-[#146961] text-[#A8E6EC] hover:bg-[#1B7D72] hover:text-white",
+        ? "text-[#06333B] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#06333B]"
+        : "text-[#A8E6EC]/70 [&:not(:disabled)]:hover:bg-white/10 [&:not(:disabled)]:hover:text-white",
     );
   return (
     <div
       role="group"
       aria-label="表示基準"
-      className="flex w-full max-w-[18rem] justify-center gap-2 rounded-full bg-[#0A2348] p-1 shadow-sm"
+      className="relative flex w-full max-w-[18rem] justify-center rounded-full bg-[#0A2348] p-1 shadow-sm"
     >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-[#8FE0E8] transition-transform duration-200 motion-reduce:transition-none",
+          basis === "etrian" && "translate-x-full",
+        )}
+      />
       <Button
         type="button"
-        variant={basis === "solar" ? "default" : "ghost"}
+        variant="ghost"
         size="sm"
         className={buttonClass(basis === "solar")}
         aria-pressed={basis === "solar"}
@@ -421,7 +437,7 @@ function BasisSwitch({
       </Button>
       <Button
         type="button"
-        variant={basis === "etrian" ? "default" : "ghost"}
+        variant="ghost"
         size="sm"
         className={buttonClass(basis === "etrian")}
         aria-pressed={basis === "etrian"}
@@ -514,7 +530,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="icon"
-            className="text-teal-800 hover:bg-teal-50 hover:text-teal-900"
+            className="cursor-pointer text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900"
             aria-label="前月"
             onClick={() => handleMoveMonth(-1)}
           >
@@ -527,7 +543,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="sm"
-            className="text-[15px] text-teal-800 hover:bg-teal-50 hover:text-teal-900"
+            className="cursor-pointer text-[15px] text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900"
             onClick={handleGoToday}
           >
             今日
@@ -536,7 +552,7 @@ export function MonthCalendar() {
             type="button"
             variant="ghost"
             size="icon"
-            className="text-teal-800 hover:bg-teal-50 hover:text-teal-900"
+            className="cursor-pointer text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900"
             aria-label="次月"
             onClick={() => handleMoveMonth(1)}
           >
