@@ -270,7 +270,7 @@ export function HelpDialog() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    『世界樹の迷宮IV 伝承の巨神 公式マスターズガイド』
+                    世界樹の迷宮IV 伝承の巨神 公式マスターズガイド
                   </a>
                 </li>
                 <li>

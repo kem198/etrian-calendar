@@ -95,7 +95,7 @@ npm run start
 
 ## 参考文献
 
-- [『世界樹の迷宮IV 伝承の巨神 公式マスターズガイド』](https://www.kadokawa.co.jp/product/301302003107/)
+- [世界樹の迷宮IV 伝承の巨神 公式マスターズガイド](https://www.kadokawa.co.jp/product/301302003107/)
 - [Etrian Odyssey Wiki「Time」](https://etrian.fandom.com/wiki/Time)
 - [ピクシブ百科事典「世界樹暦」](https://dic.pixiv.net/a/世界樹暦)
 - [SQ 用語辞典「世界樹世界の暦 (設定)」](https://w.atwiki.jp/yougosq/pages/1305.html)
