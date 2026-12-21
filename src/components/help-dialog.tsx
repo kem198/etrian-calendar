@@ -166,8 +166,7 @@ export function HelpDialog() {
               <div className="pt-2">
                 <h4 className="font-bold text-sky-800">鬼乎ノ日の扱い</h4>
                 <p className="mt-1.5">
-                  鬼乎ノ日は、1 年に 1
-                  日だけの、どの月にも属さない大晦日の特別な日です。月カレンダーでは
+                  鬼乎ノ日は、どの月にも属さない大晦日の特別な日です。月カレンダーでは
                   1
                   日だけのページとして表示され、当日はカレンダーが特別な色で表示されます。
                 </p>
