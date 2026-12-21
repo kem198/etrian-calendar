@@ -102,7 +102,7 @@ export function Clock() {
     return (
       <header
         aria-hidden="true"
-        className="etrian-status-panel min-h-[7.0625rem] sm:min-h-[9.640625rem] md:min-h-[10.125rem]"
+        className="etrian-status-panel min-h-[7.0625rem] sm:min-h-[7.703125rem] md:min-h-[8.125rem]"
       />
     );
   }
@@ -120,7 +120,7 @@ export function Clock() {
   const clockColorClass = isYearEnd ? "text-[#F7C6DD]" : "text-[#88DAED]";
   return (
     <header
-      className={`etrian-status-panel flex flex-col items-center px-4 pt-4 pb-4 text-center text-white sm:px-7 sm:pt-7 sm:pb-7 md:px-8 md:pt-8 md:pb-8 ${
+      className={`etrian-status-panel flex flex-col items-center px-4 pt-4 pb-4 text-center text-white ${
         isYearEnd ? "etrian-status-panel-year-end" : ""
       }`}
     >
@@ -144,7 +144,7 @@ export function Clock() {
           </span>
         </p>
         <p
-          className={`text-base tabular-nums sm:text-lg md:text-xl ${
+          className={`text-base tabular-nums sm:text-lg ${
             isYearEnd ? "text-[#F7C6DD]/55" : "text-white/55"
           }`}
         >
