@@ -13,7 +13,7 @@ function pad2(value: number): string {
 }
 
 function PeriodIcon({ period }: { period: GameTimePeriod }) {
-  const className = "mt-px h-[18px] w-[18px] shrink-0 md:h-5 md:w-5";
+  const className = "h-[18px] w-[18px] shrink-0 md:h-5 md:w-5";
   switch (period) {
     case "morning":
       return (
@@ -73,7 +73,7 @@ export function Clock() {
     return (
       <header
         aria-hidden="true"
-        className="etrian-status-panel min-h-[7.0625rem] sm:min-h-[7.703125rem] md:min-h-[9.125rem]"
+        className="etrian-status-panel min-h-[6.3623046875rem] sm:min-h-[7.453125rem] md:min-h-[8.875rem]"
       />
     );
   }
@@ -102,13 +102,13 @@ export function Clock() {
             ゲーム内時間 {gameTime.amPm === "am" ? "午前" : "午後"}{" "}
             {gameTime.hour} 時 {now.getMinutes()} 分
           </span>
-          <span aria-hidden="true" className="flex items-start gap-1.5">
+          <span aria-hidden="true" className="flex items-center gap-1.5">
             <PeriodIcon period={gameTime.period} />
             <span className="inline-flex items-start gap-[3px] leading-none text-white">
-              <span className="mt-[2px] text-[10px] font-semibold md:text-[11px]">
+              <span className="mt-[1px] text-[10px] leading-none font-semibold md:text-[11px]">
                 {gameTime.amPm}
               </span>
-              <span className="text-lg font-bold tabular-nums md:text-xl">
+              <span className="text-lg leading-none font-bold tabular-nums md:text-xl">
                 {pad2(gameTime.hour)}
                 <span className={isColonVisible ? undefined : "opacity-0"}>
                   :
