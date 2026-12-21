@@ -25,7 +25,7 @@ const CHANGELOG = [
   {
     version: "v0.1.0",
     date: "2026-12-21",
-    changes: [{ text: "アプリを公開しました。" }],
+    changes: ["アプリを公開しました。"],
   },
 ] as const;
 
@@ -295,7 +295,7 @@ export function HelpDialog() {
                     </div>
                     <ul className="mt-1.5 list-disc space-y-1.5 pl-5">
                       {release.changes.map((change) => (
-                        <li key={change.text}>{change.text}</li>
+                        <li key={change}>{change}</li>
                       ))}
                     </ul>
                   </div>
