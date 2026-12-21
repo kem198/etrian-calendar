@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { CircleHelp, X } from "lucide-react";
+import { Info, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { etrianMonthColorClass, etrianMonthDefinitions } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,7 @@ const HELP_SECTIONS = [
 ] as const;
 
 /**
- * ヘルプ内の節。見出しと本文の間隔をそろえる。
+ * 「このアプリについて」内の節。見出しと本文の間隔をそろえる。
  *
  * @param props - 節の識別子、見出し、本文
  * @param props.id - 目次から飛ぶための節の識別子
@@ -50,29 +50,26 @@ function HelpSection({
 }
 
 /**
- * ヘルプを開くリンクと、確定済み文面を表示するモーダル。
+ * 「このアプリについて」を開くリンクと、確定済み文面を表示するモーダル。
  * URL ルーティングは持たず、カレンダーの状態を保ったまま重ねて開く。
  * フォーカスの閉じ込めと Escape での終了は Base UI の Dialog に任せる。
  *
- * @returns ヘルプの表示要素
+ * @returns 「このアプリについて」の表示要素
  */
 export function HelpDialog() {
   return (
     <Dialog.Root>
       <Dialog.Trigger className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-sm text-sky-950/70 underline-offset-4 outline-none hover:text-sky-950 hover:underline focus-visible:ring-3 focus-visible:ring-sky-600/40">
-        <CircleHelp aria-hidden="true" className="size-4 translate-y-px" />
-        ヘルプ
+        <Info aria-hidden="true" className="size-4 translate-y-px" />
+        このアプリについて
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-sky-950/50 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
         <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-[0_18px_40px_rgba(3,47,86,0.28)] transition-[scale,opacity] duration-150 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
           <div className="flex shrink-0 items-center justify-between border-b border-sky-100 px-5 py-3 sm:px-6">
             <Dialog.Title className="flex items-center gap-1.5 text-lg font-bold text-sky-950">
-              <CircleHelp
-                aria-hidden="true"
-                className="size-5 translate-y-px"
-              />
-              ヘルプ
+              <Info aria-hidden="true" className="size-5 translate-y-px" />
+              このアプリについて
             </Dialog.Title>
             <Dialog.Close
               aria-label="閉じる"

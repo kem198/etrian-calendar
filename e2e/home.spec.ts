@@ -1244,8 +1244,8 @@ test.describe("あしらいと配置", () => {
   });
 });
 
-test.describe("ヘルプ", () => {
-  test("トップページを開いているとき、ヘルプを開くと、アプリと世界樹歴の説明がモーダルで表示され、閉じるとカレンダーに戻る", async ({
+test.describe("このアプリについて", () => {
+  test("トップページを開いているとき、「このアプリについて」を開くと、アプリと世界樹歴の説明がモーダルで表示され、閉じるとカレンダーに戻る", async ({
     page,
   }) => {
     // Given
@@ -1255,13 +1255,13 @@ test.describe("ヘルプ", () => {
     });
 
     // When
-    await test.step("操作: ヘルプを開く", async () => {
-      await page.getByRole("button", { name: "ヘルプ" }).click();
+    await test.step("操作: 「このアプリについて」を開く", async () => {
+      await page.getByRole("button", { name: "このアプリについて" }).click();
     });
 
     // Then
     await test.step("期待: 確定した節と月表、鬼乎ノ日の説明、リンクが表示される", async () => {
-      const dialog = page.getByRole("dialog", { name: "ヘルプ" });
+      const dialog = page.getByRole("dialog", { name: "このアプリについて" });
       await expect(dialog).toBeVisible();
       for (const heading of [
         "このアプリは何？",
@@ -1304,7 +1304,7 @@ test.describe("ヘルプ", () => {
       expect(isDialogOnTop).toBe(true);
     });
     await test.step("操作: 目次から利用規約へ飛ぶ", async () => {
-      const dialog = page.getByRole("dialog", { name: "ヘルプ" });
+      const dialog = page.getByRole("dialog", { name: "このアプリについて" });
       await dialog
         .getByRole("navigation", { name: "目次" })
         .getByRole("button", { name: "利用規約" })
@@ -1316,7 +1316,7 @@ test.describe("ヘルプ", () => {
       expect(new URL(page.url()).hash).toBe("");
     });
     await test.step("期待: 閉じるとモーダルが消えてカレンダーが見える", async () => {
-      const dialog = page.getByRole("dialog", { name: "ヘルプ" });
+      const dialog = page.getByRole("dialog", { name: "このアプリについて" });
       await dialog.getByRole("button", { name: "閉じる" }).click();
       await expect(dialog).toBeHidden();
       await expect(
@@ -1325,15 +1325,17 @@ test.describe("ヘルプ", () => {
     });
   });
 
-  test("ヘルプを開いているとき、Escape キーを押すと、モーダルが閉じる", async ({
+  test("「このアプリについて」を開いているとき、Escape キーを押すと、モーダルが閉じる", async ({
     page,
   }) => {
     // Given
-    await test.step("前提: トップページでヘルプを開いている", async () => {
+    await test.step("前提: トップページで「このアプリについて」を開いている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 21, 12, 0, 0) });
       await page.goto("/");
-      await page.getByRole("button", { name: "ヘルプ" }).click();
-      await expect(page.getByRole("dialog", { name: "ヘルプ" })).toBeVisible();
+      await page.getByRole("button", { name: "このアプリについて" }).click();
+      await expect(
+        page.getByRole("dialog", { name: "このアプリについて" }),
+      ).toBeVisible();
     });
 
     // When
@@ -1343,7 +1345,9 @@ test.describe("ヘルプ", () => {
 
     // Then
     await test.step("期待: モーダルが閉じる", async () => {
-      await expect(page.getByRole("dialog", { name: "ヘルプ" })).toBeHidden();
+      await expect(
+        page.getByRole("dialog", { name: "このアプリについて" }),
+      ).toBeHidden();
     });
   });
 });
