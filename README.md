@@ -99,6 +99,6 @@ npm run start # 本番用サーバ
 
 ## ライセンス
 
-[MIT License](LICENSE)
+- [MIT License](LICENSE)
 
 MIT License は本リポジトリのコードと文書に適用されるもので、暦の名称そのものの権利を主張するものではありません。
