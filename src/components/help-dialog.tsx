@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Info, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { etrianMonthColorClass, etrianMonthDefinitions } from "@/lib/calendar";
+import { CHANGELOG } from "@/lib/changelog";
 import { cn } from "@/lib/utils";
 
 const linkClass =
@@ -18,15 +19,6 @@ const HELP_SECTIONS = [
   { id: "help-references", title: "参考文献" },
   { id: "help-terms", title: "利用規約" },
   { id: "help-changelog", title: "更新履歴" },
-] as const;
-
-// ユーザー向けの更新履歴。新しい版を先頭に足す
-const CHANGELOG = [
-  {
-    version: "v0.1.0",
-    date: "2026-12-21",
-    changes: ["アプリを公開しました。"],
-  },
 ] as const;
 
 /**
@@ -56,6 +48,36 @@ function HelpSection({
         {children}
       </div>
     </section>
+  );
+}
+
+/**
+ * 更新履歴の 1 版分の表示。
+ *
+ * @param props - 版の情報
+ * @param props.release - バージョン、日付、変更点
+ * @returns 版の表示要素
+ */
+function ChangelogRelease({
+  release,
+}: {
+  release: (typeof CHANGELOG)[number];
+}) {
+  return (
+    <div>
+      <div className="font-mono">
+        {release.version}
+        <span className="text-slate-500">
+          {" | "}
+          {release.date}
+        </span>
+      </div>
+      <ul className="mt-1.5 list-disc space-y-1.5 pl-5">
+        {release.changes.map((change) => (
+          <li key={change}>{change}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -283,24 +305,22 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-changelog" title="更新履歴">
-              <div className="flex flex-col gap-4">
-                {CHANGELOG.map((release) => (
-                  <div key={release.version}>
-                    <div className="font-mono">
-                      {release.version}
-                      <span className="text-slate-500">
-                        {" | "}
-                        {release.date}
-                      </span>
-                    </div>
-                    <ul className="mt-1.5 list-disc space-y-1.5 pl-5">
-                      {release.changes.map((change) => (
-                        <li key={change}>{change}</li>
-                      ))}
-                    </ul>
+              <ChangelogRelease release={CHANGELOG[0]} />
+              {CHANGELOG.length > 1 && (
+                <details className="group">
+                  <summary className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 hover:text-sky-950 hover:decoration-sky-600">
+                    以前の更新履歴
+                  </summary>
+                  <div className="mt-4 flex flex-col gap-4">
+                    {CHANGELOG.slice(1).map((release) => (
+                      <ChangelogRelease
+                        key={release.version}
+                        release={release}
+                      />
+                    ))}
                   </div>
-                ))}
-              </div>
+                </details>
+              )}
             </HelpSection>
 
             <div className="mt-6 border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
