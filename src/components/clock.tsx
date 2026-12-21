@@ -144,7 +144,7 @@ export function Clock() {
           </span>
         </p>
         <p
-          className={`text-base tabular-nums sm:text-lg ${
+          className={`text-sm tabular-nums sm:text-base ${
             isYearEnd ? "text-[#F7C6DD]/55" : "text-white/55"
           }`}
         >
