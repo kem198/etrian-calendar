@@ -13,7 +13,8 @@ function pad2(value: number): string {
 }
 
 function PeriodIcon({ period }: { period: GameTimePeriod }) {
-  const className = "h-[18px] w-[18px] shrink-0 md:h-5 md:w-5";
+  const className =
+    "h-[15px] w-[15px] shrink-0 sm:h-[18px] sm:w-[18px] md:h-5 md:w-5";
   switch (period) {
     case "morning":
       return (
@@ -73,7 +74,7 @@ export function Clock() {
     return (
       <header
         aria-hidden="true"
-        className="etrian-status-panel min-h-[6.3623046875rem] sm:min-h-[7.453125rem] md:min-h-[8.875rem]"
+        className="etrian-status-panel min-h-[6.0498046875rem] sm:min-h-[7.078125rem] md:min-h-[8.625rem]"
       />
     );
   }
@@ -105,10 +106,10 @@ export function Clock() {
           <span aria-hidden="true" className="flex items-center gap-1.5">
             <PeriodIcon period={gameTime.period} />
             <span className="inline-flex items-start gap-[3px] leading-none text-white">
-              <span className="mt-[1px] text-[10px] leading-none font-semibold md:text-[11px]">
+              <span className="mt-[1px] text-[9px] leading-none font-semibold sm:text-[10px] md:text-[11px]">
                 {gameTime.amPm}
               </span>
-              <span className="text-lg leading-none font-bold tabular-nums md:text-xl">
+              <span className="text-[15px] leading-none font-bold tabular-nums sm:text-lg md:text-xl">
                 {pad2(gameTime.hour)}
                 <span className={isColonVisible ? undefined : "opacity-0"}>
                   :
@@ -119,7 +120,7 @@ export function Clock() {
           </span>
         </p>
         <p
-          className={`text-sm tabular-nums sm:text-base ${
+          className={`text-sm leading-none tabular-nums sm:text-base ${
             isYearEnd ? "text-[#F7C6DD]/55" : "text-white/55"
           }`}
         >
