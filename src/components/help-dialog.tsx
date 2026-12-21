@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
+import { CircleHelp, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { etrianMonthColorClass, etrianMonthDefinitions } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
@@ -58,7 +58,8 @@ function HelpSection({
 export function HelpDialog() {
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="cursor-pointer rounded-full px-3 py-2 text-sm text-sky-950/70 underline-offset-4 outline-none hover:text-sky-950 hover:underline focus-visible:ring-3 focus-visible:ring-sky-600/40">
+      <Dialog.Trigger className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-sm text-sky-950/70 underline-offset-4 outline-none hover:text-sky-950 hover:underline focus-visible:ring-3 focus-visible:ring-sky-600/40">
+        <CircleHelp aria-hidden="true" className="size-4" />
         ヘルプ
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -267,13 +268,13 @@ export function HelpDialog() {
                   表示は端末の日時をもとにしており、暦の対応の正確さを保証するものではありません。本サービスの利用による損害について、責任を負いません。
                 </li>
               </ul>
-              <div className="border-t border-sky-100 pt-4">
+              <div className="border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
                 <p>アプリが気に入ったら、応援いただけると励みになります。</p>
-                <ul className="mt-2 list-disc space-y-1 pl-5">
+                <ul className="mt-1.5 list-disc space-y-1 pl-5">
                   <li>「いいねを送る (準備中)」</li>
                   <li>
                     <a
-                      className={linkClass}
+                      className="text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-slate-700"
                       href="https://github.com/kem198/etrian-calendar"
                       target="_blank"
                       rel="noreferrer"
