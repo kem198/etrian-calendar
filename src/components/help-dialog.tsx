@@ -273,7 +273,16 @@ export function HelpDialog() {
               <div className="border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
                 <p>アプリが気に入ったら、応援いただけると励みになります。</p>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5">
-                  <li>「いいねを送る (準備中)」</li>
+                  <li>
+                    <a
+                      className="text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-slate-700"
+                      href="https://ofuse.me/kem198"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      OFUSE で応援する
+                    </a>
+                  </li>
                   <li>
                     <a
                       className="text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-slate-700"
