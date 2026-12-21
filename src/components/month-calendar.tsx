@@ -253,7 +253,7 @@ function CalendarCellView({
     <div
       aria-current={isToday ? "date" : undefined}
       className={cn(
-        "relative flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-md py-1.5",
+        "relative flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-md py-1.5 md:h-[72px]",
         // 今日セルは月の薄いホバー地で強調が上書きされないよう、ホバーも強調色の濃い方にする
         !isToday && cell.hoverBackgroundClass,
         // 今日の強調は淡い地色と太字だけにし、枠や影や下バーは付けない。
@@ -269,7 +269,7 @@ function CalendarCellView({
           cell.primaryColorClass,
           // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
           cell.primaryLabel.length > 2 &&
-            "text-[12px] leading-tight whitespace-nowrap",
+            "text-[12px] leading-tight whitespace-nowrap md:text-[13px]",
         )}
       >
         {cell.primaryLabel}
@@ -277,7 +277,7 @@ function CalendarCellView({
       {cell.secondaryLines ? (
         <span
           className={cn(
-            "flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight",
+            "flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight md:min-h-[28px] md:text-[11px]",
             cell.secondaryColorClass ?? "text-muted-foreground",
           )}
         >
@@ -302,7 +302,7 @@ function CalendarCellView({
       ) : (
         <span
           className={cn(
-            "flex min-h-[25px] items-center text-[10px] leading-tight whitespace-nowrap",
+            "flex min-h-[25px] items-center text-[10px] leading-tight whitespace-nowrap md:min-h-[28px] md:text-[11px]",
             cell.secondaryColorClass ?? "text-muted-foreground",
           )}
         >
@@ -368,11 +368,11 @@ function MonthGrid({
   ];
   // セル間に隙間を置き、ホバー地と今日の強調地が隣同士でくっついて見えないようにする
   return (
-    <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[15px]">
+    <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[15px] md:gap-1.5 md:text-base">
       {WEEKDAYS.map((weekday) => (
         <div
           key={weekday}
-          className="pt-1 pb-2.5 text-xs text-muted-foreground"
+          className="pt-1 pb-2.5 text-xs text-muted-foreground md:text-[13px]"
         >
           {weekday}
         </div>
@@ -418,7 +418,7 @@ function MonthHeading({
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
-      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-[14px] text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:pb-[11px] sm:text-[22px]"
+      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-[14px] text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:pb-[11px] sm:text-[22px] md:h-[48px] md:pb-[12px] md:text-[24px]"
     >
       {basis === "etrian" ? (
         <>
@@ -607,7 +607,7 @@ export function MonthCalendar() {
     <section
       aria-label="月カレンダー"
       className={cn(
-        "w-full border-t-4 bg-card px-2 py-4 sm:px-4 sm:py-5",
+        "w-full border-t-4 bg-card px-2 py-4 sm:px-4 sm:py-5 md:px-6 md:py-6",
         isYearEndToday ? "border-[#A8436F]" : "border-sky-200",
       )}
     >
