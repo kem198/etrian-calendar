@@ -293,6 +293,16 @@ export function HelpDialog() {
                     SQ 用語辞典「世界樹世界の暦 (設定)」
                   </a>
                 </li>
+                <li>
+                  <a
+                    className={linkClass}
+                    href="https://www.kadokawa.co.jp/product/301302003107/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    『世界樹の迷宮IV 伝承の巨神 公式マスターズガイド』
+                  </a>
+                </li>
               </ul>
             </HelpSection>
 
