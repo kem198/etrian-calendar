@@ -14,7 +14,8 @@ const HELP_SECTIONS = [
   { id: "help-about", title: "このアプリは何？" },
   { id: "help-calendar", title: "世界樹歴について" },
   { id: "help-privacy", title: "情報の取り扱いについて" },
-  { id: "help-credits", title: "権利表記・参考文献" },
+  { id: "help-inspiration", title: "インスピレーション元" },
+  { id: "help-references", title: "参考文献" },
   { id: "help-terms", title: "利用規約" },
 ] as const;
 
@@ -103,7 +104,7 @@ export function HelpDialog() {
             <HelpSection id="help-about" title="このアプリは何？">
               <p>
                 『世界樹の迷宮』シリーズの暦 (以下、世界樹歴)
-                を、太陽暦と並べた月カレンダーで見るためのアプリです。
+                と太陽暦を相互に確認できるウェブアプリです。月カレンダーは、太陽暦基準と世界樹歴基準を切り替えられます。
               </p>
             </HelpSection>
 
@@ -192,73 +193,70 @@ export function HelpDialog() {
               </p>
             </HelpSection>
 
-            <HelpSection id="help-credits" title="権利表記・参考文献">
-              <div>
-                <h4 className="font-bold text-sky-800">インスピレーション元</h4>
-                <ul className="mt-1.5 list-disc space-y-1 pl-5">
-                  <li>
-                    <a
-                      className={linkClass}
-                      href="https://sq-atlus.jp/"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      『世界樹の迷宮』シリーズ
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      className={linkClass}
-                      href="https://gsv.xii.jp/tools/sqc/"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      太陽暦→世界樹暦
-                    </a>
-                  </li>
-                </ul>
-              </div>
+            <HelpSection id="help-inspiration" title="インスピレーション元">
               <p>
-                本アプリは上記からインスピレーションを受けて作成した非公式のファンアプリです。
+                本アプリは、以下の作品と先行アプリからインスピレーションを受けて作成した非公式のファンアプリです。
               </p>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                <li>
+                  <a
+                    className={linkClass}
+                    href="https://sq-atlus.jp/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    『世界樹の迷宮』シリーズ
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className={linkClass}
+                    href="https://gsv.xii.jp/tools/sqc/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    太陽暦→世界樹暦
+                  </a>
+                </li>
+              </ul>
               <p>
                 各権利者から権利に関する申し出があり、合意に至らなかった場合は、速やかに公開を取り下げます。
               </p>
-              <div>
-                <h4 className="font-bold text-sky-800">参考文献</h4>
-                <ul className="mt-1.5 list-disc space-y-1 pl-5">
-                  <li>
-                    <a
-                      className={linkClass}
-                      href="https://etrian.fandom.com/wiki/Time"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Etrian Odyssey Wiki「Time」
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      className={linkClass}
-                      href="https://dic.pixiv.net/a/世界樹暦"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      ピクシブ百科事典「世界樹暦」
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      className={linkClass}
-                      href="https://w.atwiki.jp/yougosq/pages/1305.html"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      SQ 用語辞典「世界樹世界の暦 (設定)」
-                    </a>
-                  </li>
-                </ul>
-              </div>
+            </HelpSection>
+
+            <HelpSection id="help-references" title="参考文献">
+              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                <li>
+                  <a
+                    className={linkClass}
+                    href="https://etrian.fandom.com/wiki/Time"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Etrian Odyssey Wiki「Time」
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className={linkClass}
+                    href="https://dic.pixiv.net/a/世界樹暦"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    ピクシブ百科事典「世界樹暦」
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className={linkClass}
+                    href="https://w.atwiki.jp/yougosq/pages/1305.html"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    SQ 用語辞典「世界樹世界の暦 (設定)」
+                  </a>
+                </li>
+              </ul>
             </HelpSection>
 
             <HelpSection id="help-terms" title="利用規約">
