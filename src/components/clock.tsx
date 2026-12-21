@@ -92,7 +92,7 @@ export function Clock() {
   const clockColorClass = isYearEnd ? "text-[#F7C6DD]" : "text-[#88DAED]";
   return (
     <header
-      className={`etrian-status-panel flex flex-col items-center px-4 py-4 md:py-6 text-center text-white ${
+      className={`etrian-status-panel flex flex-col items-center p-4 md:p-6 text-center text-white ${
         isYearEnd ? "etrian-status-panel-year-end" : ""
       }`}
     >
