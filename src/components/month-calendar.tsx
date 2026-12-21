@@ -565,7 +565,7 @@ export function MonthCalendar() {
     return (
       <div
         aria-hidden="true"
-        className="min-h-[35.5rem] w-full border-t-4 border-sky-200 bg-card"
+        className="min-h-[35.5rem] w-full border-t-4 border-sky-200 bg-card md:min-h-[42rem]"
       />
     );
   }
