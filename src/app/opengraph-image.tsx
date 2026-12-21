@@ -63,7 +63,7 @@ export default function Image() {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 36,
+          gap: 20,
         }}
       >
         <svg
