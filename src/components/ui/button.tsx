@@ -41,7 +41,7 @@ const buttonVariants = cva(
 );
 
 /**
- * shadcn/ui のボタン。
+ * `shadcn/ui` のボタン。
  *
  * - `variant` と `size` で見た目を切り替える。
  *
