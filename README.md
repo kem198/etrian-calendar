@@ -26,7 +26,7 @@
 git clone https://github.com/kem198/etrian-calendar.git
 cd etrian-calendar
 npm ci
-npx playwright install chromium # E2E 用、初回のみ
+npx playwright install chromium
 ```
 
 ### 検証
