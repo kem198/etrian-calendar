@@ -224,9 +224,8 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-privacy" title="情報の取り扱い">
-              <p>選択している表示方法のみがお使いのブラウザに保存されます。</p>
               <p>
-                アクセス解析や利用状況の追跡は行っておらず、外部サービスへ送信・保存することもありません。
+                選択している表示方法のみがお使いのブラウザに保存され、外部へ送信されることはありません。
               </p>
             </HelpSection>
 
