@@ -27,6 +27,7 @@ const ETRIAN_MONTHS = [
     month: 1,
     name: "皇帝ノ月",
     reading: "こうてい",
+    englishName: "Emperor",
     colorClass: "text-[#318078]",
     barClass: "bg-[#318078]",
     hoverBackgroundClass: "hover:bg-[#6FD2C8]/15",
@@ -35,6 +36,7 @@ const ETRIAN_MONTHS = [
     month: 2,
     name: "笛鼠ノ月",
     reading: "ふえねずみ",
+    englishName: "Dormouse",
     colorClass: "text-[#398160]",
     barClass: "bg-[#398160]",
     hoverBackgroundClass: "hover:bg-[#80D8AF]/15",
@@ -43,6 +45,7 @@ const ETRIAN_MONTHS = [
     month: 3,
     name: "天牛ノ月",
     reading: "てんぎゅう",
+    englishName: "Taurus",
     colorClass: "text-[#368355]",
     barClass: "bg-[#368355]",
     hoverBackgroundClass: "hover:bg-[#89F3B4]/15",
@@ -51,6 +54,7 @@ const ETRIAN_MONTHS = [
     month: 4,
     name: "王虎ノ月",
     reading: "おうこ",
+    englishName: "Tiger",
     colorClass: "text-[#38834E]",
     barClass: "bg-[#38834E]",
     hoverBackgroundClass: "hover:bg-[#90F8AF]/15",
@@ -59,6 +63,7 @@ const ETRIAN_MONTHS = [
     month: 5,
     name: "素兎ノ月",
     reading: "すうさぎ",
+    englishName: "Lapin",
     colorClass: "text-[#49811C]",
     barClass: "bg-[#49811C]",
     hoverBackgroundClass: "hover:bg-[#9AEC57]/15",
@@ -67,6 +72,7 @@ const ETRIAN_MONTHS = [
     month: 6,
     name: "虹竜ノ月",
     reading: "にじりゅう",
+    englishName: "Uroboros",
     colorClass: "text-[#41811C]",
     barClass: "bg-[#41811C]",
     hoverBackgroundClass: "hover:bg-[#8AE755]/15",
@@ -75,6 +81,7 @@ const ETRIAN_MONTHS = [
     month: 7,
     name: "白蛇ノ月",
     reading: "しろへび",
+    englishName: "Serpent",
     colorClass: "text-[#4D801C]",
     barClass: "bg-[#4D801C]",
     hoverBackgroundClass: "hover:bg-[#A0EB57]/15",
@@ -83,6 +90,7 @@ const ETRIAN_MONTHS = [
     month: 8,
     name: "風馬ノ月",
     reading: "ふうま",
+    englishName: "Stallion",
     colorClass: "text-[#976C12]",
     barClass: "bg-[#976C12]",
     hoverBackgroundClass: "hover:bg-[#F3B942]/15",
@@ -91,6 +99,7 @@ const ETRIAN_MONTHS = [
     month: 9,
     name: "金羊ノ月",
     reading: "きんよう",
+    englishName: "Aries",
     colorClass: "text-[#946D15]",
     barClass: "bg-[#946D15]",
     hoverBackgroundClass: "hover:bg-[#E1B042]/15",
@@ -99,6 +108,7 @@ const ETRIAN_MONTHS = [
     month: 10,
     name: "飛猴ノ月",
     reading: "ひろう",
+    englishName: "Capuchin",
     colorClass: "text-[#927119]",
     barClass: "bg-[#927119]",
     hoverBackgroundClass: "hover:bg-[#DFB547]/15",
@@ -107,6 +117,7 @@ const ETRIAN_MONTHS = [
     month: 11,
     name: "火鳥ノ月",
     reading: "かちょう",
+    englishName: "Phoenix",
     colorClass: "text-[#3B7C92]",
     barClass: "bg-[#3B7C92]",
     hoverBackgroundClass: "hover:bg-[#87D8F3]/15",
@@ -115,6 +126,7 @@ const ETRIAN_MONTHS = [
     month: 12,
     name: "戌神ノ月",
     reading: "いぬがみ",
+    englishName: "Demiurge",
     colorClass: "text-[#3A7B8D]",
     barClass: "bg-[#3A7B8D]",
     hoverBackgroundClass: "hover:bg-[#88DCF3]/15",
@@ -123,6 +135,7 @@ const ETRIAN_MONTHS = [
     month: 13,
     name: "怒猪ノ月",
     reading: "どちょ",
+    englishName: "Khrysaor",
     colorClass: "text-[#3B7D8C]",
     barClass: "bg-[#3B7D8C]",
     hoverBackgroundClass: "hover:bg-[#88DAED]/15",
@@ -131,6 +144,7 @@ const ETRIAN_MONTHS = [
     month: "year-end",
     name: "鬼乎ノ日",
     reading: "ものか",
+    englishName: "Summoner",
     colorClass: "text-[#A8436F]",
     barClass: "bg-[#A8436F]",
     hoverBackgroundClass: "hover:bg-[#A8436F]/12",
@@ -139,6 +153,7 @@ const ETRIAN_MONTHS = [
   month: EtrianMonth;
   name: string;
   reading: string;
+  englishName: string;
   colorClass: string;
   barClass: string;
   hoverBackgroundClass: string;
@@ -429,6 +444,34 @@ export function moveAnchorByMonth(
  */
 export function etrianMonthReading(month: EtrianMonth): string {
   return etrianMonthEntry(month).reading;
+}
+
+export type EtrianMonthDefinition = {
+  month: EtrianMonth;
+  name: string;
+  reading: string;
+  englishName: string;
+  days: number;
+};
+
+// 静的な定義なので一度だけ作り、再描画のたびに作り直さない
+const ETRIAN_MONTH_DEFINITIONS: readonly EtrianMonthDefinition[] =
+  ETRIAN_MONTHS.map((entry) => ({
+    month: entry.month,
+    name: entry.name,
+    reading: entry.reading,
+    englishName: entry.englishName,
+    days: entry.month === "year-end" ? 1 : 28,
+  }));
+
+/**
+ * 世界樹歴の月と鬼乎ノ日の定義を順に返す。「このアプリについて」の月表で使う。
+ * 名前・読み・英名の正本を暦の定義に置き、表示側で写さない。
+ *
+ * @returns 皇帝ノ月から鬼乎ノ日までの定義
+ */
+export function etrianMonthDefinitions(): readonly EtrianMonthDefinition[] {
+  return ETRIAN_MONTH_DEFINITIONS;
 }
 
 /**
