@@ -42,10 +42,12 @@ npm run e2e
 ### 起動
 
 ```shell
-npm run dev # 開発用サーバ
+# 開発用サーバ
+npm run dev
 
+# 本番用サーバ
 npm run build
-npm run start # 本番用サーバ
+npm run start
 ```
 
 ## 使用技術
