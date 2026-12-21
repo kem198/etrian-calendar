@@ -70,12 +70,14 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## レビュー体制
 
-- AI レビューは gemini-code-assist。PR 作成時に自動で付く。gemini-code-assist が利用制限に達してレビューや返信が得られない場合は、Muse へレビューを依頼する。依頼はコネクタ専用ツール request_copilot_review を使う (reviewers 指定では付かなかった実績がある)。
-- Muse のスレッドに返信しても Copilot には見えず返事は来ないため、指摘は適用するか、理由を書いて Resolve 待ちにする。再レビュー依頼はコード変更が実質的な時だけ出す。
-- レビューに対する再レビュー依頼、質問、回答は assistant 自身で行う。再レビュー依頼はコード変更が実質的な時だけ出し、文言修正やテスト書き換えのみでは出さない。再レビュー時は重複スレッドが立つため、全スレッドの未返信確認まで行う。
+- AI レビューは gemini-code-assist を主とする。PR 作成時に自動で付く。
+- gemini-code-assist が利用制限に達してレビューや返信が得られない場合は、AI エージェントが GitHub Copilot code review へレビューを依頼する。依頼は専用ツール request_copilot_review を使う (reviewers 指定では付かなかった実績がある)。
+- GitHub Copilot code review のスレッドに返信しても返事は来ないため、指摘は適用するか、理由を書いて Resolve 待ちにする。
+- gemini-code-assist と GitHub Copilot code review のどちらも使えない場合は、CI の結果と AI エージェント自身の確認で進め、レビュー無しでマージするかどうかはユーザーが判断する。
+- レビューに対する再レビュー依頼、質問、回答は AI エージェント自身で行う。再レビュー依頼はコード変更が実質的な時だけ出し、文言修正やテスト書き換えのみでは出さない。再レビュー時は重複スレッドが立つため、全スレッドの未返信確認まで行う。
 - レビュースレッドで返信をもらうには @gemini-code-assist のメンションが必要。メインコメントでは /gemini review 等のコマンドを使う。
 - 指摘は妥当性を検証してから対応する。前提が古い指摘には、必要に応じて公式根拠 URL を添えて反論する。リンクが散らばる場合はリスト形式にしてよい。
-- 合意したレビュースレッドの Resolve は assistant が行わず、議論の URL を渡してユーザーが確認して閉じる。
+- 合意したレビュースレッドの Resolve は AI エージェントが行わず、議論の URL を渡してユーザーが確認して閉じる。
 
 ## 完了時
 
