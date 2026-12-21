@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Info, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { etrianMonthColorClass, etrianMonthDefinitions } from "@/lib/calendar";
+import { CHANGELOG } from "@/lib/changelog";
 import { cn } from "@/lib/utils";
 
 const linkClass =
@@ -17,6 +18,7 @@ const HELP_SECTIONS = [
   { id: "help-inspiration", title: "インスピレーション元" },
   { id: "help-references", title: "参考文献" },
   { id: "help-terms", title: "利用規約" },
+  { id: "help-changelog", title: "更新履歴" },
 ] as const;
 
 /**
@@ -46,6 +48,36 @@ function HelpSection({
         {children}
       </div>
     </section>
+  );
+}
+
+/**
+ * 更新履歴の 1 版分の表示。
+ *
+ * @param props - 版の情報
+ * @param props.release - バージョン、日付、変更点
+ * @returns 版の表示要素
+ */
+function ChangelogRelease({
+  release,
+}: {
+  release: (typeof CHANGELOG)[number];
+}) {
+  return (
+    <div>
+      <div className="font-mono">
+        {release.version}
+        <span className="text-slate-500">
+          {" | "}
+          {release.date}
+        </span>
+      </div>
+      <ul className="mt-1.5 list-disc space-y-1.5 pl-5">
+        {release.changes.map((change) => (
+          <li key={change}>{change}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -270,23 +302,43 @@ export function HelpDialog() {
                   表示は端末の日時をもとにしており、暦の対応の正確さを保証するものではありません。本サービスの利用による損害について、責任を負いません。
                 </li>
               </ul>
-              <div className="border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
-                <p>アプリが気に入ったら、応援いただけると励みになります。</p>
-                <ul className="mt-1.5 list-disc space-y-1 pl-5">
-                  <li>「いいねを送る (準備中)」</li>
-                  <li>
-                    <a
-                      className="text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-slate-700"
-                      href="https://github.com/kem198/etrian-calendar"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      GitHub
-                    </a>
-                  </li>
-                </ul>
-              </div>
             </HelpSection>
+
+            <HelpSection id="help-changelog" title="更新履歴">
+              <ChangelogRelease release={CHANGELOG[0]} />
+              {CHANGELOG.length > 1 && (
+                <details className="group">
+                  <summary className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 hover:text-sky-950 hover:decoration-sky-600">
+                    以前の更新履歴
+                  </summary>
+                  <div className="mt-4 flex flex-col gap-4">
+                    {CHANGELOG.slice(1).map((release) => (
+                      <ChangelogRelease
+                        key={release.version}
+                        release={release}
+                      />
+                    ))}
+                  </div>
+                </details>
+              )}
+            </HelpSection>
+
+            <div className="mt-6 border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
+              <p>アプリが気に入ったら、応援いただけると励みになります。</p>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                <li>いいねを送る (準備中)</li>
+                <li>
+                  <a
+                    className="text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-slate-700"
+                    href="https://github.com/kem198/etrian-calendar"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    GitHub
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

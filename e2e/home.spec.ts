@@ -1260,7 +1260,7 @@ test.describe("このアプリについて", () => {
     });
 
     // Then
-    await test.step("期待: 確定した節と月表、鬼乎ノ日の説明、リンクが表示される", async () => {
+    await test.step("期待: 確定した節の見出しとリンクが表示される", async () => {
       const dialog = page.getByRole("dialog", { name: "このアプリについて" });
       await expect(dialog).toBeVisible();
       for (const heading of [
@@ -1272,26 +1272,15 @@ test.describe("このアプリについて", () => {
         "インスピレーション元",
         "参考文献",
         "利用規約",
+        "更新履歴",
       ]) {
         await expect(
           dialog.getByRole("heading", { name: heading }),
         ).toBeVisible();
       }
       await expect(
-        dialog.getByRole("row", { name: "皇帝ノ月 こうてい Emperor 28 日" }),
-      ).toBeVisible();
-      await expect(
-        dialog.getByRole("row", { name: "鬼乎ノ日 ものか Summoner 1 日" }),
-      ).toBeVisible();
-      await expect(
-        dialog.getByText(
-          "鬼乎ノ日は、どの月にも属さない大晦日の特別な日です。当日は、カレンダーが特別な色で表示されます。",
-        ),
-      ).toBeVisible();
-      await expect(
         dialog.getByRole("link", { name: "GitHub" }),
       ).toHaveAttribute("href", "https://github.com/kem198/etrian-calendar");
-      await expect(dialog.getByText("いいねを送る (準備中)")).toBeVisible();
       // カレンダーの切り替え UI がモーダルの上に透けて出ない
       const isDialogOnTop = await dialog.evaluate((element) => {
         const rect = element.getBoundingClientRect();
