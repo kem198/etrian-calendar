@@ -4,7 +4,7 @@
 
 ## 公開 URL
 
-- <https://etrian-calendar.kem198.net> (準備中)
+- <https://etrian-calendar.kem198.net>
 
 ## 主な機能
 
