@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import { useEffect, useState } from "react";
 import { EtrianMonthName } from "@/components/etrian-month-name";
 import { formatEtrianDate, solarToEtrian } from "@/lib/calendar";
@@ -12,48 +12,19 @@ function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-/**
- * 朝と夕方を表す、地平線と半円のアイコン。
- *
- * - Lucide の `Sunrise` / `Sunset` から矢印を除いた形で、Lucide に無いため自前で持つ。
- * - 朝と夕方の区別は色で行い、呼び出し側が文字色で指定する。
- *
- * @param props アイコンの見た目
- * @param props.className 大きさと色のクラス
- * @returns アイコンの表示要素
- */
-function HorizonIcon({ className }: { className: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M12 9V3" />
-      <path d="m4.93 10.93 1.41 1.41" />
-      <path d="M2 18h2" />
-      <path d="M20 18h2" />
-      <path d="M19.07 10.93l-1.41 1.41" />
-      <path d="M22 22H2" />
-      <path d="M16 18a4 4 0 0 0-8 0" />
-    </svg>
-  );
-}
-
 function PeriodIcon({ period }: { period: GameTimePeriod }) {
   const className = "mt-px h-[18px] w-[18px] shrink-0 md:h-5 md:w-5";
   switch (period) {
     case "morning":
-      return <HorizonIcon className={`${className} text-[#FFE29A]`} />;
+      return (
+        <Sunrise aria-hidden="true" className={`${className} text-[#FFE29A]`} />
+      );
     case "daytime":
       return <Sun aria-hidden="true" className={`${className} text-white`} />;
     case "evening":
-      return <HorizonIcon className={`${className} text-[#FFB37A]`} />;
+      return (
+        <Sunset aria-hidden="true" className={`${className} text-[#FFB37A]`} />
+      );
     case "night":
       return <Moon aria-hidden="true" className={`${className} text-white`} />;
   }
