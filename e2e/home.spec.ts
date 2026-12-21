@@ -15,11 +15,14 @@ test.describe("ページの表示", () => {
     });
 
     // Then
-    await test.step("期待: 太陽暦の日時と世界樹歴が表示される", async () => {
+    await test.step("期待: 太陽暦の日付と世界樹歴が表示される", async () => {
       await expect(page.getByText("12 月 19 日 (土)")).toBeVisible();
-      await expect(page.getByText("16:49")).toBeVisible();
-      // 16:49 は夕方で、ゲーム内時間は午後 4 時になる
-      await expect(page.getByText("ゲーム内時間 午後 4 時")).toBeAttached();
+      // 時刻は右上の太陽暦側には出さず、左上のゲーム内時間へ分まで含める
+      await expect(page.getByText("16:49")).toHaveCount(0);
+      // 16:49 は夕方で、ゲーム内時間は午後 4 時 49 分になる
+      await expect(
+        page.getByText("ゲーム内時間 午後 4 時 49 分"),
+      ).toBeAttached();
       // 時計の世界樹歴はルビ付き表示のため、読みは sr-only テキストで保つ
       await expect(
         page.getByText("怒猪ノ月 17 日", { exact: true }).first(),

@@ -62,7 +62,7 @@ function PeriodIcon({ period }: { period: GameTimePeriod }) {
 /**
  * 現在の太陽暦日時と世界樹歴を表示する時計。
  *
- * - 左上に時間帯アイコンとゲーム内時間、右上に太陽暦の日時、中央に世界樹歴を置く。
+ * - 左上に時間帯アイコンとゲーム内時間 (時と分)、右上に太陽暦の日付、中央に世界樹歴を置く。
  * - コロンは 1 秒ごとに点滅する。
  * - 上部パネルごと持つ。
  * - 世界樹歴の文字色は、通常月は怒猪ノ月の色で固定する。
@@ -102,7 +102,7 @@ export function Clock() {
     return (
       <header
         aria-hidden="true"
-        className="etrian-status-panel min-h-[7.0625rem] sm:min-h-[7.703125rem] md:min-h-[8.125rem]"
+        className="etrian-status-panel min-h-[7.0625rem] sm:min-h-[7.703125rem] md:min-h-[9.125rem]"
       />
     );
   }
@@ -120,7 +120,7 @@ export function Clock() {
   const clockColorClass = isYearEnd ? "text-[#F7C6DD]" : "text-[#88DAED]";
   return (
     <header
-      className={`etrian-status-panel flex flex-col items-center px-4 pt-4 pb-4 text-center text-white ${
+      className={`etrian-status-panel flex flex-col items-center px-4 py-4 md:py-6 text-center text-white ${
         isYearEnd ? "etrian-status-panel-year-end" : ""
       }`}
     >
@@ -129,7 +129,7 @@ export function Clock() {
         <p className="flex items-start gap-1.5">
           <span className="sr-only">
             ゲーム内時間 {gameTime.amPm === "am" ? "午前" : "午後"}{" "}
-            {gameTime.hour} 時
+            {gameTime.hour} 時 {now.getMinutes()} 分
           </span>
           <span aria-hidden="true" className="flex items-start gap-1.5">
             <PeriodIcon period={gameTime.period} />
@@ -139,6 +139,10 @@ export function Clock() {
               </span>
               <span className="text-lg font-bold tabular-nums md:text-xl">
                 {pad2(gameTime.hour)}
+                <span className={isColonVisible ? undefined : "opacity-0"}>
+                  :
+                </span>
+                {pad2(now.getMinutes())}
               </span>
             </span>
           </span>
@@ -151,11 +155,6 @@ export function Clock() {
           <span>
             {now.getMonth() + 1} 月 {now.getDate()} 日 ({WEEKDAYS[now.getDay()]}
             )
-          </span>
-          <span className="ml-[10px]">
-            {pad2(now.getHours())}
-            <span className={isColonVisible ? undefined : "opacity-0"}>:</span>
-            {pad2(now.getMinutes())}
           </span>
         </p>
       </div>
