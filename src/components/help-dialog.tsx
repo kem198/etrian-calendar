@@ -172,6 +172,9 @@ export function HelpDialog() {
               <div className="pt-2">
                 <h4 className="font-bold text-sky-800">閏年の扱い</h4>
                 <p className="mt-1.5">
+                  閏年の扱いは、本アプリの仕様として次のように定めています。
+                </p>
+                <p className="mt-3">
                   閏年の 2 月 29 日は、2 月 28 日と同じ「天牛ノ月 3
                   日」として扱います。
                 </p>
