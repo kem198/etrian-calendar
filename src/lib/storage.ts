@@ -6,8 +6,8 @@ export const SETTINGS_STORAGE_KEY = "etrian-calendar:settings:v1";
 export type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
 
 /**
- * 表示基準の設定を読み込む (§8 保存)。設定が無い場合や壊れている場合は
- * 復旧画面を出さず、初期値の太陽暦基準を返す。
+ * 表示基準の設定を読み込む (§5 保存)。設定が無い場合や壊れている場合は
+ * 初期値の太陽暦基準を返す。
  *
  * @param storage - 保存先
  * @returns 表示基準
@@ -34,7 +34,7 @@ export function loadCalendarBasis(storage: KeyValueStorage): CalendarBasis {
 }
 
 /**
- * 表示基準を保存する (§8 保存)。
+ * 表示基準を保存する (§5 保存)。
  *
  * @param storage - 保存先
  * @param basis - 保存する表示基準
