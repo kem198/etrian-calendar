@@ -26,8 +26,25 @@ export default function Icon() {
       }}
     >
       <svg width="168" height="168" viewBox="0 0 64 64">
+        <defs>
+          <linearGradient
+            id="frame-blue"
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            y1="7"
+            x2="0"
+            y2="57"
+          >
+            <stop offset="0" stopColor="#0d5a94" />
+            <stop offset="0.48" stopColor="#07406e" />
+            <stop offset="1" stopColor="#032f56" />
+          </linearGradient>
+        </defs>
         <rect x="5" y="7" width="54" height="50" rx="7" fill="#ffffff" />
-        <path d="M5 14a7 7 0 0 1 7-7h40a7 7 0 0 1 7 7v6H5Z" fill="#0A2348" />
+        <path
+          d="M5 14a7 7 0 0 1 7-7h40a7 7 0 0 1 7 7v6H5Z"
+          fill="url(#frame-blue)"
+        />
         <g
           transform="translate(17 24) scale(1.25)"
           fill="none"
@@ -47,7 +64,7 @@ export default function Icon() {
           height="50"
           rx="7"
           fill="none"
-          stroke="#0A2348"
+          stroke="url(#frame-blue)"
           strokeWidth="5"
         />
       </svg>
