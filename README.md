@@ -1,6 +1,6 @@
 # 冒険者の暦
 
-世界樹の迷宮シリーズの暦と太陽暦を相互に確認して遊べるウェブアプリです。現在は開発中です。設定値はブラウザの [localStorage](https://developer.mozilla.org/ja/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API) にのみ保存し、サーバーへは送信しません。
+世界樹の迷宮シリーズの暦と太陽暦を相互に確認できるウェブアプリです。
 
 ## 公開 URL
 
@@ -19,11 +19,6 @@
 ### 必須
 
 - [Node.js](https://nodejs.org/ja) v24.x.x 以上
-
-### 推奨
-
-- [Volta](https://volta.sh/)
-- Unix 系 OS (WSL / Linux / macOS)
 
 ### 環境構築
 
