@@ -12,6 +12,9 @@ const notoSansJP = Noto_Sans_JP({
 export const metadata: Metadata = {
   title: "冒険者の暦",
   description: "今日は何ノ月？",
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 /**
