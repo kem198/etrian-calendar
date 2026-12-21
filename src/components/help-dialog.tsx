@@ -208,7 +208,7 @@ export function HelpDialog() {
               <div className="pt-2">
                 <h4 className="font-bold text-sky-800">閏年の扱い</h4>
                 <p className="mt-1.5">
-                  閏年の扱いは、本アプリの仕様として次のように定めています。
+                  本アプリでは、閏年を次の仕様として定めています。これは非公式の解釈です。
                 </p>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5">
                   <li>
