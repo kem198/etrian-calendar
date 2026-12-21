@@ -109,11 +109,12 @@ export function HelpDialog() {
 
             <HelpSection id="help-calendar" title="世界樹歴について">
               <p>
-                1 年は 28 日ずつの 13 か月と、年末日の鬼乎ノ日で構成されます。
+                世界樹歴は、1 年 365 日を「28 日 × 13 か月」と大晦日の 1
+                日で区切る暦です。
               </p>
               <p>
-                太陽暦の 1 月 1 日が皇帝ノ月 1 日に対応し、12 月 31
-                日が鬼乎ノ日です。
+                太陽暦の 1 月 1 日が皇帝ノ月 1 日に、大晦日の 12 月 31
+                日が鬼乎ノ日に対応します。
               </p>
               <table className="w-full border-collapse text-left text-[13px]">
                 <thead>
@@ -164,9 +165,8 @@ export function HelpDialog() {
               <div className="pt-2">
                 <h4 className="font-bold text-sky-800">鬼乎ノ日の扱い</h4>
                 <p className="mt-1.5">
-                  鬼乎ノ日は、どの月にも属さない年末の 1
-                  日です。太陽暦の大晦日、12 月 31
-                  日に対応します。当日は、カレンダーが特別な色で表示されます。
+                  鬼乎ノ日は、どの月にも属さないため、月カレンダーでは 1
+                  日だけのページとして表示されます。当日は、カレンダーが特別な色で表示されます。
                 </p>
               </div>
               <div className="pt-2">
