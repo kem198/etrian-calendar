@@ -1243,3 +1243,92 @@ test.describe("あしらいと配置", () => {
     });
   });
 });
+
+test.describe("ヘルプ", () => {
+  test("トップページを開いているとき、ヘルプを開くと、アプリと世界樹歴の説明がモーダルで表示され、閉じるとカレンダーに戻る", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-21 12:00 で、トップページを開いている", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 21, 12, 0, 0) });
+      await page.goto("/");
+    });
+
+    // When
+    await test.step("操作: ヘルプを開く", async () => {
+      await page.getByRole("button", { name: "ヘルプ" }).click();
+    });
+
+    // Then
+    await test.step("期待: 確定した節と月表、鬼乎ノ日の説明、リンクが表示される", async () => {
+      const dialog = page.getByRole("dialog", { name: "ヘルプ" });
+      await expect(dialog).toBeVisible();
+      for (const heading of [
+        "このアプリは何？",
+        "世界樹歴について",
+        "情報の取り扱いについて",
+        "権利表記・参考文献",
+        "利用規約",
+      ]) {
+        await expect(
+          dialog.getByRole("heading", { name: heading }),
+        ).toBeVisible();
+      }
+      await expect(
+        dialog.getByRole("row", { name: "皇帝ノ月 こうてい Emperor 28 日" }),
+      ).toBeVisible();
+      await expect(
+        dialog.getByRole("row", { name: "鬼乎ノ日 ものか Summoner 1 日" }),
+      ).toBeVisible();
+      await expect(
+        dialog.getByText(
+          "鬼乎ノ日は、どの月にも属さない年末の 1 日です。太陽暦の大晦日、12 月 31 日に対応します。当日は、カレンダーが特別な色で表示されます。",
+        ),
+      ).toBeVisible();
+      await expect(
+        dialog.getByRole("link", { name: "GitHub リポジトリ" }),
+      ).toHaveAttribute("href", "https://github.com/kem198/etrian-calendar");
+      await expect(dialog.getByText("いいねを送る (準備中)")).toBeVisible();
+      // カレンダーの切り替え UI がモーダルの上に透けて出ない
+      const isDialogOnTop = await dialog.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const topElement = document.elementFromPoint(
+          rect.x + rect.width / 2,
+          rect.y + rect.height / 2,
+        );
+        return topElement !== null && element.contains(topElement);
+      });
+      expect(isDialogOnTop).toBe(true);
+    });
+    await test.step("期待: 閉じるとモーダルが消えてカレンダーが見える", async () => {
+      const dialog = page.getByRole("dialog", { name: "ヘルプ" });
+      await dialog.getByRole("button", { name: "閉じる" }).click();
+      await expect(dialog).toBeHidden();
+      await expect(
+        page.getByRole("region", { name: "月カレンダー" }),
+      ).toBeVisible();
+    });
+  });
+
+  test("ヘルプを開いているとき、Escape キーを押すと、モーダルが閉じる", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: トップページでヘルプを開いている", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 21, 12, 0, 0) });
+      await page.goto("/");
+      await page.getByRole("button", { name: "ヘルプ" }).click();
+      await expect(page.getByRole("dialog", { name: "ヘルプ" })).toBeVisible();
+    });
+
+    // When
+    await test.step("操作: Escape キーを押す", async () => {
+      await page.keyboard.press("Escape");
+    });
+
+    // Then
+    await test.step("期待: モーダルが閉じる", async () => {
+      await expect(page.getByRole("dialog", { name: "ヘルプ" })).toBeHidden();
+    });
+  });
+});

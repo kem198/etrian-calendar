@@ -1,0 +1,251 @@
+"use client";
+
+import { Dialog } from "@base-ui/react/dialog";
+import { X } from "lucide-react";
+import type { ReactNode } from "react";
+import { etrianMonthColorClass, etrianMonthDefinitions } from "@/lib/calendar";
+import { cn } from "@/lib/utils";
+
+const linkClass =
+  "text-sky-800 underline decoration-sky-300 underline-offset-4 hover:text-sky-950 hover:decoration-sky-600";
+
+/**
+ * ヘルプ内の節。見出しと本文の間隔をそろえる。
+ *
+ * @param props - 見出しと本文
+ * @param props.title - 節の見出し
+ * @param props.children - 節の本文
+ * @returns 節の表示要素
+ */
+function HelpSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="mt-6 first:mt-0">
+      <h3 className="text-[15px] font-bold text-sky-950">{title}</h3>
+      <div className="mt-2 space-y-3 text-sm leading-relaxed text-slate-700">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * ヘルプを開くリンクと、確定済み文面を表示するモーダル。
+ * URL ルーティングは持たず、カレンダーの状態を保ったまま重ねて開く。
+ * フォーカスの閉じ込めと Escape での終了は Base UI の Dialog に任せる。
+ *
+ * @returns ヘルプの表示要素
+ */
+export function HelpDialog() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger className="cursor-pointer rounded-full px-3 py-2 text-sm text-sky-950/70 underline-offset-4 outline-none hover:text-sky-950 hover:underline focus-visible:ring-3 focus-visible:ring-sky-600/40">
+        ヘルプ
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-sky-950/50 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
+        <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-[0_18px_40px_rgba(3,47,86,0.28)] transition-[scale,opacity] duration-150 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
+          <div className="flex shrink-0 items-center justify-between border-b border-sky-100 px-5 py-3 sm:px-6">
+            <Dialog.Title className="text-lg font-bold text-sky-950">
+              ヘルプ
+            </Dialog.Title>
+            <Dialog.Close
+              aria-label="閉じる"
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full text-slate-600 outline-none hover:bg-sky-50 hover:text-sky-950 focus-visible:ring-3 focus-visible:ring-sky-600/40"
+            >
+              <X aria-hidden="true" className="size-5" />
+            </Dialog.Close>
+          </div>
+          <div className="overflow-y-auto px-5 py-5 sm:px-6">
+            <HelpSection title="このアプリは何？">
+              <p>
+                『世界樹の迷宮』シリーズの暦 (以下、世界樹歴)
+                を、太陽暦と並べた月カレンダーで見るためのアプリです。
+              </p>
+            </HelpSection>
+
+            <HelpSection title="世界樹歴について">
+              <p>
+                1 年は 28 日ずつの 13 か月と、年末日の鬼乎ノ日で構成されます。
+              </p>
+              <p>
+                太陽暦の 1 月 1 日が皇帝ノ月 1 日に対応し、12 月 31
+                日が鬼乎ノ日です。
+              </p>
+              <table className="w-full border-collapse text-left text-[13px]">
+                <thead>
+                  <tr className="border-b border-sky-200 text-slate-500">
+                    <th scope="col" className="py-1.5 pr-2 font-medium">
+                      名前
+                    </th>
+                    <th scope="col" className="py-1.5 pr-2 font-medium">
+                      読み
+                    </th>
+                    <th scope="col" className="py-1.5 pr-2 font-medium">
+                      英名
+                    </th>
+                    <th
+                      scope="col"
+                      className="py-1.5 text-right font-medium whitespace-nowrap"
+                    >
+                      日数
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {etrianMonthDefinitions().map((definition) => (
+                    <tr
+                      key={definition.month}
+                      className="border-b border-sky-100 last:border-b-0"
+                    >
+                      <th
+                        scope="row"
+                        className={cn(
+                          "py-1.5 pr-2 font-bold whitespace-nowrap",
+                          etrianMonthColorClass(definition.month),
+                        )}
+                      >
+                        {definition.name}
+                      </th>
+                      <td className="py-1.5 pr-2 whitespace-nowrap">
+                        {definition.reading}
+                      </td>
+                      <td className="py-1.5 pr-2">{definition.englishName}</td>
+                      <td className="py-1.5 text-right whitespace-nowrap">
+                        {definition.days} 日
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p>
+                鬼乎ノ日は、どの月にも属さない年末の 1
+                日です。太陽暦の大晦日、12 月 31
+                日に対応します。当日は、カレンダーが特別な色で表示されます。
+              </p>
+              <p>
+                閏年の 2 月 29 日は、2 月 28 日と同じ「天牛ノ月 3
+                日」として扱います。
+              </p>
+              <p>
+                翌 3 月 1 日は「天牛ノ月 4
+                日」となり、それ以降の日付の対応は通常年と変わりません。
+              </p>
+            </HelpSection>
+
+            <HelpSection title="情報の取り扱いについて">
+              <p>
+                表示方法の選択のみがお使いのブラウザに保存されます。
+                <br />
+                アクセス解析や利用状況の追跡は行っておらず、外部サービスへ送信・保存することもありません。
+              </p>
+            </HelpSection>
+
+            <HelpSection title="権利表記・参考文献">
+              <div>
+                <h4 className="font-bold text-slate-800">
+                  インスピレーション元:
+                </h4>
+                <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                  <li>
+                    <a
+                      className={linkClass}
+                      href="https://sq-atlus.jp/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      『世界樹の迷宮』シリーズ
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      className={linkClass}
+                      href="https://gsv.xii.jp/tools/sqc/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      太陽暦→世界樹暦
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <p>
+                本アプリは上記からインスピレーションを受けて作成した非公式のファンアプリです。
+              </p>
+              <p>
+                各権利者から権利に関する申し出があり、合意に至らなかった場合は、速やかに公開を取り下げます。
+              </p>
+              <div>
+                <h4 className="font-bold text-slate-800">参考文献:</h4>
+                <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                  <li>
+                    <a
+                      className={linkClass}
+                      href="https://etrian.fandom.com/wiki/Time"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Etrian Odyssey Wiki「Time」
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      className={linkClass}
+                      href="https://dic.pixiv.net/a/世界樹暦"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      ピクシブ百科事典「世界樹暦」
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      className={linkClass}
+                      href="https://w.atwiki.jp/yougosq/pages/1305.html"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      SQ 用語辞典「世界樹世界の暦 (設定)」
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </HelpSection>
+
+            <HelpSection title="利用規約">
+              <ul className="list-disc space-y-1.5 pl-5">
+                <li>
+                  本サービスは、予告なく変更、停止、または終了する場合があります。
+                </li>
+                <li>
+                  表示は端末の日時をもとにしており、暦の対応の正確さを保証するものではありません。本サービスの利用による損害について、責任を負いません。
+                </li>
+              </ul>
+              <div className="border-t border-sky-100 pt-4">
+                <p>アプリが気に入ったら、応援いただけると励みになります。</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  <li>「いいねを送る (準備中)」</li>
+                  <li>
+                    <a
+                      className={linkClass}
+                      href="https://github.com/kem198/etrian-calendar"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      GitHub リポジトリ
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </HelpSection>
+          </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
