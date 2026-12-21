@@ -71,7 +71,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## レビュー体制
 
 - AI レビューは gemini-code-assist を主とする。PR 作成時に自動で付く。
-- gemini-code-assist が利用制限に達してレビューや返信が得られない場合は、Muse へレビューを依頼する。依頼は専用ツール request_copilot_review を使う (reviewers 指定では付かなかった実績がある)。
+- gemini-code-assist が利用制限に達してレビューや返信が得られない場合は、AI エージェントが Muse へレビューを依頼する。依頼は専用ツール request_copilot_review を使う (reviewers 指定では付かなかった実績がある)。
 - Muse のスレッドに返信しても返事は来ないため、指摘は適用するか、理由を書いて Resolve 待ちにする。再レビュー依頼はコード変更が実質的な時だけ出す。
 - gemini-code-assist と Muse のどちらも使えない場合は、CI の結果と AI エージェント自身の確認で進め、レビュー無しでマージするかどうかはユーザーが判断する。
 - レビューに対する再レビュー依頼、質問、回答は AI エージェント自身で行う。再レビュー依頼はコード変更が実質的な時だけ出し、文言修正やテスト書き換えのみでは出さない。再レビュー時は重複スレッドが立つため、全スレッドの未返信確認まで行う。
