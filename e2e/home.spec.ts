@@ -1302,6 +1302,18 @@ test.describe("ヘルプ", () => {
       });
       expect(isDialogOnTop).toBe(true);
     });
+    await test.step("操作: 目次から利用規約へ飛ぶ", async () => {
+      const dialog = page.getByRole("dialog", { name: "ヘルプ" });
+      await dialog
+        .getByRole("navigation", { name: "目次" })
+        .getByRole("button", { name: "利用規約" })
+        .click();
+      await expect(
+        dialog.getByRole("heading", { name: "利用規約" }),
+      ).toBeInViewport();
+      // URL にハッシュを残さない
+      expect(new URL(page.url()).hash).toBe("");
+    });
     await test.step("期待: 閉じるとモーダルが消えてカレンダーが見える", async () => {
       const dialog = page.getByRole("dialog", { name: "ヘルプ" });
       await dialog.getByRole("button", { name: "閉じる" }).click();
