@@ -21,13 +21,17 @@ function PeriodIcon({ period }: { period: GameTimePeriod }) {
         <Sunrise aria-hidden="true" className={`${className} text-[#7FE7C4]`} />
       );
     case "daytime":
-      return <Sun aria-hidden="true" className={`${className} text-[#FEF08A]`} />;
+      return (
+        <Sun aria-hidden="true" className={`${className} text-[#FEF08A]`} />
+      );
     case "evening":
       return (
         <Sunset aria-hidden="true" className={`${className} text-[#FFAB7A]`} />
       );
     case "night":
-      return <Moon aria-hidden="true" className={`${className} text-[#D8B4FE]`} />;
+      return (
+        <Moon aria-hidden="true" className={`${className} text-[#D8B4FE]`} />
+      );
   }
 }
 
@@ -142,4 +146,3 @@ export function Clock() {
     </header>
   );
 }
-
