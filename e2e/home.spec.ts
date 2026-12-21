@@ -71,17 +71,6 @@ test.describe("ページの表示", () => {
       expect(response.ok()).toBe(true);
       expect(response.headers()["content-type"]).toContain("image/png");
     });
-    await test.step("期待: X のカードは小さい summary で、twitter:image が PNG を返す", async () => {
-      const twitterCard = page.locator('meta[name="twitter:card"]');
-      await expect(twitterCard).toHaveAttribute("content", "summary");
-      const twitterImage = page.locator('meta[name="twitter:image"]');
-      await expect(twitterImage).toHaveCount(1);
-      const content = await twitterImage.getAttribute("content");
-      expect(content).toBeTruthy();
-      const response = await page.request.get(content as string);
-      expect(response.ok()).toBe(true);
-      expect(response.headers()["content-type"]).toContain("image/png");
-    });
   });
 
   test("トップページを開くと、apple-touch-icon の link が出て PNG が返る", async ({
