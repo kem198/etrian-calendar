@@ -60,7 +60,7 @@ export function HelpDialog() {
   return (
     <Dialog.Root>
       <Dialog.Trigger className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-sm text-sky-950/70 underline-offset-4 outline-none hover:text-sky-950 hover:underline focus-visible:ring-3 focus-visible:ring-sky-600/40">
-        <CircleHelp aria-hidden="true" className="size-4" />
+        <CircleHelp aria-hidden="true" className="size-4 translate-y-px" />
         ヘルプ
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -68,7 +68,10 @@ export function HelpDialog() {
         <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-[0_18px_40px_rgba(3,47,86,0.28)] transition-[scale,opacity] duration-150 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
           <div className="flex shrink-0 items-center justify-between border-b border-sky-100 px-5 py-3 sm:px-6">
             <Dialog.Title className="flex items-center gap-1.5 text-lg font-bold text-sky-950">
-              <CircleHelp aria-hidden="true" className="size-5" />
+              <CircleHelp
+                aria-hidden="true"
+                className="size-5 translate-y-px"
+              />
               ヘルプ
             </Dialog.Title>
             <Dialog.Close
