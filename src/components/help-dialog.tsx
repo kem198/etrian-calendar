@@ -9,23 +9,35 @@ import { cn } from "@/lib/utils";
 const linkClass =
   "text-sky-800 underline decoration-sky-300 underline-offset-4 hover:text-sky-950 hover:decoration-sky-600";
 
+// 目次と節で同じ識別子と見出しを使う
+const HELP_SECTIONS = [
+  { id: "help-about", title: "このアプリは何？" },
+  { id: "help-calendar", title: "世界樹歴について" },
+  { id: "help-privacy", title: "情報の取り扱いについて" },
+  { id: "help-credits", title: "権利表記・参考文献" },
+  { id: "help-terms", title: "利用規約" },
+] as const;
+
 /**
  * ヘルプ内の節。見出しと本文の間隔をそろえる。
  *
- * @param props - 見出しと本文
+ * @param props - 節の識別子、見出し、本文
+ * @param props.id - 目次から飛ぶための節の識別子
  * @param props.title - 節の見出し
  * @param props.children - 節の本文
  * @returns 節の表示要素
  */
 function HelpSection({
+  id,
   title,
   children,
 }: {
+  id: string;
   title: string;
   children: ReactNode;
 }) {
   return (
-    <section className="mt-6 first:mt-0">
+    <section id={id} className="mt-6 scroll-mt-1">
       <h3 className="border-b border-sky-200 pb-1.5 text-base font-bold text-sky-950">
         {title}
       </h3>
@@ -63,15 +75,38 @@ export function HelpDialog() {
               <X aria-hidden="true" className="size-5" />
             </Dialog.Close>
           </div>
-          <div className="overflow-y-auto px-5 py-5 sm:px-6">
-            <HelpSection title="このアプリは何？">
+          <div className="overflow-y-auto px-5 py-5 motion-safe:scroll-smooth sm:px-6">
+            <nav aria-label="目次" className="rounded-xl bg-sky-50 px-4 py-3">
+              <p className="text-xs font-bold tracking-wide text-sky-900">
+                目次
+              </p>
+              <ul className="mt-1.5 space-y-1 text-sm">
+                {HELP_SECTIONS.map((section) => (
+                  <li key={section.id}>
+                    <button
+                      type="button"
+                      className={cn(linkClass, "cursor-pointer")}
+                      onClick={() =>
+                        document
+                          .getElementById(section.id)
+                          ?.scrollIntoView({ block: "start" })
+                      }
+                    >
+                      {section.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <HelpSection id="help-about" title="このアプリは何？">
               <p>
                 『世界樹の迷宮』シリーズの暦 (以下、世界樹歴)
                 を、太陽暦と並べた月カレンダーで見るためのアプリです。
               </p>
             </HelpSection>
 
-            <HelpSection title="世界樹歴について">
+            <HelpSection id="help-calendar" title="世界樹歴について">
               <p>
                 1 年は 28 日ずつの 13 か月と、年末日の鬼乎ノ日で構成されます。
               </p>
@@ -146,7 +181,7 @@ export function HelpDialog() {
               </div>
             </HelpSection>
 
-            <HelpSection title="情報の取り扱いについて">
+            <HelpSection id="help-privacy" title="情報の取り扱いについて">
               <p>
                 表示方法の選択のみがお使いのブラウザに保存されます。
                 <br />
@@ -154,7 +189,7 @@ export function HelpDialog() {
               </p>
             </HelpSection>
 
-            <HelpSection title="権利表記・参考文献">
+            <HelpSection id="help-credits" title="権利表記・参考文献">
               <div>
                 <h4 className="font-bold text-sky-800">
                   インスピレーション元:
@@ -225,7 +260,7 @@ export function HelpDialog() {
               </div>
             </HelpSection>
 
-            <HelpSection title="利用規約">
+            <HelpSection id="help-terms" title="利用規約">
               <ul className="list-disc space-y-1.5 pl-5">
                 <li>
                   本サービスは、予告なく変更、停止、または終了する場合があります。
