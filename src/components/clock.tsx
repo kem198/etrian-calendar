@@ -128,7 +128,8 @@ export function Clock() {
       <div className="flex w-full items-start justify-between">
         <p className="flex items-start gap-1.5">
           <span className="sr-only">
-            ゲーム内時間 {gameTime.amPm} {pad2(gameTime.hour)}
+            ゲーム内時間 {gameTime.amPm === "am" ? "午前" : "午後"}{" "}
+            {gameTime.hour} 時
           </span>
           <span aria-hidden="true" className="flex items-start gap-1.5">
             <PeriodIcon period={gameTime.period} />
