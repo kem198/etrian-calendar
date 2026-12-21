@@ -65,7 +65,7 @@ npm run start
 - [React](https://react.dev/)
 - [shadcn/ui](https://ui.shadcn.com/)
 - [Tailwind CSS](https://tailwindcss.com/)
-- [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) (自己ホスト)
+- [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP)
 
 ### テスト・CI
 
