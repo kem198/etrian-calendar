@@ -1273,10 +1273,9 @@ test.describe("このアプリについて", () => {
         "世界樹歴とは",
         "鬼乎ノ日の扱い",
         "閏年の扱い",
-        "情報の取り扱い",
         "インスピレーション元",
         "参考文献",
-        "利用規約",
+        "情報の取り扱い・免責事項",
         "更新履歴",
       ]) {
         await expect(
@@ -1297,14 +1296,14 @@ test.describe("このアプリについて", () => {
       });
       expect(isDialogOnTop).toBe(true);
     });
-    await test.step("操作: 目次から利用規約へ飛ぶ", async () => {
+    await test.step("操作: 目次から情報の取り扱い・免責事項へ飛ぶ", async () => {
       const dialog = page.getByRole("dialog", { name: "このアプリについて" });
       await dialog
         .getByRole("navigation", { name: "目次" })
-        .getByRole("button", { name: "利用規約" })
+        .getByRole("button", { name: "情報の取り扱い・免責事項" })
         .click();
       await expect(
-        dialog.getByRole("heading", { name: "利用規約" }),
+        dialog.getByRole("heading", { name: "情報の取り扱い・免責事項" }),
       ).toBeInViewport();
       // URL にハッシュを残さない
       expect(new URL(page.url()).hash).toBe("");
