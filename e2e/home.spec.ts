@@ -1294,9 +1294,7 @@ test.describe("このアプリについて", () => {
       ).toHaveAttribute("href", "https://github.com/kem198/etrian-calendar");
       await expect(dialog.getByText("v0.1.0")).toBeVisible();
       await expect(dialog.getByText("| 2026-12-21")).toBeVisible();
-      await expect(
-        dialog.getByText("アプリを公開しました。"),
-      ).toBeVisible();
+      await expect(dialog.getByText("アプリを公開しました。")).toBeVisible();
       await expect(dialog.getByText("いいねを送る (準備中)")).toBeVisible();
       // カレンダーの切り替え UI がモーダルの上に透けて出ない
       const isDialogOnTop = await dialog.evaluate((element) => {
