@@ -191,9 +191,7 @@ export function HelpDialog() {
 
             <HelpSection id="help-credits" title="権利表記・参考文献">
               <div>
-                <h4 className="font-bold text-sky-800">
-                  インスピレーション元:
-                </h4>
+                <h4 className="font-bold text-sky-800">インスピレーション元</h4>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5">
                   <li>
                     <a
@@ -224,7 +222,7 @@ export function HelpDialog() {
                 各権利者から権利に関する申し出があり、合意に至らなかった場合は、速やかに公開を取り下げます。
               </p>
               <div>
-                <h4 className="font-bold text-sky-800">参考文献:</h4>
+                <h4 className="font-bold text-sky-800">参考文献</h4>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5">
                   <li>
                     <a
