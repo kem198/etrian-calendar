@@ -281,7 +281,7 @@ export function HelpDialog() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      GitHub リポジトリ
+                      GitHub
                     </a>
                   </li>
                 </ul>

@@ -1289,7 +1289,7 @@ test.describe("このアプリについて", () => {
         ),
       ).toBeVisible();
       await expect(
-        dialog.getByRole("link", { name: "GitHub リポジトリ" }),
+        dialog.getByRole("link", { name: "GitHub" }),
       ).toHaveAttribute("href", "https://github.com/kem198/etrian-calendar");
       await expect(dialog.getByText("いいねを送る (準備中)")).toBeVisible();
       // カレンダーの切り替え UI がモーダルの上に透けて出ない
