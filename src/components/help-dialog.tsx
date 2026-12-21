@@ -60,7 +60,7 @@ export function HelpDialog() {
   return (
     <Dialog.Root>
       <Dialog.Trigger className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-sm text-sky-950/70 underline-offset-4 outline-none hover:text-sky-950 hover:underline focus-visible:ring-3 focus-visible:ring-sky-600/40">
-        <CircleHelp aria-hidden="true" className="size-3.5 translate-y-px" />
+        <CircleHelp aria-hidden="true" className="size-4 translate-y-px" />
         ヘルプ
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -70,7 +70,7 @@ export function HelpDialog() {
             <Dialog.Title className="flex items-center gap-1.5 text-lg font-bold text-sky-950">
               <CircleHelp
                 aria-hidden="true"
-                className="size-[18px] translate-y-px"
+                className="size-5 translate-y-px"
               />
               ヘルプ
             </Dialog.Title>
