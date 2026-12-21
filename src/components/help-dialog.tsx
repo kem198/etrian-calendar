@@ -12,8 +12,8 @@ const linkClass =
 // 目次と節で同じ識別子と見出しを使う
 const HELP_SECTIONS = [
   { id: "help-about", title: "このアプリは何？" },
-  { id: "help-calendar", title: "世界樹歴について" },
-  { id: "help-privacy", title: "情報の取り扱いについて" },
+  { id: "help-calendar", title: "世界樹歴とは" },
+  { id: "help-privacy", title: "情報の取り扱い" },
   { id: "help-inspiration", title: "インスピレーション元" },
   { id: "help-references", title: "参考文献" },
   { id: "help-terms", title: "利用規約" },
@@ -108,7 +108,7 @@ export function HelpDialog() {
               </p>
             </HelpSection>
 
-            <HelpSection id="help-calendar" title="世界樹歴について">
+            <HelpSection id="help-calendar" title="世界樹歴とは">
               <p>
                 世界樹歴は、1 年 365 日を「28 日 × 13 か月」と大晦日の 1
                 日で区切る暦です。
@@ -185,7 +185,7 @@ export function HelpDialog() {
               </div>
             </HelpSection>
 
-            <HelpSection id="help-privacy" title="情報の取り扱いについて">
+            <HelpSection id="help-privacy" title="情報の取り扱い">
               <p>
                 表示方法の選択のみがお使いのブラウザに保存されます。
                 <br />
