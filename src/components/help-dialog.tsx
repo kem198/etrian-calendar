@@ -224,7 +224,7 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-privacy" title="情報の取り扱い">
-              <p>表示方法の選択のみがお使いのブラウザに保存されます。</p>
+              <p>選択している表示方法のみがお使いのブラウザに保存されます。</p>
               <p>
                 アクセス解析や利用状況の追跡は行っておらず、外部サービスへ送信・保存することもありません。
               </p>
@@ -266,6 +266,16 @@ export function HelpDialog() {
                 <li>
                   <a
                     className={linkClass}
+                    href="https://www.kadokawa.co.jp/product/301302003107/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    『世界樹の迷宮IV 伝承の巨神 公式マスターズガイド』
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className={linkClass}
                     href="https://etrian.fandom.com/wiki/Time"
                     target="_blank"
                     rel="noreferrer"
@@ -291,16 +301,6 @@ export function HelpDialog() {
                     rel="noreferrer"
                   >
                     SQ 用語辞典「世界樹世界の暦 (設定)」
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className={linkClass}
-                    href="https://www.kadokawa.co.jp/product/301302003107/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    『世界樹の迷宮IV 伝承の巨神 公式マスターズガイド』
                   </a>
                 </li>
               </ul>
