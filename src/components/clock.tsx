@@ -131,7 +131,7 @@ export function Clock() {
         </p>
       </div>
       <p
-        className={`mt-3 text-[28px] leading-[1.35] font-bold sm:mt-4 sm:text-[35px] md:text-[40px] ${clockColorClass}`}
+        className={`mt-[17.5px] text-[24px] leading-[1.35] font-bold sm:mt-5 sm:text-[32px] md:mt-[21.5px] md:text-[36px] ${clockColorClass}`}
       >
         <span className="sr-only">{formatEtrianDate(etrian)}</span>
         <span aria-hidden="true">
