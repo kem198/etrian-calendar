@@ -157,7 +157,7 @@ export function HelpDialog() {
                 <thead>
                   <tr className="border-b border-sky-200 text-slate-500">
                     <th scope="col" className="py-1.5 pr-2 font-medium">
-                      名前
+                      名称
                     </th>
                     <th scope="col" className="py-1.5 pr-2 font-medium">
                       読み
