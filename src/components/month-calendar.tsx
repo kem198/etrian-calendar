@@ -35,6 +35,8 @@ type CalendarCell = {
   key: string;
   primaryLabel: string;
   primaryColorClass?: string;
+  // 主ラベルだけ太字にする (世界樹歴基準の鬼乎ノ日ページの主役セル)
+  isPrimaryBold?: boolean;
   secondaryLabel: string;
   // 対応日を 2 行で見せる場合の行。読み上げは secondaryLabel の 1 行で保つ
   secondaryLines?: readonly string[];
@@ -120,6 +122,7 @@ function etrianBasisCells(year: number, month: EtrianMonth): CalendarCell[] {
         key: "etrian-year-end",
         primaryLabel: etrianMonthName("year-end"),
         primaryColorClass: etrianMonthColorClass("year-end"),
+        isPrimaryBold: true,
         secondaryLabel: formatSolarDate(solarDate),
         secondaryLines: solarDateLines(solarDate),
         secondaryColorClass: etrianMonthColorClass("year-end"),
@@ -253,7 +256,7 @@ function CalendarCellView({
     <div
       aria-current={isToday ? "date" : undefined}
       className={cn(
-        "relative flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-md py-1.5 md:h-[72px]",
+        "relative flex h-[56px] flex-col items-center justify-center gap-0.5 rounded-md py-1.5 sm:h-[60px] md:h-[72px]",
         // 今日セルは月の薄いホバー地で強調が上書きされないよう、ホバーも強調色の濃い方にする
         !isToday && cell.hoverBackgroundClass,
         // 今日の強調は淡い地色と太字だけにし、枠や影や下バーは付けない。
@@ -270,6 +273,7 @@ function CalendarCellView({
           // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
           cell.primaryLabel.length > 2 &&
             "text-[12px] leading-tight whitespace-nowrap md:text-[13px]",
+          cell.isPrimaryBold && "font-bold",
         )}
       >
         {cell.primaryLabel}
@@ -565,7 +569,7 @@ export function MonthCalendar() {
     return (
       <div
         aria-hidden="true"
-        className="min-h-[35.5rem] w-full border-t-4 border-sky-200 bg-card md:min-h-[42rem]"
+        className="min-h-[33.875rem] w-full border-t-4 border-sky-200 bg-card sm:min-h-[36.375rem] md:min-h-[42rem]"
       />
     );
   }

@@ -15,9 +15,14 @@ test.describe("ページの表示", () => {
     });
 
     // Then
-    await test.step("期待: 太陽暦の日時と世界樹歴が表示される", async () => {
+    await test.step("期待: 太陽暦の日付と世界樹歴が表示される", async () => {
       await expect(page.getByText("12 月 19 日 (土)")).toBeVisible();
-      await expect(page.getByText("16:49")).toBeVisible();
+      // 時刻は右上の太陽暦側には出さず、左上のゲーム内時間へ分まで含める
+      await expect(page.getByText("16:49")).toHaveCount(0);
+      // 16:49 は夕方で、ゲーム内時間は午後 4 時 49 分になる
+      await expect(
+        page.getByText("ゲーム内時間 午後 4 時 49 分"),
+      ).toBeAttached();
       // 時計の世界樹歴はルビ付き表示のため、読みは sr-only テキストで保つ
       await expect(
         page.getByText("怒猪ノ月 17 日", { exact: true }).first(),
@@ -1271,10 +1276,9 @@ test.describe("このアプリについて", () => {
         "世界樹歴とは",
         "鬼乎ノ日の扱い",
         "閏年の扱い",
-        "情報の取り扱い",
         "インスピレーション元",
         "参考文献",
-        "利用規約",
+        "情報の取り扱い・免責事項",
         "更新履歴",
       ]) {
         await expect(
@@ -1295,14 +1299,14 @@ test.describe("このアプリについて", () => {
       });
       expect(isDialogOnTop).toBe(true);
     });
-    await test.step("操作: 目次から利用規約へ飛ぶ", async () => {
+    await test.step("操作: 目次から情報の取り扱い・免責事項へ飛ぶ", async () => {
       const dialog = page.getByRole("dialog", { name: "このアプリについて" });
       await dialog
         .getByRole("navigation", { name: "目次" })
-        .getByRole("button", { name: "利用規約" })
+        .getByRole("button", { name: "情報の取り扱い・免責事項" })
         .click();
       await expect(
-        dialog.getByRole("heading", { name: "利用規約" }),
+        dialog.getByRole("heading", { name: "情報の取り扱い・免責事項" }),
       ).toBeInViewport();
       // URL にハッシュを残さない
       expect(new URL(page.url()).hash).toBe("");

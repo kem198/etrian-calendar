@@ -14,10 +14,9 @@ const linkClass =
 const HELP_SECTIONS = [
   { id: "help-about", title: "このアプリは何？" },
   { id: "help-calendar", title: "世界樹歴とは" },
-  { id: "help-privacy", title: "情報の取り扱い" },
   { id: "help-inspiration", title: "インスピレーション元" },
   { id: "help-references", title: "参考文献" },
-  { id: "help-terms", title: "利用規約" },
+  { id: "help-privacy", title: "情報の取り扱い・免責事項" },
   { id: "help-changelog", title: "更新履歴" },
 ] as const;
 
@@ -223,13 +222,6 @@ export function HelpDialog() {
               </div>
             </HelpSection>
 
-            <HelpSection id="help-privacy" title="情報の取り扱い">
-              <p>選択している表示方法のみがお使いのブラウザに保存されます。</p>
-              <p>
-                アクセス解析や利用状況の追跡は行っておらず、外部サービスへ送信・保存することもありません。
-              </p>
-            </HelpSection>
-
             <HelpSection id="help-inspiration" title="インスピレーション元">
               <p>
                 本アプリは、以下の作品と先行アプリからインスピレーションを受けて作成した非公式のファンアプリです。
@@ -276,26 +268,6 @@ export function HelpDialog() {
                 <li>
                   <a
                     className={linkClass}
-                    href="https://etrian.fandom.com/wiki/Time"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Etrian Odyssey Wiki「Time」
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className={linkClass}
-                    href="https://dic.pixiv.net/a/世界樹暦"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    ピクシブ百科事典「世界樹暦」
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className={linkClass}
                     href="https://w.atwiki.jp/yougosq/pages/1305.html"
                     target="_blank"
                     rel="noreferrer"
@@ -303,11 +275,24 @@ export function HelpDialog() {
                     SQ 用語辞典「世界樹世界の暦 (設定)」
                   </a>
                 </li>
+                <li>
+                  <a
+                    className={linkClass}
+                    href="https://etrian.fandom.com/wiki/Time"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Etrian Odyssey Wiki「Time」
+                  </a>
+                </li>
               </ul>
             </HelpSection>
 
-            <HelpSection id="help-terms" title="利用規約">
+            <HelpSection id="help-privacy" title="情報の取り扱い・免責事項">
               <ul className="list-disc space-y-1.5 pl-5">
+                <li>
+                  選択している表示方法のみがお使いのブラウザに保存され、外部へ送信されることはありません。
+                </li>
                 <li>
                   本サービスは、予告なく変更、停止、または終了する場合があります。
                 </li>
