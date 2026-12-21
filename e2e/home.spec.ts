@@ -67,7 +67,10 @@ test.describe("ページの表示", () => {
       await expect(ogImage).toHaveCount(1);
       const content = await ogImage.getAttribute("content");
       expect(content).toBeTruthy();
-      const response = await page.request.get(content as string);
+      // metadataBase で本番の絶対 URL になるため、パスだけを取り出して
+      // テストサーバー側の画像を確認する
+      const url = new URL(content as string, "https://example.com");
+      const response = await page.request.get(url.pathname + url.search);
       expect(response.ok()).toBe(true);
       expect(response.headers()["content-type"]).toContain("image/png");
     });
