@@ -454,6 +454,16 @@ export type EtrianMonthDefinition = {
   days: number;
 };
 
+// 静的な定義なので一度だけ作り、再描画のたびに作り直さない
+const ETRIAN_MONTH_DEFINITIONS: readonly EtrianMonthDefinition[] =
+  ETRIAN_MONTHS.map((entry) => ({
+    month: entry.month,
+    name: entry.name,
+    reading: entry.reading,
+    englishName: entry.englishName,
+    days: entry.month === "year-end" ? 1 : 28,
+  }));
+
 /**
  * 世界樹歴の月と鬼乎ノ日の定義を順に返す。ヘルプの月表で使う。
  * 名前・読み・英名の正本を暦の定義に置き、表示側で写さない。
@@ -461,13 +471,7 @@ export type EtrianMonthDefinition = {
  * @returns 皇帝ノ月から鬼乎ノ日までの定義
  */
 export function etrianMonthDefinitions(): readonly EtrianMonthDefinition[] {
-  return ETRIAN_MONTHS.map((entry) => ({
-    month: entry.month,
-    name: entry.name,
-    reading: entry.reading,
-    englishName: entry.englishName,
-    days: entry.month === "year-end" ? 1 : 28,
-  }));
+  return ETRIAN_MONTH_DEFINITIONS;
 }
 
 /**
