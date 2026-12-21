@@ -84,7 +84,7 @@ npm run start
 - [Xserver Domain](https://www.xdomain.ne.jp/)
 - [Vercel](https://vercel.com/)
 
-## 権利表記
+## インスピレーション元
 
 本アプリは、以下の作品と先行アプリからインスピレーションを受けて作成した非公式のファンアプリです。
 
