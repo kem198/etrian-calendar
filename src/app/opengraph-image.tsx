@@ -40,7 +40,7 @@ const MONTH_ACCENT_COLORS = [
 
 /**
  * OGP 画像をコードから生成する。画面のあしらいに合わせ、上部は深い青の
- * グラデーション、下部は淡い青地にし、favicon のカレンダーと若葉、
+ * グラデーション、下部は淡い青地にし、favicon のカレンダーと Sprout、
  * 月色の帯を添える。
  *
  * @returns 1200x630 の PNG レスポンス
@@ -110,16 +110,18 @@ export default function Image() {
         <svg width="168" height="168" viewBox="0 0 64 64">
           <rect x="5" y="7" width="54" height="50" rx="7" fill="#ffffff" />
           <path d="M5 14a7 7 0 0 1 7-7h40a7 7 0 0 1 7 7v6H5Z" fill="#0A2348" />
-          <path
-            d="M32 52V42"
+          <g
+            transform="translate(17 24) scale(1.25)"
             fill="none"
-            stroke="#166534"
+            stroke="#15803d"
             strokeLinecap="round"
-            strokeWidth="5"
-          />
-          <path d="M32 44c-8 0-15-6-16-15 9 0 15 6 16 15Z" fill="#22c55e" />
-          <path d="M32 44c8 0 15-6 16-15-9 0-15 6-16 15Z" fill="#15803d" />
-          <path d="M19 54a13 6 0 0 1 26 0Z" fill="#92400e" />
+            strokeLinejoin="round"
+            strokeWidth="2.4"
+          >
+            <path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" />
+            <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" />
+            <path d="M5 21h14" />
+          </g>
           <rect
             x="5"
             y="7"
