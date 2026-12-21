@@ -7,9 +7,10 @@ export const size = {
 export const contentType = "image/png";
 
 /**
- * apple-touch-icon をコードから生成する。favicon と同じ図形
- * (カレンダーの枠と帯、lucide の Sprout) を使う。iOS が角を丸めるため、
- * 背景は全面を白で埋める。
+ * `apple-touch-icon` をコードから生成する。
+ *
+ * - 図形は favicon と同じものを使う (カレンダーの枠と帯、lucide の `Sprout`)。
+ * - iOS が角を丸めるため、背景は全面を白で埋める。
  *
  * @returns 180x180 の PNG レスポンス
  */

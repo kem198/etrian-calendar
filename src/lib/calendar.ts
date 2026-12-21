@@ -167,7 +167,7 @@ const SOLAR_MONTH_DAYS = [
  * 閏年かどうかを判定する。
  *
  * @param year - 判定する年
- * @returns 閏年なら true
+ * @returns 閏年なら `true`
  */
 export function isLeapYear(year: number): boolean {
   return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
@@ -227,8 +227,10 @@ function assertEtrianDate({ year, month, day }: EtrianDate): void {
 }
 
 /**
- * 調整後の年内通算日 (1 始まり) を返す。閏年の 2 月 29 日は
- * 2 月 28 日と同じ通算日として扱い、3 月以降は 1 日繰り上げる。
+ * 調整後の年内通算日 (1 始まり) を返す。
+ *
+ * - 閏年の 2 月 29 日は、2 月 28 日と同じ通算日として扱う。
+ * - 3 月以降は 1 日繰り上げる。
  *
  * @param date - 太陽暦の日付 (検証済みであること)
  * @param date.year - 年
@@ -247,7 +249,9 @@ function adjustedDayOfYear({ year, month, day }: SolarDate): number {
 }
 
 /**
- * 調整後の年内通算日を太陽暦の日付へ戻す。閏年は 3 月以降が 1 日ずれる。
+ * 調整後の年内通算日を太陽暦の日付へ戻す。
+ *
+ * - 閏年は 3 月以降が 1 日ずれる。
  *
  * @param year - 年
  * @param adjustedDay - 調整後の通算日 (1〜365)
@@ -269,8 +273,10 @@ function solarDateFromAdjustedDayOfYear(
 }
 
 /**
- * 太陽暦から世界樹歴へ変換する。1 月 1 日が皇帝ノ月 1 日、
- * 12 月 31 日が鬼乎ノ日 1 日に対応する。
+ * 太陽暦から世界樹歴へ変換する。
+ *
+ * - 1 月 1 日が皇帝ノ月 1 日に対応する。
+ * - 12 月 31 日が鬼乎ノ日 1 日に対応する。
  *
  * @param solar - 変換する太陽暦の日付
  * @returns 対応する世界樹歴の日付
@@ -289,9 +295,10 @@ export function solarToEtrian(solar: SolarDate): EtrianDate {
 }
 
 /**
- * 世界樹歴から太陽暦へ変換する。閏年の天牛ノ月 3 日は 2 月 28 日と
- * 29 日の両方に対応するため、2 つ目のセルを指す場合は
- * occurrence に `"second"` を渡す。
+ * 世界樹歴から太陽暦へ変換する。
+ *
+ * - 閏年の天牛ノ月 3 日は、2 月 28 日と 29 日の両方に対応する。
+ * - 2 つ目のセルを指す場合は、`occurrence` に `"second"` を渡す。
  *
  * @param etrian - 変換する世界樹歴の日付
  * @param occurrence - 閏年の天牛ノ月 3 日でどちらのセルを指すか。既定は `"first"` (2 月 28 日)
@@ -315,8 +322,9 @@ export function etrianToSolar(
 }
 
 /**
- * 世界樹歴の月の定義を返す。型の範囲外の月は、他の検証関数と
- * そろえて RangeError で知らせる。
+ * 世界樹歴の月の定義を返す。
+ *
+ * - 型の範囲外の月は、他の検証関数とそろえて `RangeError` で知らせる。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns 月の定義
@@ -353,8 +361,10 @@ export function etrianMonthColorClass(month: EtrianMonth): string {
 }
 
 /**
- * 月の見出し下バーの色クラスを返す。文字色と同じ濃い月色を使い、
- * 淡い月でもバーが埋もれないようにする。鬼乎ノ日は E6 トーンのくすんだピンクになる。
+ * 月の見出し下バーの色クラスを返す。
+ *
+ * - 文字色と同じ濃い月色を使い、淡い月でもバーが埋もれないようにする。
+ * - 鬼乎ノ日は `E6` トーンのくすんだピンクになる。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns Tailwind の背景色クラス名
@@ -381,10 +391,10 @@ export function formatEtrianDate(etrian: EtrianDate): string {
 }
 
 /**
- * 基準日を含む表示月を返す。世界樹歴基準では鬼乎ノ日も
- * 14 ページ目として独立に表示するため、12 月 31 日は
- * `"year-end"` を返す。基準を切り替えても基準日自体は
- * 変えないので、往復してもずれない。
+ * 基準日を含む表示月を返す。
+ *
+ * - 世界樹歴基準では鬼乎ノ日も 14 ページ目として独立に表示するため、12 月 31 日は `"year-end"` を返す。
+ * - 基準を切り替えても基準日自体は変えないので、往復してもずれない。
  *
  * @param anchor - 基準日 (太陽暦)
  * @param basis - 表示基準
@@ -402,18 +412,19 @@ export function displayMonthForAnchor(
 }
 
 /**
- * 月送り後の基準日を返す。移動先の月の半ばの日を基準日にする。
- * 初日にすると、基準を切り替えたときに表示していた月と対応しない
- * 前の月が出る場合があるため (例: 太陽暦 12 月から切り替えると
- * 怒猪ノ月ではなく戌神ノ月になる)。世界樹歴基準は鬼乎ノ日を
- * 14 ページ目として数え、鬼乎ノ日へ送った場合はその日自体
- * (12 月 31 日) を基準日にする。
+ * 月送り後の基準日を返す。
+ *
+ * - 移動先の月の半ばの日を基準日にする。
+ * - 初日にすると、基準を切り替えたときに、表示していた月と対応しない前の月が出る場合があるため。
+ *     - 例: 太陽暦 12 月から切り替えると、怒猪ノ月ではなく戌神ノ月になる。
+ * - 世界樹歴基準は鬼乎ノ日を 14 ページ目として数える。
+ * - 鬼乎ノ日へ送った場合は、その日自体 (12 月 31 日) を基準日にする。
  *
  * @param anchor - 現在の基準日 (太陽暦)
  * @param basis - 表示基準
  * @param delta - 送る月数 (整数)。負数で前月方向
  * @returns 移動先の月の半ばの日 (太陽暦)。鬼乎ノ日へ送った場合は 12 月 31 日
- * @throws {@link RangeError} 基準日が存在しない日付、または delta が整数でない場合
+ * @throws {@link RangeError} 基準日が存在しない日付、または `delta` が整数でない場合
  */
 export function moveAnchorByMonth(
   anchor: SolarDate,
@@ -436,7 +447,9 @@ export function moveAnchorByMonth(
 }
 
 /**
- * 世界樹歴の月名の漢字部分の読みを返す。ルビ表示で使う。
+ * 世界樹歴の月名の漢字部分の読みを返す。
+ *
+ * - ルビ表示で使う。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns 漢字部分の読み (かな)
@@ -465,8 +478,10 @@ const ETRIAN_MONTH_DEFINITIONS: readonly EtrianMonthDefinition[] =
   }));
 
 /**
- * 世界樹歴の月と鬼乎ノ日の定義を順に返す。「このアプリについて」の月表で使う。
- * 名前・読み・英名の正本を暦の定義に置き、表示側で写さない。
+ * 世界樹歴の月と鬼乎ノ日の定義を順に返す。
+ *
+ * - 「このアプリについて」の月表で使う。
+ * - 名前・読み・英名の正本を暦の定義に置き、表示側で写さない。
  *
  * @returns 皇帝ノ月から鬼乎ノ日までの定義
  */
@@ -475,8 +490,10 @@ export function etrianMonthDefinitions(): readonly EtrianMonthDefinition[] {
 }
 
 /**
- * 日付セルにホバーしたときの背景色クラスを返す。アクセント色を
- * 薄めた色で、鬼乎ノ日は E6 トーンのくすんだピンク系になる。
+ * 日付セルにホバーしたときの背景色クラスを返す。
+ *
+ * - アクセント色を薄めた色にする。
+ * - 鬼乎ノ日は `E6` トーンのくすんだピンク系になる。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns Tailwind のホバー背景色クラス名
