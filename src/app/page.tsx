@@ -1,4 +1,5 @@
 import { Clock } from "@/components/clock";
+import { HelpDialog } from "@/components/help-dialog";
 import { MonthCalendar } from "@/components/month-calendar";
 
 /**
@@ -14,6 +15,9 @@ export default function Home() {
       <div className="w-full max-w-md overflow-hidden rounded-2xl border border-sky-200 bg-card shadow-[0_18px_40px_rgba(3,47,86,0.18)]">
         <Clock />
         <MonthCalendar />
+      </div>
+      <div className="mt-2">
+        <HelpDialog />
       </div>
     </main>
   );

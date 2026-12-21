@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   displayMonthForAnchor,
   etrianMonthColorClass,
+  etrianMonthDefinitions,
   etrianMonthName,
   etrianMonthReading,
   etrianToSolar,
@@ -204,6 +205,37 @@ describe("月名と読み", () => {
       "いぬがみ",
       "どちょ",
       "ものか",
+    ]);
+  });
+
+  test("月表を表示するとき、定義を取得すると、英名と日数を含めて順に返る", () => {
+    // Given
+    const expectedEnglishNames = [
+      "Emperor",
+      "Dormouse",
+      "Taurus",
+      "Tiger",
+      "Lapin",
+      "Uroboros",
+      "Serpent",
+      "Stallion",
+      "Aries",
+      "Capuchin",
+      "Phoenix",
+      "Demiurge",
+      "Khrysaor",
+      "Summoner",
+    ];
+
+    // When
+    const definitions = etrianMonthDefinitions();
+
+    // Then
+    expect(definitions.map((definition) => definition.englishName)).toEqual(
+      expectedEnglishNames,
+    );
+    expect(definitions.map((definition) => definition.days)).toEqual([
+      28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 1,
     ]);
   });
 
