@@ -19,7 +19,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * 全ページ共通のルートレイアウト。言語とフォントを設定する。
+ * 全ページ共通のルートレイアウト。
+ *
+ * - 言語とフォントを設定する。
  *
  * @param props - レイアウトの props
  * @param props.children - ページ内容
