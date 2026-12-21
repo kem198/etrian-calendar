@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+export const alt = "冒険者の暦";
 export const size = {
   width: 600,
   height: 600,
@@ -15,8 +16,6 @@ export const contentType = "image/png";
  *
  * @returns 600x600 の PNG レスポンス
  */
-export const alt = "冒険者の暦";
-
 export default function Image() {
   return new ImageResponse(
     <div
