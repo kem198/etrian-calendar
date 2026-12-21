@@ -48,6 +48,56 @@ test.describe("ページの表示", () => {
     });
   });
 
+  test("トップページを開くと、OGP 画像の meta が出て PNG が返る", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-19 16:49 である", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    });
+
+    // When
+    await test.step("操作: トップページを開く", async () => {
+      await page.goto("/");
+    });
+
+    // Then
+    await test.step("期待: og:image の meta が出て、URL が PNG を返す", async () => {
+      const ogImage = page.locator('meta[property="og:image"]');
+      await expect(ogImage).toHaveCount(1);
+      const content = await ogImage.getAttribute("content");
+      expect(content).toBeTruthy();
+      const response = await page.request.get(content as string);
+      expect(response.ok()).toBe(true);
+      expect(response.headers()["content-type"]).toContain("image/png");
+    });
+  });
+
+  test("トップページを開くと、apple-touch-icon の link が出て PNG が返る", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-19 16:49 である", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    });
+
+    // When
+    await test.step("操作: トップページを開く", async () => {
+      await page.goto("/");
+    });
+
+    // Then
+    await test.step("期待: apple-touch-icon の link が出て、URL が PNG を返す", async () => {
+      const iconLink = page.locator('link[rel="apple-touch-icon"]');
+      await expect(iconLink).toHaveCount(1);
+      const href = await iconLink.getAttribute("href");
+      expect(href).toBeTruthy();
+      const response = await page.request.get(href as string);
+      expect(response.ok()).toBe(true);
+      expect(response.headers()["content-type"]).toContain("image/png");
+    });
+  });
+
   test("日時が 2026-12-20 23:59 のとき、日付が変わると、今日の強調が翌日へ移る", async ({
     page,
   }) => {
