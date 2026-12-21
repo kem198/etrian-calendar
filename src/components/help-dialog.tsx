@@ -268,31 +268,21 @@ export function HelpDialog() {
                 <li>
                   <a
                     className={linkClass}
-                    href="https://etrian.fandom.com/wiki/Time"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Etrian Odyssey Wiki「Time」
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className={linkClass}
-                    href="https://dic.pixiv.net/a/世界樹暦"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    ピクシブ百科事典「世界樹暦」
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className={linkClass}
                     href="https://w.atwiki.jp/yougosq/pages/1305.html"
                     target="_blank"
                     rel="noreferrer"
                   >
                     SQ 用語辞典「世界樹世界の暦 (設定)」
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className={linkClass}
+                    href="https://etrian.fandom.com/wiki/Time"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Etrian Odyssey Wiki「Time」
                   </a>
                 </li>
               </ul>
