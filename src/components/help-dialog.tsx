@@ -26,7 +26,9 @@ function HelpSection({
 }) {
   return (
     <section className="mt-6 first:mt-0">
-      <h3 className="text-[15px] font-bold text-sky-950">{title}</h3>
+      <h3 className="border-b border-sky-200 pb-1.5 text-base font-bold text-sky-950">
+        {title}
+      </h3>
       <div className="mt-2 space-y-3 text-sm leading-relaxed text-slate-700">
         {children}
       </div>
@@ -124,7 +126,7 @@ export function HelpDialog() {
                 </tbody>
               </table>
               <div className="pt-2">
-                <h4 className="font-bold text-slate-800">鬼乎ノ日の扱い</h4>
+                <h4 className="font-bold text-sky-800">鬼乎ノ日の扱い</h4>
                 <p className="mt-1.5">
                   鬼乎ノ日は、どの月にも属さない年末の 1
                   日です。太陽暦の大晦日、12 月 31
@@ -132,7 +134,7 @@ export function HelpDialog() {
                 </p>
               </div>
               <div className="pt-2">
-                <h4 className="font-bold text-slate-800">閏年の扱い</h4>
+                <h4 className="font-bold text-sky-800">閏年の扱い</h4>
                 <p className="mt-1.5">
                   閏年の 2 月 29 日は、2 月 28 日と同じ「天牛ノ月 3
                   日」として扱います。
@@ -154,7 +156,7 @@ export function HelpDialog() {
 
             <HelpSection title="権利表記・参考文献">
               <div>
-                <h4 className="font-bold text-slate-800">
+                <h4 className="font-bold text-sky-800">
                   インスピレーション元:
                 </h4>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5">
@@ -187,7 +189,7 @@ export function HelpDialog() {
                 各権利者から権利に関する申し出があり、合意に至らなかった場合は、速やかに公開を取り下げます。
               </p>
               <div>
-                <h4 className="font-bold text-slate-800">参考文献:</h4>
+                <h4 className="font-bold text-sky-800">参考文献:</h4>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5">
                   <li>
                     <a
