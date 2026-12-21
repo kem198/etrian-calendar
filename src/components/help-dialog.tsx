@@ -274,16 +274,6 @@ export function HelpDialog() {
                 <p>アプリが気に入ったら、応援いただけると励みになります。</p>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5">
                   <li>「いいねを送る (準備中)」</li>
-                  <li>
-                    <a
-                      className="text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-slate-700"
-                      href="https://github.com/kem198/etrian-calendar"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      GitHub
-                    </a>
-                  </li>
                 </ul>
               </div>
             </HelpSection>
