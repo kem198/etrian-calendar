@@ -272,9 +272,7 @@ export function HelpDialog() {
               </ul>
               <div className="border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
                 <p>アプリが気に入ったら、応援いただけると励みになります。</p>
-                <ul className="mt-1.5 list-disc space-y-1 pl-5">
-                  <li>「いいねを送る (準備中)」</li>
-                </ul>
+                <p className="mt-1.5">「いいねを送る (準備中)」</p>
               </div>
             </HelpSection>
           </div>
