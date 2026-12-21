@@ -66,7 +66,12 @@ export default function Image() {
           gap: 36,
         }}
       >
-        <svg width="150" height="150" viewBox="0 0 24 24">
+        <svg
+          width="150"
+          height="150"
+          viewBox="0 0 24 24"
+          style={{ marginTop: 12 }}
+        >
           <g
             fill="none"
             stroke="#4ade80"
