@@ -26,7 +26,7 @@ const ETRIAN_MONTHS = [
   {
     month: 1,
     name: "皇帝ノ月",
-    reading: "こうてい",
+    reading: "こうていのつき",
     englishName: "Emperor",
     colorClass: "text-[#318078]",
     barClass: "bg-[#318078]",
@@ -35,7 +35,7 @@ const ETRIAN_MONTHS = [
   {
     month: 2,
     name: "笛鼠ノ月",
-    reading: "ふえねずみ",
+    reading: "ふえねずみのつき",
     englishName: "Dormouse",
     colorClass: "text-[#398160]",
     barClass: "bg-[#398160]",
@@ -44,7 +44,7 @@ const ETRIAN_MONTHS = [
   {
     month: 3,
     name: "天牛ノ月",
-    reading: "てんぎゅう",
+    reading: "てんぎゅうのつき",
     englishName: "Taurus",
     colorClass: "text-[#368355]",
     barClass: "bg-[#368355]",
@@ -53,7 +53,7 @@ const ETRIAN_MONTHS = [
   {
     month: 4,
     name: "王虎ノ月",
-    reading: "おうこ",
+    reading: "おうこのつき",
     englishName: "Tiger",
     colorClass: "text-[#38834E]",
     barClass: "bg-[#38834E]",
@@ -62,7 +62,7 @@ const ETRIAN_MONTHS = [
   {
     month: 5,
     name: "素兎ノ月",
-    reading: "すうさぎ",
+    reading: "すうさぎのつき",
     englishName: "Lapin",
     colorClass: "text-[#49811C]",
     barClass: "bg-[#49811C]",
@@ -71,7 +71,7 @@ const ETRIAN_MONTHS = [
   {
     month: 6,
     name: "虹竜ノ月",
-    reading: "にじりゅう",
+    reading: "にじりゅうのつき",
     englishName: "Uroboros",
     colorClass: "text-[#41811C]",
     barClass: "bg-[#41811C]",
@@ -80,7 +80,7 @@ const ETRIAN_MONTHS = [
   {
     month: 7,
     name: "白蛇ノ月",
-    reading: "しろへび",
+    reading: "しろへびのつき",
     englishName: "Serpent",
     colorClass: "text-[#4D801C]",
     barClass: "bg-[#4D801C]",
@@ -89,7 +89,7 @@ const ETRIAN_MONTHS = [
   {
     month: 8,
     name: "風馬ノ月",
-    reading: "ふうま",
+    reading: "ふうまのつき",
     englishName: "Stallion",
     colorClass: "text-[#976C12]",
     barClass: "bg-[#976C12]",
@@ -98,7 +98,7 @@ const ETRIAN_MONTHS = [
   {
     month: 9,
     name: "金羊ノ月",
-    reading: "きんよう",
+    reading: "きんようのつき",
     englishName: "Aries",
     colorClass: "text-[#946D15]",
     barClass: "bg-[#946D15]",
@@ -107,7 +107,7 @@ const ETRIAN_MONTHS = [
   {
     month: 10,
     name: "飛猴ノ月",
-    reading: "ひろう",
+    reading: "ひろうのつき",
     englishName: "Capuchin",
     colorClass: "text-[#927119]",
     barClass: "bg-[#927119]",
@@ -116,7 +116,7 @@ const ETRIAN_MONTHS = [
   {
     month: 11,
     name: "火鳥ノ月",
-    reading: "かちょう",
+    reading: "かちょうのつき",
     englishName: "Phoenix",
     colorClass: "text-[#3B7C92]",
     barClass: "bg-[#3B7C92]",
@@ -125,7 +125,7 @@ const ETRIAN_MONTHS = [
   {
     month: 12,
     name: "戌神ノ月",
-    reading: "いぬがみ",
+    reading: "いぬがみのつき",
     englishName: "Demiurge",
     colorClass: "text-[#3A7B8D]",
     barClass: "bg-[#3A7B8D]",
@@ -134,7 +134,7 @@ const ETRIAN_MONTHS = [
   {
     month: 13,
     name: "怒猪ノ月",
-    reading: "どちょ",
+    reading: "どちょのつき",
     englishName: "Khrysaor",
     colorClass: "text-[#3B7D8C]",
     barClass: "bg-[#3B7D8C]",
@@ -143,7 +143,7 @@ const ETRIAN_MONTHS = [
   {
     month: "year-end",
     name: "鬼乎ノ日",
-    reading: "ものか",
+    reading: "ものかのひ",
     englishName: "Summoner",
     colorClass: "text-[#A8436F]",
     barClass: "bg-[#A8436F]",

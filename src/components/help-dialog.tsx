@@ -157,7 +157,7 @@ export function HelpDialog() {
                 <thead>
                   <tr className="border-b border-sky-200 text-slate-500">
                     <th scope="col" className="py-1.5 pr-2 font-medium">
-                      名前
+                      名称
                     </th>
                     <th scope="col" className="py-1.5 pr-2 font-medium">
                       読み
@@ -208,7 +208,7 @@ export function HelpDialog() {
               <div className="pt-2">
                 <h4 className="font-bold text-sky-800">閏年の扱い</h4>
                 <p className="mt-1.5">
-                  閏年の扱いは、本アプリの仕様として次のように定めています。
+                  公式資料に閏年の定めがないため、本アプリでは次のように扱います。
                 </p>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5">
                   <li>
@@ -224,7 +224,7 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-privacy" title="情報の取り扱い">
-              <p>表示方法の選択のみがお使いのブラウザに保存されます。</p>
+              <p>選択している表示方法のみがお使いのブラウザに保存されます。</p>
               <p>
                 アクセス解析や利用状況の追跡は行っておらず、外部サービスへ送信・保存することもありません。
               </p>
@@ -263,6 +263,16 @@ export function HelpDialog() {
 
             <HelpSection id="help-references" title="参考文献">
               <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                <li>
+                  <a
+                    className={linkClass}
+                    href="https://www.kadokawa.co.jp/product/301302003107/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    世界樹の迷宮IV 伝承の巨神 公式マスターズガイド
+                  </a>
+                </li>
                 <li>
                   <a
                     className={linkClass}
