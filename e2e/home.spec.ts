@@ -1370,8 +1370,13 @@ test.describe("このアプリについて", () => {
       expect(box).not.toBeNull();
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(375);
-      // 余白は左右合わせて 1rem 程度まで詰める
-      expect(box!.width).toBeGreaterThanOrEqual(375 - 16);
+      // 余白は左右合わせて 1rem 程度まで詰める。
+      // 開くアニメーションの scale に左右されないよう、レイアウト幅で見る
+      const layoutWidth = await dialog.evaluate(
+        (element) => (element as HTMLElement).offsetWidth,
+      );
+      expect(layoutWidth).toBeGreaterThanOrEqual(375 - 16);
+      expect(layoutWidth).toBeLessThanOrEqual(375);
       const hasHorizontalOverflow = await dialog.evaluate(
         (element) => element.scrollWidth > element.clientWidth,
       );
@@ -1384,7 +1389,10 @@ test.describe("このアプリについて", () => {
       const dialog = page.getByRole("dialog", { name: "このアプリについて" });
       const box = await dialog.boundingBox();
       expect(box).not.toBeNull();
-      expect(box!.width).toBeGreaterThan(512);
+      const layoutWidth = await dialog.evaluate(
+        (element) => (element as HTMLElement).offsetWidth,
+      );
+      expect(layoutWidth).toBeGreaterThan(512);
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(1280);
     });
