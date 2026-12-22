@@ -6,5 +6,5 @@
       "**": false
     }
   },
-  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':(exclude)docs' ':(exclude)**/*.md' ':(exclude).github' ':(exclude).gemini' ':(exclude)e2e' ':(exclude)LICENSE'"
+  "ignoreCommand": "if git cat-file -e \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}^{commit}\" 2>/dev/null; then git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . ':(exclude)docs' ':(exclude)**/*.md' ':(exclude).github' ':(exclude).gemini' ':(exclude)e2e' ':(exclude)LICENSE'; else exit 1; fi"
 }
