@@ -117,7 +117,7 @@ export function HelpDialog() {
               <p className="text-xs font-bold tracking-wide text-sky-900">
                 目次
               </p>
-              <ul className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
+              <ul className="mt-1.5 space-y-1 text-sm">
                 {HELP_SECTIONS.map((section) => (
                   <li key={section.id}>
                     <button
