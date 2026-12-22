@@ -153,7 +153,7 @@ export function HelpDialog() {
                 日が鬼乎ノ日に対応します。
               </p>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-80 border-collapse text-left text-[13px] lg:text-sm">
+                <table className="w-full border-collapse text-left text-[13px] lg:text-sm">
                   <thead>
                     <tr className="border-b border-sky-200 text-slate-500">
                       <th scope="col" className="py-1.5 pr-2 font-medium">
