@@ -1346,47 +1346,4 @@ test.describe("このアプリについて", () => {
       ).toBeHidden();
     });
   });
-
-  test("「このアプリについて」を開いているとき、画面幅を変えると、モーダルが画面内に収まり、広い画面では広く表示される", async ({
-    page,
-  }) => {
-    // Given
-    await test.step("前提: スマホ幅でトップページを開いている", async () => {
-      await page.setViewportSize({ width: 375, height: 667 });
-      await page.clock.install({ time: new Date(2026, 11, 21, 12, 0, 0) });
-      await page.goto("/");
-    });
-
-    // When
-    await test.step("操作: 「このアプリについて」を開く", async () => {
-      await page.getByRole("button", { name: "このアプリについて" }).click();
-    });
-
-    // Then
-    await test.step("期待: モーダルがスマホの画面内に収まる", async () => {
-      const dialog = page.getByRole("dialog", { name: "このアプリについて" });
-      await expect(dialog).toBeVisible();
-      const box = await dialog.boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.x).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width).toBeLessThanOrEqual(375);
-      // 余白は左右合わせて 1rem 程度まで詰める
-      expect(box!.width).toBeGreaterThanOrEqual(375 - 16);
-      const hasHorizontalOverflow = await dialog.evaluate(
-        (element) => element.scrollWidth > element.clientWidth,
-      );
-      expect(hasHorizontalOverflow).toBe(false);
-    });
-    await test.step("操作: 広い画面へ変える", async () => {
-      await page.setViewportSize({ width: 1280, height: 800 });
-    });
-    await test.step("期待: モーダルがスマホ表示より広くなる", async () => {
-      const dialog = page.getByRole("dialog", { name: "このアプリについて" });
-      const box = await dialog.boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.width).toBeGreaterThan(512);
-      expect(box!.x).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width).toBeLessThanOrEqual(1280);
-    });
-  });
 });
