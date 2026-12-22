@@ -45,7 +45,7 @@ function HelpSection({
       <h3 className="border-b border-sky-200 pb-1.5 text-base font-bold text-sky-950">
         {title}
       </h3>
-      <div className="mt-2 space-y-3 text-sm leading-relaxed text-slate-700">
+      <div className="mt-2 space-y-3 text-sm leading-relaxed text-slate-700 lg:text-[15px]">
         {children}
       </div>
     </section>
@@ -99,9 +99,9 @@ export function HelpDialog() {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-sky-950/50 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
-        <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-[0_18px_40px_rgba(3,47,86,0.28)] transition-[scale,opacity] duration-150 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
-          <div className="flex shrink-0 items-center justify-between border-b border-sky-100 px-5 py-3 sm:px-6">
-            <Dialog.Title className="flex items-center gap-1.5 text-lg font-bold text-sky-950">
+        <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-lg sm:max-h-[calc(100dvh-2rem)] sm:w-[calc(100vw-2rem)] lg:max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-[0_18px_40px_rgba(3,47,86,0.28)] transition-[scale,opacity] duration-150 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
+          <div className="flex shrink-0 items-center justify-between border-b border-sky-100 px-4 py-3 sm:px-6 lg:px-8">
+            <Dialog.Title className="flex items-center gap-1.5 text-base font-bold text-sky-950 sm:text-lg">
               <Info aria-hidden="true" className="size-5 translate-y-px" />
               このアプリについて
             </Dialog.Title>
@@ -112,12 +112,12 @@ export function HelpDialog() {
               <X aria-hidden="true" className="size-5" />
             </Dialog.Close>
           </div>
-          <div className="overflow-y-auto px-5 py-5 motion-safe:scroll-smooth sm:px-6">
+          <div className="overflow-y-auto px-4 py-5 motion-safe:scroll-smooth sm:px-6 lg:px-8">
             <nav aria-label="目次" className="rounded-xl bg-sky-50 px-4 py-3">
               <p className="text-xs font-bold tracking-wide text-sky-900">
                 目次
               </p>
-              <ul className="mt-1.5 space-y-1 text-sm">
+              <ul className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
                 {HELP_SECTIONS.map((section) => (
                   <li key={section.id}>
                     <button
@@ -152,52 +152,56 @@ export function HelpDialog() {
                 太陽暦の 1 月 1 日が皇帝ノ月 1 日に、大晦日の 12 月 31
                 日が鬼乎ノ日に対応します。
               </p>
-              <table className="w-full border-collapse text-left text-[13px]">
-                <thead>
-                  <tr className="border-b border-sky-200 text-slate-500">
-                    <th scope="col" className="py-1.5 pr-2 font-medium">
-                      名称
-                    </th>
-                    <th scope="col" className="py-1.5 pr-2 font-medium">
-                      読み
-                    </th>
-                    <th scope="col" className="py-1.5 pr-2 font-medium">
-                      英名
-                    </th>
-                    <th
-                      scope="col"
-                      className="py-1.5 text-right font-medium whitespace-nowrap"
-                    >
-                      日数
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {etrianMonthDefinitions().map((definition) => (
-                    <tr
-                      key={definition.month}
-                      className="border-b border-sky-100 last:border-b-0"
-                    >
-                      <th
-                        scope="row"
-                        className={cn(
-                          "py-1.5 pr-2 font-bold whitespace-nowrap",
-                          etrianMonthColorClass(definition.month),
-                        )}
-                      >
-                        {definition.name}
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-80 border-collapse text-left text-[13px] lg:text-sm">
+                  <thead>
+                    <tr className="border-b border-sky-200 text-slate-500">
+                      <th scope="col" className="py-1.5 pr-2 font-medium">
+                        名称
                       </th>
-                      <td className="py-1.5 pr-2 whitespace-nowrap">
-                        {definition.reading}
-                      </td>
-                      <td className="py-1.5 pr-2">{definition.englishName}</td>
-                      <td className="py-1.5 text-right whitespace-nowrap">
-                        {definition.days} 日
-                      </td>
+                      <th scope="col" className="py-1.5 pr-2 font-medium">
+                        読み
+                      </th>
+                      <th scope="col" className="py-1.5 pr-2 font-medium">
+                        英名
+                      </th>
+                      <th
+                        scope="col"
+                        className="py-1.5 text-right font-medium whitespace-nowrap"
+                      >
+                        日数
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {etrianMonthDefinitions().map((definition) => (
+                      <tr
+                        key={definition.month}
+                        className="border-b border-sky-100 last:border-b-0"
+                      >
+                        <th
+                          scope="row"
+                          className={cn(
+                            "py-1.5 pr-2 font-bold whitespace-nowrap",
+                            etrianMonthColorClass(definition.month),
+                          )}
+                        >
+                          {definition.name}
+                        </th>
+                        <td className="py-1.5 pr-2 whitespace-nowrap">
+                          {definition.reading}
+                        </td>
+                        <td className="py-1.5 pr-2">
+                          {definition.englishName}
+                        </td>
+                        <td className="py-1.5 text-right whitespace-nowrap">
+                          {definition.days} 日
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <div className="pt-2">
                 <h4 className="font-bold text-sky-800">鬼乎ノ日の扱い</h4>
                 <p className="mt-1.5">
