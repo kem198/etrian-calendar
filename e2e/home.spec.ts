@@ -959,10 +959,14 @@ test.describe("あしらいと配置", () => {
     await test.step("期待: パネル背景が鬼乎色系で、通常時の青ではない", async () => {
       await expect(page.getByText("鬼乎ノ日").first()).toBeVisible();
       await expect(page.getByText("鬼乎ノ日 1 日")).toHaveCount(0);
-      // ページ地に色が付く (正確な色値は固定しない)
+      // ページ地に色が付く (正確な色値は固定せず、通常時の淡い青色でもない)
       await expect(page.locator("main")).not.toHaveCSS(
         "background-color",
         "rgba(0, 0, 0, 0)",
+      );
+      await expect(page.locator("main")).not.toHaveCSS(
+        "background-color",
+        "rgb(234, 244, 251)",
       );
       const panel = page.locator("header");
       const background = await panel.evaluate(
