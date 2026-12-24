@@ -1072,13 +1072,14 @@ test.describe("このアプリについて", () => {
         "このアプリは何？",
         "世界樹歴とは",
         "閏年の扱い",
+        "インスピレーション元・参考文献",
         "インスピレーション元",
         "参考文献",
         "情報の取り扱い・免責事項",
         "更新履歴",
       ]) {
         await expect(
-          dialog.getByRole("heading", { name: heading }),
+          dialog.getByRole("heading", { name: heading, exact: true }),
         ).toBeVisible();
       }
       await expect(
