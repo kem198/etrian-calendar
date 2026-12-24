@@ -14,6 +14,7 @@ const linkClass =
 const HELP_SECTIONS = [
   { id: "help-about", title: "このアプリは何？" },
   { id: "help-calendar", title: "世界樹歴とは" },
+  { id: "help-leap-year", title: "閏年の扱い" },
   { id: "help-inspiration", title: "インスピレーション元" },
   { id: "help-references", title: "参考文献" },
   { id: "help-privacy", title: "情報の取り扱い・免責事項" },
@@ -202,22 +203,22 @@ export function HelpDialog() {
                   </tbody>
                 </table>
               </div>
-              <div className="pt-2">
-                <h4 className="font-bold text-sky-800">閏年の扱い</h4>
-                <p className="mt-1.5">
-                  公式資料に閏年の定めがないため、本アプリでは次のように扱います。
-                </p>
-                <ul className="mt-1.5 list-disc space-y-1 pl-5">
-                  <li>
-                    閏年の 2 月 29 日は、2 月 28 日と同じ「天牛ノ月 3
-                    日」として扱います。
-                  </li>
-                  <li>
-                    翌 3 月 1 日は「天牛ノ月 4
-                    日」となります。これ以降の日付の対応は通常年と変わりません。
-                  </li>
-                </ul>
-              </div>
+            </HelpSection>
+
+            <HelpSection id="help-leap-year" title="閏年の扱い">
+              <p className="mt-1.5">
+                公式資料に閏年の定めがないため、本アプリでは次のように扱います。
+              </p>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                <li>
+                  閏年の 2 月 29 日は、2 月 28 日と同じ「天牛ノ月 3
+                  日」として扱います。
+                </li>
+                <li>
+                  翌 3 月 1 日は「天牛ノ月 4
+                  日」となります。これ以降の日付の対応は通常年と変わりません。
+                </li>
+              </ul>
             </HelpSection>
 
             <HelpSection id="help-inspiration" title="インスピレーション元">

@@ -114,6 +114,7 @@ export function Clock() {
           <EtrianMonthName
             month={etrian.month}
             nameClassName={clockColorClass}
+            rubyClassName="-top-[0.92em]"
           />
           {isYearEnd ? null : (
             <span className={clockColorClass}>{` ${etrian.day} 日`}</span>
