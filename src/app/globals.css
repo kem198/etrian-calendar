@@ -171,6 +171,8 @@
     );
     -webkit-background-clip: text;
     background-clip: text;
+    /* iOS Safari は color だけでは文字が消えるため、塗りも透明にする */
+    -webkit-text-fill-color: transparent;
     color: transparent;
   }
 
