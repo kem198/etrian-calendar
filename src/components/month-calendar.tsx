@@ -566,9 +566,15 @@ export function MonthCalendar() {
     const page = document.querySelector<HTMLElement>(".etrian-page-background");
     page?.style.setProperty("--etrian-page-background", theme.pageBackground);
     page?.style.setProperty("--etrian-grid-color", theme.gridColor);
+    page?.style.setProperty("--etrian-dark-color", theme.darkColor);
+    page?.style.setProperty("--etrian-deep-color", theme.deepColor);
+    page?.style.setProperty("--etrian-pale-color", theme.paleColor);
     return () => {
       page?.style.removeProperty("--etrian-page-background");
       page?.style.removeProperty("--etrian-grid-color");
+      page?.style.removeProperty("--etrian-dark-color");
+      page?.style.removeProperty("--etrian-deep-color");
+      page?.style.removeProperty("--etrian-pale-color");
     };
   }, [theme]);
 

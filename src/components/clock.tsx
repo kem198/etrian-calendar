@@ -41,8 +41,7 @@ function PeriodIcon({ period }: { period: GameTimePeriod }) {
  * - 左上に時間帯アイコンとゲーム内時間 (時と分)、右上に太陽暦の日付、中央に世界樹歴を置く。
  * - コロンは 1 秒ごとに点滅する。
  * - 上部パネルごと持つ。
- * - 世界樹歴の文字色は、通常月は怒猪ノ月の色で固定する。
- * - 鬼乎ノ日だけ、背景と文字を含めたパネル全体を鬼乎色にして、大晦日の特別感を出す。
+ * - パネルの背景と世界樹歴の文字色は、表示中の月のテーマ色に合わせる。
  *
  * @returns 時計の表示要素
  */
@@ -72,16 +71,11 @@ export function Clock() {
   });
   const isColonVisible = now.getSeconds() % 2 === 0;
   const gameTime = gameTimeOf(now);
-  // 時計部は月色で変えず怒猪ノ月の色で固定し、鬼乎ノ日だけ
-  // 背景と文字を含めたパネル全体を鬼乎色にする
   const isYearEnd = etrian.month === "year-end";
-  const clockColorClass = isYearEnd ? "text-[#F7C6DD]" : "text-[#88DAED]";
+  // パネルの地と文字は表示中の月のテーマ色に合わせる
+  const clockColorClass = "text-(--etrian-pale-color,#88DAED)";
   return (
-    <header
-      className={`etrian-status-panel flex flex-col items-center p-4 md:p-6 text-center text-white ${
-        isYearEnd ? "etrian-status-panel-year-end" : ""
-      }`}
-    >
+    <header className="etrian-status-panel flex flex-col items-center p-4 md:p-6 text-center text-white">
       <h1 className="sr-only">冒険者の暦</h1>
       <div className="flex w-full items-start justify-between">
         <p className="flex items-start gap-1.5">
@@ -106,9 +100,7 @@ export function Clock() {
           </span>
         </p>
         <p
-          className={`text-sm leading-none tabular-nums sm:text-base ${
-            isYearEnd ? "text-[#F7C6DD]/55" : "text-white/55"
-          }`}
+          className={`text-sm leading-none tabular-nums sm:text-base ${"text-(--etrian-pale-color,#FFFFFF)/55"}`}
         >
           <span>
             {now.getMonth() + 1} 月 {now.getDate()} 日 ({WEEKDAYS[now.getDay()]}
