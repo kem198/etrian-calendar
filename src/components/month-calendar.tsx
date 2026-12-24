@@ -139,6 +139,8 @@ function etrianBasisCells(year: number, month: EtrianMonth): CalendarCell[] {
     cells.push({
       key: `etrian-${day}`,
       primaryLabel: String(day),
+      primaryColorClass: etrianMonthColorClass(etrianMonth),
+      isPrimaryBold: true,
       secondaryLabel: formatSolarDate(solarDate),
       secondaryLines: solarDateLines(solarDate),
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
@@ -152,6 +154,8 @@ function etrianBasisCells(year: number, month: EtrianMonth): CalendarCell[] {
       cells.push({
         key: "etrian-3-second",
         primaryLabel: String(day),
+        primaryColorClass: etrianMonthColorClass(etrianMonth),
+        isPrimaryBold: true,
         secondaryLabel: formatSolarDate(secondSolarDate),
         secondaryLines: solarDateLines(secondSolarDate),
         hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
@@ -267,11 +271,13 @@ function CalendarCellView({
     >
       <span
         className={cn(
-          cell.primaryColorClass,
+          // 今日は親の強調色を効かせるため、月色を直接当てない
+          !isToday && cell.primaryColorClass,
           // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
           cell.primaryLabel.length > 2 &&
             "text-[12px] leading-tight whitespace-nowrap md:text-[13px]",
-          cell.isPrimaryBold && "font-bold",
+          cell.isPrimaryBold && "font-semibold",
+          isToday && "font-bold",
         )}
       >
         {cell.primaryLabel}
