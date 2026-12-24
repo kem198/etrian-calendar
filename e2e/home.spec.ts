@@ -1071,15 +1071,15 @@ test.describe("このアプリについて", () => {
       for (const heading of [
         "このアプリは何？",
         "世界樹歴とは",
-        "鬼乎ノ日の扱い",
         "閏年の扱い",
+        "クレジット",
         "インスピレーション元",
         "参考文献",
         "情報の取り扱い・免責事項",
         "更新履歴",
       ]) {
         await expect(
-          dialog.getByRole("heading", { name: heading }),
+          dialog.getByRole("heading", { name: heading, exact: true }),
         ).toBeVisible();
       }
       await expect(
