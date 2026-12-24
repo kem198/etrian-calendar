@@ -8,6 +8,9 @@ export const CHANGELOG = [
   {
     version: "v0.1.0",
     date: "2026-12-21",
-    changes: ["アプリを公開しました。"],
+    changes: [
+      "アプリを公開しました。",
+      "今日の世界樹歴の月に対応する色で、カレンダー全体が変わるようになりました。",
+    ],
   },
 ] as const;

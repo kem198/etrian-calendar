@@ -203,12 +203,6 @@ export function HelpDialog() {
                 </table>
               </div>
               <div className="pt-2">
-                <h4 className="font-bold text-sky-800">鬼乎ノ日の扱い</h4>
-                <p className="mt-1.5">
-                  鬼乎ノ日は、どの月にも属さない大晦日の特別な日です。当日は、カレンダーが特別な色で表示されます。
-                </p>
-              </div>
-              <div className="pt-2">
                 <h4 className="font-bold text-sky-800">閏年の扱い</h4>
                 <p className="mt-1.5">
                   公式資料に閏年の定めがないため、本アプリでは次のように扱います。

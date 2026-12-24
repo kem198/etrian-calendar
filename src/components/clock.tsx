@@ -108,7 +108,7 @@ export function Clock() {
           </span>
         </p>
       </div>
-      <p className="mt-[17.5px] text-[24px] leading-[1.35] font-bold sm:mt-5 sm:text-[32px] md:mt-[21.5px] md:text-[36px]">
+      <p className="mt-[24px] text-[24px] leading-[1.35] font-bold sm:mt-7 sm:text-[32px] md:mt-[29px] md:text-[36px]">
         <span className="sr-only">{formatEtrianDate(etrian)}</span>
         <span aria-hidden="true" className="etrian-header-ruby">
           <EtrianMonthName
