@@ -152,13 +152,23 @@
   .etrian-status-panel {
     background-image: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--etrian-dark-color, #0d5a94) 82%, white) 0%,
-      var(--etrian-dark-color, #07406e) 48%,
-      color-mix(in srgb, var(--etrian-dark-color, #032f56) 55%, black) 100%
+      color-mix(in srgb, var(--etrian-dark-color, #0d5a94) 88%, black) 0%,
+      color-mix(in srgb, var(--etrian-dark-color, #07406e) 72%, black) 48%,
+      color-mix(in srgb, var(--etrian-dark-color, #032f56) 42%, black) 100%
     );
     box-shadow:
       inset 0 1px 0
         color-mix(in srgb, var(--etrian-pale-color, #bae6fd) 35%, transparent),
       inset 0 -18px 30px rgba(2, 32, 62, 0.35);
+  }
+
+  /* ヘッダーの文字は淡い月色を白へ寄せ、濃い地との差を付ける */
+  .etrian-header-text {
+    color: color-mix(in srgb, var(--etrian-pale-color, #88daed) 45%, white);
+  }
+
+  .etrian-header-subtext {
+    color: color-mix(in srgb, var(--etrian-pale-color, #ffffff) 35%, white);
+    opacity: 0.82;
   }
 }

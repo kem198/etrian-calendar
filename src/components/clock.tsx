@@ -73,7 +73,7 @@ export function Clock() {
   const gameTime = gameTimeOf(now);
   const isYearEnd = etrian.month === "year-end";
   // パネルの地と文字は今日の月のテーマ色に合わせる
-  const clockColorClass = "text-(--etrian-pale-color,#88DAED)";
+  const clockColorClass = "etrian-header-text";
   return (
     <header className="etrian-status-panel flex flex-col items-center p-4 md:p-6 text-center text-white">
       <h1 className="sr-only">冒険者の暦</h1>
@@ -100,7 +100,7 @@ export function Clock() {
           </span>
         </p>
         <p
-          className={`text-sm leading-none tabular-nums sm:text-base ${"text-(--etrian-pale-color,#FFFFFF)/55"}`}
+          className={`text-sm leading-none tabular-nums sm:text-base ${"etrian-header-subtext"}`}
         >
           <span>
             {now.getMonth() + 1} 月 {now.getDate()} 日 ({WEEKDAYS[now.getDay()]}
