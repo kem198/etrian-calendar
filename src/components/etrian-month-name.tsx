@@ -15,7 +15,13 @@ import {
  * @param props.month - 月 (1〜13 または `"year-end"`)
  * @returns ルビ付き月名の表示要素
  */
-export function EtrianMonthName({ month }: { month: EtrianMonth }) {
+export function EtrianMonthName({
+  month,
+  nameClassName,
+}: {
+  month: EtrianMonth;
+  nameClassName?: string;
+}) {
   const name = etrianMonthName(month);
   return (
     <span aria-hidden="true">
@@ -25,7 +31,7 @@ export function EtrianMonthName({ month }: { month: EtrianMonth }) {
         <span className="absolute -top-[0.68em] left-1/2 -translate-x-1/2 text-[0.4em] leading-none font-normal tracking-wide whitespace-nowrap">
           {etrianMonthReading(month)}
         </span>
-        {name}
+        <span className={nameClassName}>{name}</span>
       </span>
     </span>
   );

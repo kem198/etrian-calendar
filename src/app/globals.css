@@ -162,6 +162,10 @@
 
   /* ヘッダーの文字は淡い月色を白へ寄せ、濃い地との差を付ける */
   /* 月名は参考画像の文字のように、薄い色から深い色へ移る */
+  .etrian-header-ruby {
+    color: var(--etrian-header-text-middle, #7bffde);
+  }
+
   .etrian-header-text {
     background-image: linear-gradient(
       180deg,
@@ -174,12 +178,6 @@
     /* iOS Safari は color だけでは文字が消えるため、塗りも透明にする */
     -webkit-text-fill-color: transparent;
     color: transparent;
-  }
-
-  /* ルビは親の背景範囲外に出るため、中央の色で単色にする */
-  .etrian-header-text span span span {
-    color: var(--etrian-header-text-middle, #7bffde);
-    -webkit-text-fill-color: var(--etrian-header-text-middle, #7bffde);
   }
 
   .etrian-header-subtext {

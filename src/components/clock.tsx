@@ -110,9 +110,14 @@ export function Clock() {
       </div>
       <p className="mt-[17.5px] text-[24px] leading-[1.35] font-bold sm:mt-5 sm:text-[32px] md:mt-[21.5px] md:text-[36px]">
         <span className="sr-only">{formatEtrianDate(etrian)}</span>
-        <span aria-hidden="true" className={clockColorClass}>
-          <EtrianMonthName month={etrian.month} />
-          {isYearEnd ? null : ` ${etrian.day} 日`}
+        <span aria-hidden="true" className="etrian-header-ruby">
+          <EtrianMonthName
+            month={etrian.month}
+            nameClassName={clockColorClass}
+          />
+          {isYearEnd ? null : (
+            <span className={clockColorClass}>{` ${etrian.day} 日`}</span>
+          )}
         </span>
       </p>
     </header>
