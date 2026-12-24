@@ -275,7 +275,8 @@ function CalendarCellView({
           // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
           cell.primaryLabel.length > 2 &&
             "text-[12px] leading-tight whitespace-nowrap md:text-[13px]",
-          cell.isPrimaryBold && "font-bold",
+          cell.isPrimaryBold && "font-semibold",
+          isToday && "font-bold",
         )}
       >
         {cell.primaryLabel}
