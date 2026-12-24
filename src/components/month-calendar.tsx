@@ -570,12 +570,30 @@ export function MonthCalendar() {
     page.style.setProperty("--etrian-dark-color", theme.darkColor);
     page.style.setProperty("--etrian-deep-color", theme.deepColor);
     page.style.setProperty("--etrian-pale-color", theme.paleColor);
+    page.style.setProperty("--etrian-header-top", theme.headerTop);
+    page.style.setProperty("--etrian-header-middle", theme.headerMiddle);
+    page.style.setProperty("--etrian-header-bottom", theme.headerBottom);
+    page.style.setProperty("--etrian-header-text-top", theme.headerTextTop);
+    page.style.setProperty(
+      "--etrian-header-text-middle",
+      theme.headerTextMiddle,
+    );
+    page.style.setProperty(
+      "--etrian-header-text-bottom",
+      theme.headerTextBottom,
+    );
     return () => {
       page.style.removeProperty("--etrian-page-background");
       page.style.removeProperty("--etrian-grid-color");
       page.style.removeProperty("--etrian-dark-color");
       page.style.removeProperty("--etrian-deep-color");
       page.style.removeProperty("--etrian-pale-color");
+      page.style.removeProperty("--etrian-header-top");
+      page.style.removeProperty("--etrian-header-middle");
+      page.style.removeProperty("--etrian-header-bottom");
+      page.style.removeProperty("--etrian-header-text-top");
+      page.style.removeProperty("--etrian-header-text-middle");
+      page.style.removeProperty("--etrian-header-text-bottom");
     };
   }, [theme]);
 

@@ -37,6 +37,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#163A36",
       paleColor: "#93DDD6",
       darkColor: "#318078",
+      headerTop: "#2C6195",
+      headerMiddle: "#004F9E",
+      headerBottom: "#003061",
+      headerTextTop: "#DAFF9F",
+      headerTextMiddle: "#7BFFDE",
+      headerTextBottom: "#2E8FC0",
     },
   },
   {
@@ -53,6 +59,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#1A3A2B",
       paleColor: "#A0E2C3",
       darkColor: "#398160",
+      headerTop: "#27697F",
+      headerMiddle: "#005E7E",
+      headerBottom: "#003B4F",
+      headerTextTop: "#DAFF9F",
+      headerTextMiddle: "#A8FDBF",
+      headerTextBottom: "#0F99A0",
     },
   },
   {
@@ -69,6 +81,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#183B26",
       paleColor: "#A6F6C7",
       darkColor: "#368355",
+      headerTop: "#27697F",
+      headerMiddle: "#005E7E",
+      headerBottom: "#003B4F",
+      headerTextTop: "#DAFF9F",
+      headerTextMiddle: "#A8FDBF",
+      headerTextBottom: "#0F99A0",
     },
   },
   {
@@ -85,6 +103,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#193B23",
       paleColor: "#ACFAC3",
       darkColor: "#38834E",
+      headerTop: "#27697F",
+      headerMiddle: "#005E7E",
+      headerBottom: "#003B4F",
+      headerTextTop: "#E4FFB0",
+      headerTextMiddle: "#ABFEBD",
+      headerTextBottom: "#3EA09F",
     },
   },
   {
@@ -101,6 +125,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#213A0D",
       paleColor: "#B3F181",
       darkColor: "#49811C",
+      headerTop: "#236961",
+      headerMiddle: "#005E53",
+      headerBottom: "#003B33",
+      headerTextTop: "#E5F39E",
+      headerTextMiddle: "#B4F555",
+      headerTextBottom: "#11885B",
     },
   },
   {
@@ -117,6 +147,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#1D3A0D",
       paleColor: "#A7ED80",
       darkColor: "#41811C",
+      headerTop: "#236961",
+      headerMiddle: "#005E53",
+      headerBottom: "#003B33",
+      headerTextTop: "#E8F79E",
+      headerTextMiddle: "#B2FA52",
+      headerTextBottom: "#0F9E55",
     },
   },
   {
@@ -133,6 +169,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#233A0D",
       paleColor: "#B8F081",
       darkColor: "#4D801C",
+      headerTop: "#236961",
+      headerMiddle: "#005E53",
+      headerBottom: "#003B33",
+      headerTextTop: "#E1F19B",
+      headerTextMiddle: "#ACFA4D",
+      headerTextBottom: "#11885C",
     },
   },
   {
@@ -149,6 +191,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#443108",
       paleColor: "#F6CA71",
       darkColor: "#976C12",
+      headerTop: "#61532C",
+      headerMiddle: "#574308",
+      headerBottom: "#3A2C00",
+      headerTextTop: "#FFF3A0",
+      headerTextMiddle: "#F4C84A",
+      headerTextBottom: "#AA5D1D",
     },
   },
   {
@@ -165,6 +213,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#433109",
       paleColor: "#E8C471",
       darkColor: "#946D15",
+      headerTop: "#61532C",
+      headerMiddle: "#574308",
+      headerBottom: "#3A2C00",
+      headerTextTop: "#FFF0A0",
+      headerTextMiddle: "#F0C74C",
+      headerTextBottom: "#AA5D1D",
     },
   },
   {
@@ -181,6 +235,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#42330B",
       paleColor: "#E7C875",
       darkColor: "#927119",
+      headerTop: "#61532C",
+      headerMiddle: "#574308",
+      headerBottom: "#3A2C00",
+      headerTextTop: "#F8F47F",
+      headerTextMiddle: "#F5CB4E",
+      headerTextBottom: "#A86A1D",
     },
   },
   {
@@ -197,6 +257,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#1B3842",
       paleColor: "#A5E2F6",
       darkColor: "#3B7C92",
+      headerTop: "#3D4B56",
+      headerMiddle: "#213546",
+      headerBottom: "#12222E",
+      headerTextTop: "#E8FFFF",
+      headerTextMiddle: "#9AFCFE",
+      headerTextBottom: "#4676A3",
     },
   },
   {
@@ -213,6 +279,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#1A373F",
       paleColor: "#A6E5F6",
       darkColor: "#3A7B8D",
+      headerTop: "#3D4B56",
+      headerMiddle: "#213546",
+      headerBottom: "#12222E",
+      headerTextTop: "#C7FFF7",
+      headerTextMiddle: "#A0FFFE",
+      headerTextBottom: "#357197",
     },
   },
   {
@@ -229,6 +301,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#1B383F",
       paleColor: "#A6E3F2",
       darkColor: "#3B7D8C",
+      headerTop: "#3D4B56",
+      headerMiddle: "#213546",
+      headerBottom: "#12222E",
+      headerTextTop: "#E0FFFF",
+      headerTextMiddle: "#9CFEFE",
+      headerTextBottom: "#386A90",
     },
   },
   {
@@ -245,6 +323,12 @@ const ETRIAN_MONTHS = [
       deepColor: "#6B1038",
       paleColor: "#F7C6DD",
       darkColor: "#A8436F",
+      headerTop: "#6E143B",
+      headerMiddle: "#5B0D30",
+      headerBottom: "#3E0820",
+      headerTextTop: "#FFB0D8",
+      headerTextMiddle: "#FE36A6",
+      headerTextBottom: "#C2184A",
     },
   },
 ] as const satisfies readonly {
@@ -261,6 +345,12 @@ const ETRIAN_MONTHS = [
     deepColor: string;
     paleColor: string;
     darkColor: string;
+    headerTop: string;
+    headerMiddle: string;
+    headerBottom: string;
+    headerTextTop: string;
+    headerTextMiddle: string;
+    headerTextBottom: string;
   };
 }[];
 
