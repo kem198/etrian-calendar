@@ -15,8 +15,7 @@ const HELP_SECTIONS = [
   { id: "help-about", title: "このアプリは何？" },
   { id: "help-calendar", title: "世界樹歴とは" },
   { id: "help-leap-year", title: "閏年の扱い" },
-  { id: "help-inspiration", title: "インスピレーション元" },
-  { id: "help-references", title: "参考文献" },
+  { id: "help-sources", title: "出典" },
   { id: "help-privacy", title: "情報の取り扱い・免責事項" },
   { id: "help-changelog", title: "更新履歴" },
 ] as const;
@@ -221,7 +220,8 @@ export function HelpDialog() {
               </ul>
             </HelpSection>
 
-            <HelpSection id="help-inspiration" title="インスピレーション元">
+            <HelpSection id="help-sources" title="出典">
+              <h4 className="font-bold text-sky-800">インスピレーション元</h4>
               <p>
                 本アプリは、以下の作品と先行アプリからインスピレーションを受けて作成した非公式のファンアプリです。
               </p>
@@ -247,12 +247,7 @@ export function HelpDialog() {
                   </a>
                 </li>
               </ul>
-              <p>
-                各権利者から権利に関する申し出があり、合意に至らなかった場合は、速やかに公開を取り下げます。
-              </p>
-            </HelpSection>
-
-            <HelpSection id="help-references" title="参考文献">
+              <h4 className="pt-2 font-bold text-sky-800">参考文献</h4>
               <ul className="mt-1.5 list-disc space-y-1 pl-5">
                 <li>
                   <a
@@ -285,6 +280,9 @@ export function HelpDialog() {
                   </a>
                 </li>
               </ul>
+              <p>
+                各権利者から権利に関する申し出があり、合意に至らなかった場合は、速やかに公開を取り下げます。
+              </p>
             </HelpSection>
 
             <HelpSection id="help-privacy" title="情報の取り扱い・免責事項">
