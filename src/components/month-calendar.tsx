@@ -8,7 +8,7 @@ import {
   Sprout,
   Sun,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { EtrianMonthName } from "@/components/etrian-month-name";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
   etrianMonthColorClass,
   etrianMonthHoverBackgroundClass,
   etrianMonthName,
+  etrianMonthTheme,
   etrianMonthBarClass,
   etrianToSolar,
   formatEtrianDate,
@@ -251,7 +252,6 @@ function CalendarCellView({
     cell.solarDate.year === today.getFullYear() &&
     cell.solarDate.month === today.getMonth() + 1 &&
     cell.solarDate.day === today.getDate();
-  const isYearEnd = solarToEtrian(cell.solarDate).month === "year-end";
   return (
     <div
       aria-current={isToday ? "date" : undefined}
@@ -260,11 +260,9 @@ function CalendarCellView({
         // 今日セルは月の薄いホバー地で強調が上書きされないよう、ホバーも強調色の濃い方にする
         !isToday && cell.hoverBackgroundClass,
         // 今日の強調は淡い地色と太字だけにし、枠や影や下バーは付けない。
-        // 鬼乎ノ日が今日のときは E6 トーンに揃える
+        // 今日の強調は表示中の月のテーマ色に揃える
         isToday &&
-          (isYearEnd
-            ? "bg-[#F7C6DD]/50 font-bold text-[#6B1038] hover:bg-[#F7C6DD]/60"
-            : "bg-sky-100 font-bold text-sky-950 hover:bg-sky-100"),
+          "bg-(--etrian-pale-color)/50 font-bold text-(--etrian-deep-color) hover:bg-(--etrian-pale-color)/60",
       )}
     >
       <span
@@ -461,22 +459,16 @@ function MonthHeading({
 function BasisSwitch({
   basis,
   onChange,
-  isYearEnd,
 }: {
   basis: CalendarBasis;
   onChange: (nextBasis: CalendarBasis) => void;
-  isYearEnd: boolean;
 }) {
   const buttonClass = (selected: boolean) =>
     cn(
       "relative z-10 h-9 min-w-0 flex-1 cursor-pointer rounded-full bg-transparent px-3 text-sm font-bold active:not-aria-[haspopup]:translate-y-0 sm:px-5 sm:text-[15px]",
       selected
-        ? isYearEnd
-          ? "text-[#6B1038] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#6B1038]"
-          : "text-[#06333B] [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-[#06333B]"
-        : isYearEnd
-          ? "text-[#F7C6DD]/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-[#F7C6DD]"
-          : "text-[#A8E6EC]/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-white",
+        ? "text-(--etrian-deep-color) [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-(--etrian-deep-color)"
+        : "text-(--etrian-pale-color)/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-(--etrian-pale-color)",
     );
   return (
     <div
@@ -486,15 +478,13 @@ function BasisSwitch({
       // 余白を押しても反対側へ切り替える
       onClick={() => onChange(basis === "solar" ? "etrian" : "solar")}
       className={cn(
-        "relative flex w-[15rem] max-w-full min-w-0 cursor-pointer justify-center gap-1 rounded-full p-0.5 shadow-sm sm:w-[18rem] sm:p-1",
-        isYearEnd ? "bg-[#6B1038]" : "bg-[#0A2348]",
+        "relative flex w-[15rem] max-w-full min-w-0 cursor-pointer justify-center gap-1 rounded-full bg-(--etrian-deep-color) p-0.5 shadow-sm sm:w-[18rem] sm:p-1",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-0.5 left-0.5 w-[116px] rounded-full transition-transform duration-200 motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[138px]",
-          isYearEnd ? "bg-[#F7C6DD]" : "bg-[#8FE0E8]",
+          "absolute inset-y-0.5 left-0.5 w-[116px] rounded-full bg-(--etrian-pale-color) transition-transform duration-200 motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[138px]",
           basis === "etrian"
             ? "translate-x-[120px] sm:translate-x-[142px]"
             : "translate-x-0",
@@ -565,7 +555,24 @@ export function MonthCalendar() {
     return () => clearInterval(timer);
   }, []);
 
-  if (today === null || anchor === null || basis === null) {
+  // テーマは表示中の月 (基準日を含む世界樹歴の月) に合わせる。
+  // 太陽暦基準でも月送りで基準日が移るため、色が巡る
+  const themeMonth = anchor === null ? null : solarToEtrian(anchor).month;
+  const theme = themeMonth === null ? null : etrianMonthTheme(themeMonth);
+  useEffect(() => {
+    if (theme === null) {
+      return;
+    }
+    const page = document.querySelector<HTMLElement>(".etrian-page-background");
+    page?.style.setProperty("--etrian-page-background", theme.pageBackground);
+    page?.style.setProperty("--etrian-grid-color", theme.gridColor);
+    return () => {
+      page?.style.removeProperty("--etrian-page-background");
+      page?.style.removeProperty("--etrian-grid-color");
+    };
+  }, [theme]);
+
+  if (today === null || anchor === null || basis === null || theme === null) {
     return (
       <div
         aria-hidden="true"
@@ -575,14 +582,10 @@ export function MonthCalendar() {
   }
 
   const { year, month } = displayMonthForAnchor(anchor, basis);
-  // 今日が鬼乎ノ日の日は、切り替えや操作ボタンも E6 トーンに揃える
-  const isYearEndToday = solarToEtrian(toSolarDate(today)).month === "year-end";
   const navButtonClass = cn(
     // 矢印の見た目は 36px のまま、スマホでは疑似要素でタップ領域を広げる
-    "relative cursor-pointer after:absolute after:-inset-1.5 [&_svg]:size-5 sm:after:inset-0 sm:[&_svg]:size-4",
-    isYearEndToday
-      ? "text-[#A8436F] [&:not(:disabled)]:hover:bg-[#F7C6DD]/40 [&:not(:disabled)]:hover:text-[#6B1038]"
-      : "text-teal-800 [&:not(:disabled)]:hover:bg-teal-50 [&:not(:disabled)]:hover:text-teal-900",
+    "relative cursor-pointer text-(--etrian-dark-color) after:absolute after:-inset-1.5 [&_svg]:size-5 sm:after:inset-0 sm:[&_svg]:size-4",
+    "[&:not(:disabled)]:hover:bg-(--etrian-pale-color)/40 [&:not(:disabled)]:hover:text-(--etrian-deep-color)",
   );
 
   const handleMoveMonth = (delta: number) => {
@@ -610,19 +613,20 @@ export function MonthCalendar() {
   return (
     <section
       aria-label="月カレンダー"
-      className={cn(
-        "w-full border-t-4 bg-card px-2 py-4 sm:px-4 sm:py-5 md:px-6 md:py-6",
-        isYearEndToday ? "border-[#A8436F]" : "border-sky-200",
-      )}
+      style={
+        {
+          "--etrian-dark-color": theme.darkColor,
+          "--etrian-deep-color": theme.deepColor,
+          "--etrian-pale-color": theme.paleColor,
+          borderColor: theme.darkColor,
+        } as CSSProperties
+      }
+      className="w-full border-t-4 bg-card px-2 py-4 sm:px-4 sm:py-5 md:px-6 md:py-6"
     >
       <div className="mb-4 flex items-center justify-center gap-2 sm:mb-5 sm:grid sm:grid-cols-[1fr_auto_1fr]">
         {/* デスクトップでも切り替えを中央に保つための左側の空き */}
         <div aria-hidden="true" className="hidden sm:block" />
-        <BasisSwitch
-          basis={basis}
-          onChange={handleChangeBasis}
-          isYearEnd={isYearEndToday}
-        />
+        <BasisSwitch basis={basis} onChange={handleChangeBasis} />
         {/* 見出し行の左右を矢印だけにして対称に保つため、
             「今日」は切り替え行の右に文字で置く */}
         <Button

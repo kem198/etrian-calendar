@@ -130,21 +130,22 @@
 }
 
 @layer components {
-  /* ページ地は淡い青地に細い格子を敷く。パネルとカレンダー内には入れない */
+  /* ページ地は表示中の月の淡い色に細い格子を敷く。パネルとカレンダー内には入れない */
   .etrian-page-background {
-    background-color: #eaf4fb;
+    background-color: var(--etrian-page-background, #eaf4fb);
     background-image:
-      linear-gradient(rgba(56, 130, 180, 0.12) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56, 130, 180, 0.12) 1px, transparent 1px);
+      linear-gradient(
+        color-mix(in srgb, var(--etrian-grid-color, #3882b4) 40%, transparent)
+          1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--etrian-grid-color, #3882b4) 40%, transparent)
+          1px,
+        transparent 1px
+      );
     background-size: 28px 28px;
-  }
-
-  /* 鬼乎ノ日の日だけページ地を淡ピンク格子にする */
-  .etrian-page-background-year-end {
-    background-color: #fbeef3;
-    background-image:
-      linear-gradient(rgba(217, 167, 188, 0.55) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(217, 167, 188, 0.55) 1px, transparent 1px);
   }
 
   /* 時計の上部パネル。深い青のグラデーションだけにする */

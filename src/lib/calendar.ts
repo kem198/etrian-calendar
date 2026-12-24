@@ -31,6 +31,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#318078]",
     barClass: "bg-[#318078]",
     hoverBackgroundClass: "hover:bg-[#6FD2C8]/15",
+    theme: {
+      pageBackground: "#EBF9F7",
+      gridColor: "#6FD2C8",
+      deepColor: "#163A36",
+      paleColor: "#93DDD6",
+      darkColor: "#318078",
+    },
   },
   {
     month: 2,
@@ -40,6 +47,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#398160]",
     barClass: "bg-[#398160]",
     hoverBackgroundClass: "hover:bg-[#80D8AF]/15",
+    theme: {
+      pageBackground: "#EDFAF4",
+      gridColor: "#80D8AF",
+      deepColor: "#1A3A2B",
+      paleColor: "#A0E2C3",
+      darkColor: "#398160",
+    },
   },
   {
     month: 3,
@@ -49,6 +63,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#368355]",
     barClass: "bg-[#368355]",
     hoverBackgroundClass: "hover:bg-[#89F3B4]/15",
+    theme: {
+      pageBackground: "#EEFDF4",
+      gridColor: "#89F3B4",
+      deepColor: "#183B26",
+      paleColor: "#A6F6C7",
+      darkColor: "#368355",
+    },
   },
   {
     month: 4,
@@ -58,6 +79,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#38834E]",
     barClass: "bg-[#38834E]",
     hoverBackgroundClass: "hover:bg-[#90F8AF]/15",
+    theme: {
+      pageBackground: "#EFFEF4",
+      gridColor: "#90F8AF",
+      deepColor: "#193B23",
+      paleColor: "#ACFAC3",
+      darkColor: "#38834E",
+    },
   },
   {
     month: 5,
@@ -67,6 +95,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#49811C]",
     barClass: "bg-[#49811C]",
     hoverBackgroundClass: "hover:bg-[#9AEC57]/15",
+    theme: {
+      pageBackground: "#F1FCE7",
+      gridColor: "#9AEC57",
+      deepColor: "#213A0D",
+      paleColor: "#B3F181",
+      darkColor: "#49811C",
+    },
   },
   {
     month: 6,
@@ -76,6 +111,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#41811C]",
     barClass: "bg-[#41811C]",
     hoverBackgroundClass: "hover:bg-[#8AE755]/15",
+    theme: {
+      pageBackground: "#EFFCE7",
+      gridColor: "#8AE755",
+      deepColor: "#1D3A0D",
+      paleColor: "#A7ED80",
+      darkColor: "#41811C",
+    },
   },
   {
     month: 7,
@@ -85,6 +127,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#4D801C]",
     barClass: "bg-[#4D801C]",
     hoverBackgroundClass: "hover:bg-[#A0EB57]/15",
+    theme: {
+      pageBackground: "#F2FCE7",
+      gridColor: "#A0EB57",
+      deepColor: "#233A0D",
+      paleColor: "#B8F081",
+      darkColor: "#4D801C",
+    },
   },
   {
     month: 8,
@@ -94,6 +143,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#976C12]",
     barClass: "bg-[#976C12]",
     hoverBackgroundClass: "hover:bg-[#F3B942]/15",
+    theme: {
+      pageBackground: "#FDF5E5",
+      gridColor: "#F3B942",
+      deepColor: "#443108",
+      paleColor: "#F6CA71",
+      darkColor: "#976C12",
+    },
   },
   {
     month: 9,
@@ -103,6 +159,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#946D15]",
     barClass: "bg-[#946D15]",
     hoverBackgroundClass: "hover:bg-[#E1B042]/15",
+    theme: {
+      pageBackground: "#FBF4E5",
+      gridColor: "#E1B042",
+      deepColor: "#433109",
+      paleColor: "#E8C471",
+      darkColor: "#946D15",
+    },
   },
   {
     month: 10,
@@ -112,6 +175,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#927119]",
     barClass: "bg-[#927119]",
     hoverBackgroundClass: "hover:bg-[#DFB547]/15",
+    theme: {
+      pageBackground: "#FBF5E5",
+      gridColor: "#DFB547",
+      deepColor: "#42330B",
+      paleColor: "#E7C875",
+      darkColor: "#927119",
+    },
   },
   {
     month: 11,
@@ -121,6 +191,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#3B7C92]",
     barClass: "bg-[#3B7C92]",
     hoverBackgroundClass: "hover:bg-[#87D8F3]/15",
+    theme: {
+      pageBackground: "#EEFAFD",
+      gridColor: "#87D8F3",
+      deepColor: "#1B3842",
+      paleColor: "#A5E2F6",
+      darkColor: "#3B7C92",
+    },
   },
   {
     month: 12,
@@ -130,6 +207,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#3A7B8D]",
     barClass: "bg-[#3A7B8D]",
     hoverBackgroundClass: "hover:bg-[#88DCF3]/15",
+    theme: {
+      pageBackground: "#EEFAFD",
+      gridColor: "#88DCF3",
+      deepColor: "#1A373F",
+      paleColor: "#A6E5F6",
+      darkColor: "#3A7B8D",
+    },
   },
   {
     month: 13,
@@ -139,6 +223,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#3B7D8C]",
     barClass: "bg-[#3B7D8C]",
     hoverBackgroundClass: "hover:bg-[#88DAED]/15",
+    theme: {
+      pageBackground: "#EEFAFC",
+      gridColor: "#88DAED",
+      deepColor: "#1B383F",
+      paleColor: "#A6E3F2",
+      darkColor: "#3B7D8C",
+    },
   },
   {
     month: "year-end",
@@ -148,6 +239,13 @@ const ETRIAN_MONTHS = [
     colorClass: "text-[#A8436F]",
     barClass: "bg-[#A8436F]",
     hoverBackgroundClass: "hover:bg-[#A8436F]/12",
+    theme: {
+      pageBackground: "#FBEEF3",
+      gridColor: "#D9A7BC",
+      deepColor: "#6B1038",
+      paleColor: "#F7C6DD",
+      darkColor: "#A8436F",
+    },
   },
 ] as const satisfies readonly {
   month: EtrianMonth;
@@ -157,6 +255,13 @@ const ETRIAN_MONTHS = [
   colorClass: string;
   barClass: string;
   hoverBackgroundClass: string;
+  theme: {
+    pageBackground: string;
+    gridColor: string;
+    deepColor: string;
+    paleColor: string;
+    darkColor: string;
+  };
 }[];
 
 const SOLAR_MONTH_DAYS = [
@@ -501,4 +606,18 @@ export function etrianMonthDefinitions(): readonly EtrianMonthDefinition[] {
  */
 export function etrianMonthHoverBackgroundClass(month: EtrianMonth): string {
   return etrianMonthEntry(month).hoverBackgroundClass;
+}
+
+/**
+ * 表示中の月のテーマ色を返す。
+ *
+ * - ページ地、格子、切り替え UI、操作ボタンで使う色を月ごとに返す。
+ * - 色の正確な値はあしらいとして扱い、月ごとに変わることだけを約束にする。
+ *
+ * @param month - 月 (1〜13 または `"year-end"`)
+ * @returns テーマ色
+ * @throws {@link RangeError} 型の範囲外の月を渡した場合
+ */
+export function etrianMonthTheme(month: EtrianMonth) {
+  return etrianMonthEntry(month).theme;
 }

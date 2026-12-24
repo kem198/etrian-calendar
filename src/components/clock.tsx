@@ -56,24 +56,6 @@ export function Clock() {
     return () => clearInterval(timer);
   }, []);
 
-  // 鬼乎ノ日の日だけページ地を淡ピンク格子にする
-  useEffect(() => {
-    if (now === null) {
-      return;
-    }
-    const isYearEnd =
-      solarToEtrian({
-        year: now.getFullYear(),
-        month: now.getMonth() + 1,
-        day: now.getDate(),
-      }).month === "year-end";
-    const page = document.querySelector(".etrian-page-background");
-    page?.classList.toggle("etrian-page-background-year-end", isYearEnd);
-    return () => {
-      page?.classList.remove("etrian-page-background-year-end");
-    };
-  }, [now]);
-
   if (now === null) {
     return (
       <header
