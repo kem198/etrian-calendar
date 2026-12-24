@@ -139,6 +139,7 @@ function etrianBasisCells(year: number, month: EtrianMonth): CalendarCell[] {
     cells.push({
       key: `etrian-${day}`,
       primaryLabel: String(day),
+      primaryColorClass: etrianMonthColorClass(etrianMonth),
       secondaryLabel: formatSolarDate(solarDate),
       secondaryLines: solarDateLines(solarDate),
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
@@ -152,6 +153,7 @@ function etrianBasisCells(year: number, month: EtrianMonth): CalendarCell[] {
       cells.push({
         key: "etrian-3-second",
         primaryLabel: String(day),
+        primaryColorClass: etrianMonthColorClass(etrianMonth),
         secondaryLabel: formatSolarDate(secondSolarDate),
         secondaryLines: solarDateLines(secondSolarDate),
         hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
