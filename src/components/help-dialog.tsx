@@ -15,7 +15,7 @@ const HELP_SECTIONS = [
   { id: "help-about", title: "このアプリは何？" },
   { id: "help-calendar", title: "世界樹歴とは" },
   { id: "help-leap-year", title: "閏年の扱い" },
-  { id: "help-sources", title: "インスピレーション元・参考文献" },
+  { id: "help-sources", title: "クレジット" },
   { id: "help-privacy", title: "情報の取り扱い・免責事項" },
   { id: "help-changelog", title: "更新履歴" },
 ] as const;
@@ -220,10 +220,7 @@ export function HelpDialog() {
               </ul>
             </HelpSection>
 
-            <HelpSection
-              id="help-sources"
-              title="インスピレーション元・参考文献"
-            >
+            <HelpSection id="help-sources" title="クレジット">
               <h4 className="font-bold text-sky-800">インスピレーション元</h4>
               <p>
                 本アプリは、以下の作品と先行アプリからインスピレーションを受けて作成した非公式のファンアプリです。
