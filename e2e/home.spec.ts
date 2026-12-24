@@ -134,37 +134,35 @@ test.describe("ページの表示", () => {
     });
   });
 
-  test("日時が 2026-12-19 16:49 で世界樹歴基準を表示しているとき、次月へ送ると、画面の色が表示中の月に合わせて変わる", async ({
+  test("日時が 2026-12-30 23:59 のとき、日付が変わると、今日の強調と画面の色が鬼乎ノ日へ切り替わる", async ({
     page,
   }) => {
     // Given
     let segmentColorBefore = "";
-    await test.step("前提: 日時が 2026-12-19 16:49 で世界樹歴基準の怒猪ノ月を表示している", async () => {
-      await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+    await test.step("前提: 日時が 2026-12-30 23:59:30 でトップページを開いている", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 30, 23, 59, 30) });
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "世界樹歴" }).click();
-      await expect(
-        calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
-      ).toBeVisible();
+      await expect(calendar.locator('[aria-current="date"]')).toContainText(
+        "30",
+      );
       segmentColorBefore = await calendar
         .getByRole("group", { name: "表示基準" })
         .evaluate((element) => getComputedStyle(element).backgroundColor);
     });
 
     // When
-    await test.step("操作: 次月へ送って鬼乎ノ日のページへ移る", async () => {
-      const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "次月" }).click();
-      await expect(
-        calendar.getByRole("heading", { name: /2026 年 鬼乎ノ日/ }),
-      ).toBeVisible();
+    await test.step("操作: 1 分進めて鬼乎ノ日へまたぐ", async () => {
+      await page.clock.fastForward(60_000);
     });
 
     // Then
-    await test.step("期待: 切り替え UI の地色が表示中の月に合わせて変わる", async () => {
+    await test.step("期待: 今日の強調が 31 日へ移り、切り替え UI の地色が変わる", async () => {
       const calendar = page.getByRole("region", { name: "月カレンダー" });
-      // 正確な色値ではなく、表示中の月に合わせて変わったことだけを見る
+      await expect(calendar.locator('[aria-current="date"]')).toContainText(
+        "31",
+      );
+      // 正確な色値ではなく、鬼乎ノ日へ切り替わったことだけを見る
       await expect(
         calendar.getByRole("group", { name: "表示基準" }),
       ).not.toHaveCSS("background-color", segmentColorBefore);

@@ -41,7 +41,7 @@ function PeriodIcon({ period }: { period: GameTimePeriod }) {
  * - 左上に時間帯アイコンとゲーム内時間 (時と分)、右上に太陽暦の日付、中央に世界樹歴を置く。
  * - コロンは 1 秒ごとに点滅する。
  * - 上部パネルごと持つ。
- * - パネルの背景と世界樹歴の文字色は、表示中の月のテーマ色に合わせる。
+ * - パネルの背景と世界樹歴の文字色は、今日の月のテーマ色に合わせる。
  *
  * @returns 時計の表示要素
  */
@@ -72,7 +72,7 @@ export function Clock() {
   const isColonVisible = now.getSeconds() % 2 === 0;
   const gameTime = gameTimeOf(now);
   const isYearEnd = etrian.month === "year-end";
-  // パネルの地と文字は表示中の月のテーマ色に合わせる
+  // パネルの地と文字は今日の月のテーマ色に合わせる
   const clockColorClass = "text-(--etrian-pale-color,#88DAED)";
   return (
     <header className="etrian-status-panel flex flex-col items-center p-4 md:p-6 text-center text-white">

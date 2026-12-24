@@ -260,7 +260,7 @@ function CalendarCellView({
         // 今日セルは月の薄いホバー地で強調が上書きされないよう、ホバーも強調色の濃い方にする
         !isToday && cell.hoverBackgroundClass,
         // 今日の強調は淡い地色と太字だけにし、枠や影や下バーは付けない。
-        // 今日の強調は表示中の月のテーマ色に揃える
+        // 今日の強調は今日の月のテーマ色に揃える
         isToday &&
           "bg-(--etrian-pale-color)/50 font-bold text-(--etrian-deep-color) hover:bg-(--etrian-pale-color)/60",
       )}
@@ -555,9 +555,9 @@ export function MonthCalendar() {
     return () => clearInterval(timer);
   }, []);
 
-  // テーマは表示中の月 (基準日を含む世界樹歴の月) に合わせる。
-  // 太陽暦基準でも月送りで基準日が移るため、色が巡る
-  const themeMonth = anchor === null ? null : solarToEtrian(anchor).month;
+  // テーマは今日の世界樹歴の月に合わせる。表示を送っても色は変わらない
+  const themeMonth =
+    today === null ? null : solarToEtrian(toSolarDate(today)).month;
   const theme = themeMonth === null ? null : etrianMonthTheme(themeMonth);
   useEffect(() => {
     if (theme === null) {

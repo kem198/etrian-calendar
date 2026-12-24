@@ -609,7 +609,7 @@ export function etrianMonthHoverBackgroundClass(month: EtrianMonth): string {
 }
 
 /**
- * 表示中の月のテーマ色を返す。
+ * 今日の月のテーマ色を返す。
  *
  * - ページ地、格子、切り替え UI、操作ボタンで使う色を月ごとに返す。
  * - 色の正確な値はあしらいとして扱い、月ごとに変わることだけを約束にする。

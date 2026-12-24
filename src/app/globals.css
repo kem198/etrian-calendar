@@ -130,7 +130,7 @@
 }
 
 @layer components {
-  /* ページ地は表示中の月の淡い色に細い格子を敷く。パネルとカレンダー内には入れない */
+  /* ページ地は今日の月の淡い色に細い格子を敷く。パネルとカレンダー内には入れない */
   .etrian-page-background {
     background-color: var(--etrian-page-background, #eaf4fb);
     background-image:
@@ -148,7 +148,7 @@
     background-size: 28px 28px;
   }
 
-  /* 時計の上部パネル。表示中の月の色のグラデーションにする */
+  /* 時計の上部パネル。今日の月の色のグラデーションにする */
   .etrian-status-panel {
     background-image: linear-gradient(
       180deg,
