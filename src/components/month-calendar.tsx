@@ -271,7 +271,8 @@ function CalendarCellView({
     >
       <span
         className={cn(
-          cell.primaryColorClass,
+          // 今日は親の強調色を効かせるため、月色を直接当てない
+          !isToday && cell.primaryColorClass,
           // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
           cell.primaryLabel.length > 2 &&
             "text-[12px] leading-tight whitespace-nowrap md:text-[13px]",
