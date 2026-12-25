@@ -37,7 +37,6 @@ type CalendarCell = {
   primaryLabel: string;
   primaryColorClass?: string;
   // 主ラベルだけ太字にする (世界樹歴基準の鬼乎ノ日ページの主役セル)
-  isPrimaryBold?: boolean;
   secondaryLabel: string;
   // 対応日を 2 行で見せる場合の行。読み上げは secondaryLabel の 1 行で保つ
   secondaryLines?: readonly string[];
@@ -123,7 +122,6 @@ function etrianBasisCells(year: number, month: EtrianMonth): CalendarCell[] {
         key: "etrian-year-end",
         primaryLabel: etrianMonthName("year-end"),
         primaryColorClass: etrianMonthColorClass("year-end"),
-        isPrimaryBold: true,
         secondaryLabel: formatSolarDate(solarDate),
         secondaryLines: solarDateLines(solarDate),
         secondaryColorClass: etrianMonthColorClass("year-end"),
@@ -140,7 +138,6 @@ function etrianBasisCells(year: number, month: EtrianMonth): CalendarCell[] {
       key: `etrian-${day}`,
       primaryLabel: String(day),
       primaryColorClass: etrianMonthColorClass(etrianMonth),
-      isPrimaryBold: true,
       secondaryLabel: formatSolarDate(solarDate),
       secondaryLines: solarDateLines(solarDate),
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
@@ -155,7 +152,6 @@ function etrianBasisCells(year: number, month: EtrianMonth): CalendarCell[] {
         key: "etrian-3-second",
         primaryLabel: String(day),
         primaryColorClass: etrianMonthColorClass(etrianMonth),
-        isPrimaryBold: true,
         secondaryLabel: formatSolarDate(secondSolarDate),
         secondaryLines: solarDateLines(secondSolarDate),
         hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianMonth),
@@ -276,7 +272,7 @@ function CalendarCellView({
           // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
           cell.primaryLabel.length > 2 &&
             "text-[12px] leading-tight whitespace-nowrap md:text-[13px]",
-          cell.isPrimaryBold && "font-semibold",
+          !cell.isAdjacentMonth && "font-medium",
           isToday && "font-bold",
         )}
       >
