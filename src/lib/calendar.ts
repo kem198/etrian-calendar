@@ -23,6 +23,27 @@ export type CalendarBasis = "solar" | "etrian";
 // 伝承の巨神 公式マスターズガイド』とされる)。
 // 色はゲーム内の切り替わりに合わせ、皇帝、3 か月ごとの 4 色、
 // 鬼乎ノ日の 6 色に統一する。各月はパレットを参照するだけにする。
+type EtrianTheme = {
+  pageBackground: string;
+  gridColor: string;
+  deepColor: string;
+  paleColor: string;
+  darkColor: string;
+  headerTop: string;
+  headerMiddle: string;
+  headerBottom: string;
+  headerTextTop: string;
+  headerTextMiddle: string;
+  headerTextBottom: string;
+};
+
+type EtrianPalette = {
+  colorClass: string;
+  barClass: string;
+  hoverBackgroundClass: string;
+  theme: EtrianTheme;
+};
+
 const ETRIAN_PALETTES = {
   emperor: {
     colorClass: "text-[#175751]",
@@ -132,7 +153,7 @@ const ETRIAN_PALETTES = {
       headerTextBottom: "#C2184A",
     },
   },
-} as const;
+} as const satisfies Record<string, EtrianPalette>;
 
 const ETRIAN_MONTHS = [
   {
@@ -233,28 +254,12 @@ const ETRIAN_MONTHS = [
     englishName: "Summoner",
     ...ETRIAN_PALETTES.yearEnd,
   },
-] as const satisfies readonly {
+] as const satisfies readonly ({
   month: EtrianMonth;
   name: string;
   reading: string;
   englishName: string;
-  colorClass: string;
-  barClass: string;
-  hoverBackgroundClass: string;
-  theme: {
-    pageBackground: string;
-    gridColor: string;
-    deepColor: string;
-    paleColor: string;
-    darkColor: string;
-    headerTop: string;
-    headerMiddle: string;
-    headerBottom: string;
-    headerTextTop: string;
-    headerTextMiddle: string;
-    headerTextBottom: string;
-  };
-}[];
+} & EtrianPalette)[];
 
 const SOLAR_MONTH_DAYS = [
   31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
