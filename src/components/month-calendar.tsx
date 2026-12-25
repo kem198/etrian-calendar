@@ -1,12 +1,16 @@
 "use client";
 
+import { Dialog } from "@base-ui/react/dialog";
+
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
   Sprout,
   Sun,
+  X,
 } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { EtrianMonthName } from "@/components/etrian-month-name";
@@ -14,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import {
   displayMonthForAnchor,
   etrianMonthColorClass,
+  etrianMonthDefinitions,
   etrianMonthHoverBackgroundClass,
   etrianMonthName,
   etrianMonthTheme,
@@ -22,6 +27,7 @@ import {
   formatEtrianDate,
   isLeapYear,
   moveAnchorByMonth,
+  moveAnchorToYearMonth,
   solarToEtrian,
   type CalendarBasis,
   type EtrianMonth,
@@ -392,21 +398,25 @@ function MonthGrid({
  * 月の見出し。
  *
  * - 世界樹歴基準では、月名にルビと月色を付ける。
+ * - 選ぶと年月を指定して移動するダイアログが開く。開ける印は、ホバーの無い端末だけに付ける。
  *
- * @param props - 表示する年月と基準
+ * @param props - 表示する年月と基準、選んだときの処理
  * @param props.year - 表示する年
  * @param props.month - 表示する月
  * @param props.basis - 表示基準
+ * @param props.onSelect - 見出しを選んだときの処理
  * @returns 見出しの表示要素
  */
 function MonthHeading({
   year,
   month,
   basis,
+  onSelect,
 }: {
   year: number;
   month: number | "year-end";
   basis: CalendarBasis;
+  onSelect: () => void;
 }) {
   const heading =
     basis === "solar"
@@ -422,18 +432,29 @@ function MonthHeading({
   return (
     <h2
       aria-label={basis === "etrian" ? heading : undefined}
-      className="relative flex h-[44px] items-end justify-center gap-[0.25em] pb-[14px] text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:pb-[11px] sm:text-[22px] md:h-[48px] md:pb-[12px] md:text-[24px]"
+      className="relative text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:text-[22px] md:text-[24px]"
     >
-      {basis === "etrian" ? (
-        <>
-          <span aria-hidden="true">{year} 年</span>
-          <span className={etrianMonthColorClass(month as EtrianMonth)}>
-            <EtrianMonthName month={month as EtrianMonth} />
-          </span>
-        </>
-      ) : (
-        heading
-      )}
+      <button
+        type="button"
+        aria-label={`${heading} 年月を指定して移動`}
+        className="flex h-[44px] cursor-pointer items-end justify-center gap-[0.25em] pb-[14px] hover:underline hover:decoration-2 hover:underline-offset-4 focus-visible:rounded-md focus-visible:ring-3 focus-visible:ring-sky-600/40 focus-visible:outline-none sm:pb-[11px] md:h-[48px] md:pb-[12px]"
+        onClick={onSelect}
+      >
+        {basis === "etrian" ? (
+          <>
+            <span aria-hidden="true">{year} 年</span>
+            <span className={etrianMonthColorClass(month as EtrianMonth)}>
+              <EtrianMonthName month={month as EtrianMonth} />
+            </span>
+          </>
+        ) : (
+          heading
+        )}
+        <ChevronDown
+          aria-hidden="true"
+          className="size-[0.8em] opacity-50 [@media(hover:hover)]:hidden"
+        />
+      </button>
       <span
         aria-hidden="true"
         className={cn(
@@ -442,6 +463,159 @@ function MonthHeading({
         )}
       />
     </h2>
+  );
+}
+
+/**
+ * 年月を指定して移動するダイアログ。
+ *
+ * - 開くたび、表示中の年月を初期値にする。閉じると指定は捨てる。
+ * - 世界樹歴基準では鬼乎ノ日も移動先に選べる。
+ * - 年が空欄や範囲外のときは移動できない。
+ *
+ * @param props - 表示中の年月と基準、開閉状態と移動時の処理
+ * @param props.year - 表示中の年
+ * @param props.month - 表示中の月
+ * @param props.basis - 表示基準
+ * @param props.open - 開いているかどうか
+ * @param props.onOpenChange - 開閉が変わったときの処理
+ * @param props.onMove - 移動先の年月が決まったときの処理
+ * @returns ダイアログの表示要素
+ */
+function YearMonthJumpDialog({
+  year,
+  month,
+  basis,
+  open,
+  onOpenChange,
+  onMove,
+}: {
+  year: number;
+  month: number | "year-end";
+  basis: CalendarBasis;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onMove: (year: number, month: number | "year-end") => void;
+}) {
+  const [draftYear, setDraftYear] = useState(String(year));
+  const [draftMonth, setDraftMonth] = useState<number | "year-end">(month);
+
+  // 開くたびに表示中の年月へ戻す。前回の指定や書きかけを持ち越さない
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setDraftYear(String(year));
+      setDraftMonth(month);
+    }
+  }
+
+  const parsedYear = Number(draftYear);
+  const isYearValid =
+    draftYear.trim() !== "" &&
+    Number.isInteger(parsedYear) &&
+    parsedYear >= 1 &&
+    parsedYear <= 9999;
+  const monthOptions: readonly {
+    value: number | "year-end";
+    label: string;
+  }[] =
+    basis === "solar"
+      ? Array.from({ length: 12 }, (_, index) => ({
+          value: index + 1,
+          label: `${index + 1} 月`,
+        }))
+      : etrianMonthDefinitions().map((definition) => ({
+          value: definition.month,
+          label: definition.name,
+        }));
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-sky-950/50 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
+        <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-[0_18px_40px_rgba(3,47,86,0.28)] transition-[scale,opacity] duration-150 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!isYearValid) return;
+              onMove(parsedYear, draftMonth);
+              onOpenChange(false);
+            }}
+          >
+            <div className="flex items-center justify-between px-4 pt-4 sm:px-5">
+              <Dialog.Title className="text-base font-bold text-sky-950">
+                移動先の年月
+              </Dialog.Title>
+              <Dialog.Close
+                aria-label="閉じる"
+                className="inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 text-sky-950/60 outline-none hover:bg-sky-100 hover:text-sky-950 focus-visible:ring-3 focus-visible:ring-sky-600/40"
+              >
+                <X className="size-5" />
+              </Dialog.Close>
+            </div>
+            <div className="px-4 pt-3 sm:px-5">
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="jump-year"
+                  className="text-sm font-bold text-sky-950"
+                >
+                  年
+                </label>
+                <input
+                  id="jump-year"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={9999}
+                  value={draftYear}
+                  onChange={(event) => setDraftYear(event.target.value)}
+                  className="w-24 rounded-lg border border-sky-300 px-2.5 py-1.5 text-base text-sky-950 outline-none focus:border-sky-600 focus:ring-3 focus:ring-sky-600/30"
+                />
+              </div>
+              <div
+                className={cn(
+                  "mt-3 grid gap-1.5",
+                  basis === "solar" ? "grid-cols-4" : "grid-cols-3",
+                )}
+              >
+                {monthOptions.map((option) => {
+                  const selected = option.value === draftMonth;
+                  return (
+                    <button
+                      key={String(option.value)}
+                      type="button"
+                      aria-pressed={selected}
+                      className={cn(
+                        "cursor-pointer rounded-lg px-1 py-2 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-sky-600/40",
+                        selected
+                          ? "bg-sky-900 font-bold text-white"
+                          : "border border-sky-200 text-sky-950 hover:bg-sky-100",
+                      )}
+                      onClick={() => setDraftMonth(option.value)}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 px-4 py-4 sm:px-5">
+              <Dialog.Close className="cursor-pointer rounded-full px-3.5 py-2 text-sm font-bold text-sky-950 outline-none hover:bg-sky-100 focus-visible:ring-3 focus-visible:ring-sky-600/40">
+                キャンセル
+              </Dialog.Close>
+              <button
+                type="submit"
+                disabled={!isYearValid}
+                className="cursor-pointer rounded-full bg-sky-900 px-4 py-2 text-sm font-bold text-white outline-none hover:bg-sky-800 focus-visible:ring-3 focus-visible:ring-sky-600/40 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                移動
+              </button>
+            </div>
+          </form>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -531,6 +705,7 @@ export function MonthCalendar() {
   const [today, setToday] = useState<Date | null>(null);
   const [anchor, setAnchor] = useState<SolarDate | null>(null);
   const [basis, setBasis] = useState<CalendarBasis | null>(null);
+  const [jumpOpen, setJumpOpen] = useState(false);
 
   useEffect(() => {
     const update = () => {
@@ -625,6 +800,16 @@ export function MonthCalendar() {
     // 鬼乎ノ日を含めて 14 ページ送る
     handleMoveMonth(delta * (basis === "solar" ? 12 : 14));
   };
+  const handleMoveToYearMonth = (
+    targetYear: number,
+    targetMonth: number | "year-end",
+  ) => {
+    setAnchor((previous) =>
+      previous === null
+        ? previous
+        : moveAnchorToYearMonth(previous, basis, targetYear, targetMonth),
+    );
+  };
   const handleGoToday = () => {
     setAnchor(toSolarDate(today));
   };
@@ -693,7 +878,12 @@ export function MonthCalendar() {
             <ChevronLeft />
           </Button>
         </div>
-        <MonthHeading year={year} month={month} basis={basis} />
+        <MonthHeading
+          year={year}
+          month={month}
+          basis={basis}
+          onSelect={() => setJumpOpen(true)}
+        />
         <div className="flex items-center justify-self-end">
           <Button
             type="button"
@@ -718,6 +908,14 @@ export function MonthCalendar() {
         </div>
       </div>
       <MonthGrid year={year} month={month} basis={basis} today={today} />
+      <YearMonthJumpDialog
+        year={year}
+        month={month}
+        basis={basis}
+        open={jumpOpen}
+        onOpenChange={setJumpOpen}
+        onMove={handleMoveToYearMonth}
+      />
     </section>
   );
 }

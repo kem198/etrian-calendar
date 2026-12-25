@@ -514,6 +514,7 @@ test.describe("月カレンダーと移動", () => {
       await expect(
         dialog.getByRole("button", { name: "移動", exact: true }),
       ).toBeDisabled();
+      await page.keyboard.press("Escape");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(
         calendar.getByRole("heading", { name: /2026 年 12 月/ }),
