@@ -87,6 +87,7 @@ function solarBasisCells(year: number, month: number): CalendarCell[] {
         etrianDate.month === "year-end"
           ? etrianMonthColorClass(etrianDate.month)
           : undefined,
+      isPrimaryBold: true,
       // 鬼乎ノ日は 1 日しかないため「1 日」は付けない
       secondaryLabel:
         etrianDate.month === "year-end"
@@ -276,7 +277,7 @@ function CalendarCellView({
           // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
           cell.primaryLabel.length > 2 &&
             "text-[12px] leading-tight whitespace-nowrap md:text-[13px]",
-          cell.isPrimaryBold && "font-semibold",
+          cell.isPrimaryBold && "font-medium",
           isToday && "font-bold",
         )}
       >
