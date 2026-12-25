@@ -551,6 +551,46 @@ export function moveAnchorByMonth(
 }
 
 /**
+ * 指定した年月へ移動した後の基準日を返す。
+ *
+ * - 移動先の月の半ばの日を基準日にする。鬼乎ノ日を指定した場合は、その日自体 (12 月 31 日) を基準日にする。
+ * - 世界樹歴基準では鬼乎ノ日も移動先に選べる。
+ *
+ * @param anchor - 現在の基準日 (太陽暦)
+ * @param basis - 表示基準
+ * @param year - 移動先の年 (1〜9999)
+ * @param month - 移動先の月。太陽暦基準で 1〜12、世界樹歴基準で 1〜13 または `"year-end"`
+ * @returns 移動先の月の半ばの日 (太陽暦)。鬼乎ノ日を指定した場合は 12 月 31 日
+ * @throws {@link RangeError} 基準日、年、月のいずれかが範囲外の場合
+ */
+export function moveAnchorToYearMonth(
+  anchor: SolarDate,
+  basis: CalendarBasis,
+  year: number,
+  month: number | "year-end",
+): SolarDate {
+  if (!Number.isInteger(year) || year < 1 || year > 9999) {
+    throw new RangeError(`不正な移動先の年: ${year}`);
+  }
+  const monthCount = basis === "solar" ? 12 : 14;
+  // 鬼乎ノ日は数値の 14 ではなく "year-end" で表す
+  const targetMonth = month === "year-end" ? 14 : month;
+  if (
+    !Number.isInteger(targetMonth) ||
+    targetMonth < 1 ||
+    targetMonth > monthCount ||
+    (basis === "etrian" && month === 14)
+  ) {
+    throw new RangeError(`不正な移動先の月: ${month}`);
+  }
+  const current = displayMonthForAnchor(anchor, basis);
+  const currentMonth = current.month === "year-end" ? 14 : current.month;
+  const delta =
+    (year - current.year) * monthCount + (targetMonth - currentMonth);
+  return moveAnchorByMonth(anchor, basis, delta);
+}
+
+/**
  * 世界樹歴の月名の漢字部分の読みを返す。
  *
  * - ルビ表示で使う。
