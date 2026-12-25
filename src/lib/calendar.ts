@@ -28,7 +28,7 @@ const ETRIAN_MONTHS = [
     name: "皇帝ノ月",
     reading: "こうていのつき",
     englishName: "Emperor",
-    colorClass: "text-[#318078]",
+    colorClass: "text-[#175751]",
     barClass: "bg-[#318078]",
     hoverBackgroundClass: "hover:bg-[#6FD2C8]/15",
     theme: {
@@ -50,7 +50,7 @@ const ETRIAN_MONTHS = [
     name: "笛鼠ノ月",
     reading: "ふえねずみのつき",
     englishName: "Dormouse",
-    colorClass: "text-[#398160]",
+    colorClass: "text-[#1B583D]",
     barClass: "bg-[#398160]",
     hoverBackgroundClass: "hover:bg-[#80D8AF]/15",
     theme: {
@@ -72,7 +72,7 @@ const ETRIAN_MONTHS = [
     name: "天牛ノ月",
     reading: "てんぎゅうのつき",
     englishName: "Taurus",
-    colorClass: "text-[#368355]",
+    colorClass: "text-[#195832]",
     barClass: "bg-[#368355]",
     hoverBackgroundClass: "hover:bg-[#89F3B4]/15",
     theme: {
@@ -94,7 +94,7 @@ const ETRIAN_MONTHS = [
     name: "王虎ノ月",
     reading: "おうこのつき",
     englishName: "Tiger",
-    colorClass: "text-[#38834E]",
+    colorClass: "text-[#1B582D]",
     barClass: "bg-[#38834E]",
     hoverBackgroundClass: "hover:bg-[#90F8AF]/15",
     theme: {
@@ -116,7 +116,7 @@ const ETRIAN_MONTHS = [
     name: "素兎ノ月",
     reading: "すうさぎのつき",
     englishName: "Lapin",
-    colorClass: "text-[#49811C]",
+    colorClass: "text-[#2C5B06]",
     barClass: "bg-[#49811C]",
     hoverBackgroundClass: "hover:bg-[#9AEC57]/15",
     theme: {
@@ -138,7 +138,7 @@ const ETRIAN_MONTHS = [
     name: "虹竜ノ月",
     reading: "にじりゅうのつき",
     englishName: "Uroboros",
-    colorClass: "text-[#41811C]",
+    colorClass: "text-[#255B06]",
     barClass: "bg-[#41811C]",
     hoverBackgroundClass: "hover:bg-[#8AE755]/15",
     theme: {
@@ -160,7 +160,7 @@ const ETRIAN_MONTHS = [
     name: "白蛇ノ月",
     reading: "しろへびのつき",
     englishName: "Serpent",
-    colorClass: "text-[#4D801C]",
+    colorClass: "text-[#2F5A06]",
     barClass: "bg-[#4D801C]",
     hoverBackgroundClass: "hover:bg-[#A0EB57]/15",
     theme: {
@@ -182,7 +182,7 @@ const ETRIAN_MONTHS = [
     name: "風馬ノ月",
     reading: "ふうまのつき",
     englishName: "Stallion",
-    colorClass: "text-[#976C12]",
+    colorClass: "text-[#684600]",
     barClass: "bg-[#976C12]",
     hoverBackgroundClass: "hover:bg-[#F3B942]/15",
     theme: {
@@ -204,7 +204,7 @@ const ETRIAN_MONTHS = [
     name: "金羊ノ月",
     reading: "きんようのつき",
     englishName: "Aries",
-    colorClass: "text-[#946D15]",
+    colorClass: "text-[#684800]",
     barClass: "bg-[#946D15]",
     hoverBackgroundClass: "hover:bg-[#E1B042]/15",
     theme: {
@@ -226,7 +226,7 @@ const ETRIAN_MONTHS = [
     name: "飛猴ノ月",
     reading: "ひろうのつき",
     englishName: "Capuchin",
-    colorClass: "text-[#927119]",
+    colorClass: "text-[#664C02]",
     barClass: "bg-[#927119]",
     hoverBackgroundClass: "hover:bg-[#DFB547]/15",
     theme: {
@@ -248,7 +248,7 @@ const ETRIAN_MONTHS = [
     name: "火鳥ノ月",
     reading: "かちょうのつき",
     englishName: "Phoenix",
-    colorClass: "text-[#3B7C92]",
+    colorClass: "text-[#1B5162]",
     barClass: "bg-[#3B7C92]",
     hoverBackgroundClass: "hover:bg-[#87D8F3]/15",
     theme: {
@@ -270,7 +270,7 @@ const ETRIAN_MONTHS = [
     name: "戌神ノ月",
     reading: "いぬがみのつき",
     englishName: "Demiurge",
-    colorClass: "text-[#3A7B8D]",
+    colorClass: "text-[#1B5160]",
     barClass: "bg-[#3A7B8D]",
     hoverBackgroundClass: "hover:bg-[#88DCF3]/15",
     theme: {
@@ -292,7 +292,7 @@ const ETRIAN_MONTHS = [
     name: "怒猪ノ月",
     reading: "どちょのつき",
     englishName: "Khrysaor",
-    colorClass: "text-[#3B7D8C]",
+    colorClass: "text-[#1B515F]",
     barClass: "bg-[#3B7D8C]",
     hoverBackgroundClass: "hover:bg-[#88DAED]/15",
     theme: {
@@ -314,7 +314,7 @@ const ETRIAN_MONTHS = [
     name: "鬼乎ノ日",
     reading: "ものかのひ",
     englishName: "Summoner",
-    colorClass: "text-[#A8436F]",
+    colorClass: "text-[#731E42]",
     barClass: "bg-[#A8436F]",
     hoverBackgroundClass: "hover:bg-[#A8436F]/12",
     theme: {
