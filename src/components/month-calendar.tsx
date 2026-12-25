@@ -1,16 +1,11 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
-
 import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  Sprout,
-  Sun,
-  X,
 } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import {
@@ -18,12 +13,13 @@ import {
   toSolarDate,
   type CalendarCell,
 } from "@/components/calendar-cells";
+import { BasisSwitch } from "@/components/basis-switch";
 import { EtrianMonthName } from "@/components/etrian-month-name";
+import { YearMonthJumpDialog } from "@/components/year-month-jump-dialog";
 import { Button } from "@/components/ui/button";
 import {
   displayMonthForAnchor,
   etrianMonthColorClass,
-  etrianMonthDefinitions,
   etrianMonthName,
   etrianMonthTheme,
   etrianMonthBarClass,
@@ -218,242 +214,6 @@ function MonthHeading({
         )}
       />
     </h2>
-  );
-}
-
-/** 年月を指定して移動できる年の範囲。 */
-const JUMP_YEAR_MIN = 1900;
-const JUMP_YEAR_MAX = 2100;
-const JUMP_YEARS = Array.from(
-  { length: JUMP_YEAR_MAX - JUMP_YEAR_MIN + 1 },
-  (_, index) => JUMP_YEAR_MIN + index,
-);
-
-/**
- * 年を移動先に選べる範囲へ寄せる。
- *
- * @param year - 表示中の年
- * @returns 範囲内へ寄せた年
- */
-function clampJumpYear(year: number): number {
-  return Math.min(JUMP_YEAR_MAX, Math.max(JUMP_YEAR_MIN, year));
-}
-
-/**
- * 年月を指定して移動するダイアログ。
- *
- * - 開くたび、表示中の年月を初期値にする。閉じると指定は捨てる。
- * - 世界樹歴基準では鬼乎ノ日も移動先に選べる。
- * - 年は 1900〜2100 年から選ぶ。表示中の年が範囲外のときは、近い端を初期値にする。
- *
- * @param props - 表示中の年月と基準、開閉状態と移動時の処理
- * @param props.year - 表示中の年
- * @param props.month - 表示中の月
- * @param props.basis - 表示基準
- * @param props.open - 開いているかどうか
- * @param props.onOpenChange - 開閉が変わったときの処理
- * @param props.onMove - 移動先の年月が決まったときの処理
- * @returns ダイアログの表示要素
- */
-function YearMonthJumpDialog({
-  year,
-  month,
-  basis,
-  open,
-  onOpenChange,
-  onMove,
-}: {
-  year: number;
-  month: number | "year-end";
-  basis: CalendarBasis;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onMove: (year: number, month: number | "year-end") => void;
-}) {
-  const [draftYear, setDraftYear] = useState(clampJumpYear(year));
-  const [draftMonth, setDraftMonth] = useState<number | "year-end">(month);
-
-  // 開くたびに表示中の年月へ戻す。前回の指定を持ち越さない
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) {
-      setDraftYear(clampJumpYear(year));
-      setDraftMonth(month);
-    }
-  }
-
-  const monthOptions: readonly {
-    value: number | "year-end";
-    label: string;
-  }[] =
-    basis === "solar"
-      ? Array.from({ length: 12 }, (_, index) => ({
-          value: index + 1,
-          label: `${index + 1} 月`,
-        }))
-      : etrianMonthDefinitions().map((definition) => ({
-          value: definition.month,
-          label: definition.name,
-        }));
-
-  return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-sky-950/50 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
-        <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-[0_18px_40px_rgba(3,47,86,0.28)] transition-[scale,opacity] duration-150 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              onMove(draftYear, draftMonth);
-              onOpenChange(false);
-            }}
-          >
-            <div className="flex items-center justify-between px-4 pt-4 sm:px-5">
-              <Dialog.Title className="text-base font-bold text-sky-950">
-                移動先の年月
-              </Dialog.Title>
-              <Dialog.Close
-                aria-label="閉じる"
-                className="inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 text-sky-950/60 outline-none hover:bg-sky-100 hover:text-sky-950 focus-visible:ring-3 focus-visible:ring-sky-600/40"
-              >
-                <X className="size-5" />
-              </Dialog.Close>
-            </div>
-            <div className="px-4 pt-3 sm:px-5">
-              <div className="flex items-center gap-2">
-                <label
-                  htmlFor="jump-year"
-                  className="text-sm font-bold text-sky-950"
-                >
-                  年
-                </label>
-                <select
-                  id="jump-year"
-                  value={draftYear}
-                  onChange={(event) => setDraftYear(Number(event.target.value))}
-                  className="cursor-pointer rounded-lg border border-sky-300 bg-white px-2.5 py-1.5 text-base text-sky-950 outline-none focus:border-sky-600 focus:ring-3 focus:ring-sky-600/30"
-                >
-                  {JUMP_YEARS.map((jumpYear) => (
-                    <option key={jumpYear} value={jumpYear}>
-                      {jumpYear} 年
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div
-                className={cn(
-                  "mt-3 grid gap-1.5",
-                  basis === "solar" ? "grid-cols-4" : "grid-cols-3",
-                )}
-              >
-                {monthOptions.map((option) => {
-                  const selected = option.value === draftMonth;
-                  return (
-                    <button
-                      key={String(option.value)}
-                      type="button"
-                      aria-pressed={selected}
-                      className={cn(
-                        "cursor-pointer rounded-lg px-1 py-2 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-sky-600/40",
-                        selected
-                          ? "bg-sky-900 font-bold text-white"
-                          : "border border-sky-200 text-sky-950 hover:bg-sky-100",
-                      )}
-                      onClick={() => setDraftMonth(option.value)}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 px-4 py-4 sm:px-5">
-              <Dialog.Close className="cursor-pointer rounded-full px-3.5 py-2 text-sm font-bold text-sky-950 outline-none hover:bg-sky-100 focus-visible:ring-3 focus-visible:ring-sky-600/40">
-                キャンセル
-              </Dialog.Close>
-              <button
-                type="submit"
-                className="cursor-pointer rounded-full bg-sky-900 px-4 py-2 text-sm font-bold text-white outline-none hover:bg-sky-800 focus-visible:ring-3 focus-visible:ring-sky-600/40"
-              >
-                移動
-              </button>
-            </div>
-          </form>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
-  );
-}
-
-/**
- * 表示基準の切り替え。
- *
- * - 濃い紺の包みの中で、選択中だけ明るい面が移動するセグメント型にする。
- * - 未選択は面なしで、`muted` 文字にする。
- * - ホバーは未選択側だけ薄い面を出し、選択面とは隙間を空けて、くっついて見えないようにする。
- * - 大きさは両状態で固定して、押したときに動かないようにする。
- *
- * @param props - 現在の基準と切り替え時の処理
- * @param props.basis - 現在の表示基準
- * @param props.onChange - 基準を切り替えたときの処理
- * @returns 切り替えボタンの表示要素
- */
-function BasisSwitch({
-  basis,
-  onChange,
-}: {
-  basis: CalendarBasis;
-  onChange: (nextBasis: CalendarBasis) => void;
-}) {
-  const buttonClass = (selected: boolean) =>
-    cn(
-      "relative z-10 h-9 min-w-0 flex-1 cursor-pointer rounded-full bg-transparent px-3 text-sm font-bold active:not-aria-[haspopup]:translate-y-0 sm:px-5 sm:text-[15px]",
-      selected
-        ? "text-(--etrian-deep-color) [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-(--etrian-deep-color)"
-        : "text-(--etrian-pale-color)/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-(--etrian-pale-color)",
-    );
-  return (
-    <div
-      role="group"
-      aria-label="表示基準"
-      // トグルとして包み全体を押せるようにし、選択中の側や
-      // 余白を押しても反対側へ切り替える
-      onClick={() => onChange(basis === "solar" ? "etrian" : "solar")}
-      className={cn(
-        "relative flex w-[15rem] max-w-full min-w-0 cursor-pointer justify-center gap-1 rounded-full bg-(--etrian-deep-color) p-0.5 shadow-sm sm:w-[18rem] sm:p-1",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute inset-y-0.5 left-0.5 w-[116px] rounded-full bg-(--etrian-pale-color) transition-transform duration-200 motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[138px]",
-          basis === "etrian"
-            ? "translate-x-[120px] sm:translate-x-[142px]"
-            : "translate-x-0",
-        )}
-      />
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className={buttonClass(basis === "solar")}
-        aria-pressed={basis === "solar"}
-      >
-        <Sun aria-hidden="true" className="size-4" />
-        太陽暦
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className={buttonClass(basis === "etrian")}
-        aria-pressed={basis === "etrian"}
-      >
-        <Sprout aria-hidden="true" className="size-4" />
-        世界樹歴
-      </Button>
-    </div>
   );
 }
 
