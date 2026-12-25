@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // 開発サーバーを LAN や ngrok 経由で実機から開くための許可。本番には効かない
   allowedDevOrigins: ["192.168.*.*", "*.ngrok-free.app"],
 };
 
