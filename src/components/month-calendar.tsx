@@ -7,7 +7,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import {
   monthCells,
   toSolarDate,
@@ -15,6 +15,10 @@ import {
 } from "@/components/calendar-cells";
 import { BasisSwitch } from "@/components/basis-switch";
 import { EtrianMonthName } from "@/components/etrian-month-name";
+import {
+  etrianThemeSectionStyle,
+  useEtrianTheme,
+} from "@/components/use-etrian-theme";
 import { YearMonthJumpDialog } from "@/components/year-month-jump-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -263,43 +267,7 @@ export function MonthCalendar() {
   const themeMonth =
     today === null ? null : solarToEtrian(toSolarDate(today)).month;
   const theme = themeMonth === null ? null : etrianMonthTheme(themeMonth);
-  useEffect(() => {
-    if (theme === null) {
-      return;
-    }
-    // テーマ変数はページ全体で使うため、html 要素に置いて継承させる
-    const page = document.documentElement;
-    page.style.setProperty("--etrian-page-background", theme.pageBackground);
-    page.style.setProperty("--etrian-grid-color", theme.gridColor);
-    page.style.setProperty("--etrian-dark-color", theme.darkColor);
-    page.style.setProperty("--etrian-deep-color", theme.deepColor);
-    page.style.setProperty("--etrian-pale-color", theme.paleColor);
-    page.style.setProperty("--etrian-header-top", theme.headerTop);
-    page.style.setProperty("--etrian-header-middle", theme.headerMiddle);
-    page.style.setProperty("--etrian-header-bottom", theme.headerBottom);
-    page.style.setProperty("--etrian-header-text-top", theme.headerTextTop);
-    page.style.setProperty(
-      "--etrian-header-text-middle",
-      theme.headerTextMiddle,
-    );
-    page.style.setProperty(
-      "--etrian-header-text-bottom",
-      theme.headerTextBottom,
-    );
-    return () => {
-      page.style.removeProperty("--etrian-page-background");
-      page.style.removeProperty("--etrian-grid-color");
-      page.style.removeProperty("--etrian-dark-color");
-      page.style.removeProperty("--etrian-deep-color");
-      page.style.removeProperty("--etrian-pale-color");
-      page.style.removeProperty("--etrian-header-top");
-      page.style.removeProperty("--etrian-header-middle");
-      page.style.removeProperty("--etrian-header-bottom");
-      page.style.removeProperty("--etrian-header-text-top");
-      page.style.removeProperty("--etrian-header-text-middle");
-      page.style.removeProperty("--etrian-header-text-bottom");
-    };
-  }, [theme]);
+  useEtrianTheme(theme);
 
   if (today === null || anchor === null || basis === null || theme === null) {
     return (
@@ -352,14 +320,7 @@ export function MonthCalendar() {
   return (
     <section
       aria-label="月カレンダー"
-      style={
-        {
-          "--etrian-dark-color": theme.darkColor,
-          "--etrian-deep-color": theme.deepColor,
-          "--etrian-pale-color": theme.paleColor,
-          borderColor: theme.darkColor,
-        } as CSSProperties
-      }
+      style={etrianThemeSectionStyle(theme)}
       className="w-full border-t-4 bg-card px-2 py-4 sm:px-4 sm:py-5 md:px-6 md:py-6"
     >
       <div className="mb-4 flex items-center justify-center gap-2 sm:mb-5 sm:grid sm:grid-cols-[1fr_auto_1fr]">
