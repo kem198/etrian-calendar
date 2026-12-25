@@ -15,18 +15,20 @@ export type CalendarCell = {
   key: string;
   primaryLabel: string;
   primaryColorClass?: string;
-  // 主ラベルだけ太字にする (世界樹歴基準の鬼乎ノ日ページの主役セル)
   secondaryLabel: string;
   // 対応日を 2 行で見せる場合の行。読み上げは secondaryLabel の 1 行で保つ
-  secondaryLines?: readonly string[];
+  secondaryLines: readonly string[];
   secondaryColorClass?: string;
   // ホバー地はその日が属する世界樹歴の月の薄い月色
   hoverBackgroundClass: string;
   solarDate: SolarDate;
   // 前後の月の日は薄く表示し、今日の強調も付けない
   isAdjacentMonth?: boolean;
-  adjacentLabel?: string;
 };
+
+// 前後の月のセルは薄く表示する。鬼乎ノ日だけ薄い赤系にする
+const ADJACENT_CLASS = "text-muted-foreground/50";
+const ADJACENT_YEAR_END_CLASS = "text-[#A8436F]/40";
 
 /**
  * 端末の日時から太陽暦の日付を取り出す。
@@ -180,9 +182,7 @@ function adjacentCells(
       return {
         key: `${direction}-${solarDate.year}-${solarDate.month}-${solarDate.day}`,
         primaryLabel: String(solarDate.day),
-        primaryColorClass: isYearEnd
-          ? "text-[#A8436F]/40"
-          : "text-muted-foreground/50",
+        primaryColorClass: isYearEnd ? ADJACENT_YEAR_END_CLASS : ADJACENT_CLASS,
         secondaryLabel: isYearEnd
           ? `${label} ${etrianMonthName(etrianDate.month)}`
           : `${label} ${formatEtrianDate(etrianDate)}`,
@@ -190,12 +190,11 @@ function adjacentCells(
           ? [etrianMonthName(etrianDate.month)]
           : [etrianMonthName(etrianDate.month), `${etrianDate.day} 日`],
         secondaryColorClass: isYearEnd
-          ? "text-[#A8436F]/40"
-          : "text-muted-foreground/50",
+          ? ADJACENT_YEAR_END_CLASS
+          : ADJACENT_CLASS,
         hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
         solarDate,
         isAdjacentMonth: true,
-        adjacentLabel: label,
       };
     }
     return {
@@ -203,16 +202,13 @@ function adjacentCells(
       primaryLabel: isYearEnd
         ? etrianMonthName("year-end")
         : String(etrianDate.day),
-      primaryColorClass: isYearEnd
-        ? "text-[#A8436F]/40"
-        : "text-muted-foreground/50",
+      primaryColorClass: isYearEnd ? ADJACENT_YEAR_END_CLASS : ADJACENT_CLASS,
       secondaryLabel: `${label} ${formatSolarDate(solarDate)}`,
       secondaryLines: solarDateLines(solarDate),
-      secondaryColorClass: "text-muted-foreground/50",
+      secondaryColorClass: ADJACENT_CLASS,
       hoverBackgroundClass: etrianMonthHoverBackgroundClass(etrianDate.month),
       solarDate,
       isAdjacentMonth: true,
-      adjacentLabel: label,
     };
   });
 }

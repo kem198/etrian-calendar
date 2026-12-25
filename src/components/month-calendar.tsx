@@ -85,50 +85,26 @@ function CalendarCellView({
       >
         {cell.primaryLabel}
       </span>
-      {cell.secondaryLines ? (
-        <span
-          className={cn(
-            "flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight font-normal md:min-h-[28px] md:text-[11px]",
-            cell.secondaryColorClass ?? "text-muted-foreground",
-          )}
-        >
-          {cell.secondaryLines.length === 1 &&
-          cell.secondaryLines[0] === cell.secondaryLabel ? (
-            <span className="whitespace-nowrap">{cell.secondaryLabel}</span>
-          ) : (
-            <>
-              <span className="sr-only">{cell.secondaryLabel}</span>
-              {cell.secondaryLines.map((line) => (
-                <span
-                  key={line}
-                  aria-hidden="true"
-                  className="whitespace-nowrap"
-                >
-                  {line}
-                </span>
-              ))}
-            </>
-          )}
-        </span>
-      ) : (
-        <span
-          className={cn(
-            "flex min-h-[25px] items-center text-[10px] leading-tight font-normal whitespace-nowrap md:min-h-[28px] md:text-[11px]",
-            cell.secondaryColorClass ?? "text-muted-foreground",
-          )}
-        >
-          {cell.isAdjacentMonth ? (
-            <>
-              <span className="sr-only">{cell.secondaryLabel}</span>
-              <span aria-hidden="true">
-                {cell.secondaryLabel.replace(`${cell.adjacentLabel} `, "")}
+      <span
+        className={cn(
+          "flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight font-normal md:min-h-[28px] md:text-[11px]",
+          cell.secondaryColorClass ?? "text-muted-foreground",
+        )}
+      >
+        {cell.secondaryLines.length === 1 &&
+        cell.secondaryLines[0] === cell.secondaryLabel ? (
+          <span className="whitespace-nowrap">{cell.secondaryLabel}</span>
+        ) : (
+          <>
+            <span className="sr-only">{cell.secondaryLabel}</span>
+            {cell.secondaryLines.map((line) => (
+              <span key={line} aria-hidden="true" className="whitespace-nowrap">
+                {line}
               </span>
-            </>
-          ) : (
-            cell.secondaryLabel
-          )}
-        </span>
-      )}
+            ))}
+          </>
+        )}
+      </span>
     </div>
   );
 }
