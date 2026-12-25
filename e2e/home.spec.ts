@@ -397,7 +397,7 @@ test.describe("月カレンダーと移動", () => {
         .getByRole("button", { name: /年月を指定して移動/ })
         .click();
       const dialog = page.getByRole("dialog", { name: "移動先の年月" });
-      await dialog.getByRole("spinbutton", { name: "年" }).fill("2028");
+      await dialog.getByRole("combobox", { name: "年" }).selectOption("2028");
       await dialog.getByRole("button", { name: "1 月", exact: true }).click();
       await dialog.getByRole("button", { name: "移動", exact: true }).click();
     });
@@ -435,7 +435,7 @@ test.describe("月カレンダーと移動", () => {
         .getByRole("button", { name: /年月を指定して移動/ })
         .click();
       const dialog = page.getByRole("dialog", { name: "移動先の年月" });
-      await dialog.getByRole("spinbutton", { name: "年" }).fill("2027");
+      await dialog.getByRole("combobox", { name: "年" }).selectOption("2027");
       await dialog
         .getByRole("button", { name: "鬼乎ノ日", exact: true })
         .click();
@@ -461,13 +461,13 @@ test.describe("月カレンダーと移動", () => {
     });
 
     // When
-    await test.step("操作: 年を書き換えてからキャンセルし、もう一度開いて Escape で閉じる", async () => {
+    await test.step("操作: 年を選び直してからキャンセルし、もう一度開いて Escape で閉じる", async () => {
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await calendar
         .getByRole("button", { name: /年月を指定して移動/ })
         .click();
       const dialog = page.getByRole("dialog", { name: "移動先の年月" });
-      await dialog.getByRole("spinbutton", { name: "年" }).fill("2028");
+      await dialog.getByRole("combobox", { name: "年" }).selectOption("2028");
       await dialog
         .getByRole("button", { name: "キャンセル", exact: true })
         .click();
@@ -489,7 +489,7 @@ test.describe("月カレンダーと移動", () => {
     });
   });
 
-  test("日時が 2026-12-19 16:49 で 2026 年 12 月を表示しているとき、年を空欄にすると、移動できない", async ({
+  test("日時が 2026-12-19 16:49 で 2026 年 12 月を表示しているとき、年の選択肢は 1900 年から 2100 年までで、2100 年へ移動できる", async ({
     page,
   }) => {
     // Given
@@ -499,25 +499,25 @@ test.describe("月カレンダーと移動", () => {
     });
 
     // When
-    await test.step("操作: 見出しを選んで年を空欄にする", async () => {
+    await test.step("操作: 見出しを選んで年の選択肢を確認し、2100 年を指定して移動する", async () => {
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await calendar
         .getByRole("button", { name: /年月を指定して移動/ })
         .click();
       const dialog = page.getByRole("dialog", { name: "移動先の年月" });
-      await dialog.getByRole("spinbutton", { name: "年" }).fill("");
+      const yearSelect = dialog.getByRole("combobox", { name: "年" });
+      const options = yearSelect.locator("option");
+      await expect(options.first()).toHaveText("1900 年");
+      await expect(options.last()).toHaveText("2100 年");
+      await yearSelect.selectOption("2100");
+      await dialog.getByRole("button", { name: "移動", exact: true }).click();
     });
 
     // Then
-    await test.step("期待: 移動ボタンは押せず、表示中の月は変わらない", async () => {
-      const dialog = page.getByRole("dialog", { name: "移動先の年月" });
-      await expect(
-        dialog.getByRole("button", { name: "移動", exact: true }),
-      ).toBeDisabled();
-      await page.keyboard.press("Escape");
+    await test.step("期待: 2100 年 12 月が表示される", async () => {
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(
-        calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+        calendar.getByRole("heading", { name: /2100 年 12 月/ }),
       ).toBeVisible();
     });
   });
