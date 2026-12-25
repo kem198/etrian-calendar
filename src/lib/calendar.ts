@@ -44,6 +44,13 @@ type EtrianPalette = {
   theme: EtrianTheme;
 };
 
+type EtrianMonthEntry = {
+  month: EtrianMonth;
+  name: string;
+  reading: string;
+  englishName: string;
+} & EtrianPalette;
+
 const ETRIAN_PALETTES = {
   emperor: {
     colorClass: "text-[#175751]",
@@ -254,12 +261,7 @@ const ETRIAN_MONTHS = [
     englishName: "Summoner",
     ...ETRIAN_PALETTES.yearEnd,
   },
-] as const satisfies readonly ({
-  month: EtrianMonth;
-  name: string;
-  reading: string;
-  englishName: string;
-} & EtrianPalette)[];
+] as const satisfies readonly EtrianMonthEntry[];
 
 const SOLAR_MONTH_DAYS = [
   31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
