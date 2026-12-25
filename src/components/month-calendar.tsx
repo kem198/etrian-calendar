@@ -450,7 +450,7 @@ function MonthHeading({
         )}
         <ChevronDown
           aria-hidden="true"
-          className="size-[0.8em] opacity-50 [@media(hover:hover)]:hidden"
+          className="size-[0.8em] -translate-y-[0.16em] opacity-50 [@media(hover:hover)]:hidden"
         />
       </button>
       <span
@@ -464,12 +464,30 @@ function MonthHeading({
   );
 }
 
+/** 年月を指定して移動できる年の範囲。 */
+const JUMP_YEAR_MIN = 1900;
+const JUMP_YEAR_MAX = 2100;
+const JUMP_YEARS = Array.from(
+  { length: JUMP_YEAR_MAX - JUMP_YEAR_MIN + 1 },
+  (_, index) => JUMP_YEAR_MIN + index,
+);
+
+/**
+ * 年を移動先に選べる範囲へ寄せる。
+ *
+ * @param year - 表示中の年
+ * @returns 範囲内へ寄せた年
+ */
+function clampJumpYear(year: number): number {
+  return Math.min(JUMP_YEAR_MAX, Math.max(JUMP_YEAR_MIN, year));
+}
+
 /**
  * 年月を指定して移動するダイアログ。
  *
  * - 開くたび、表示中の年月を初期値にする。閉じると指定は捨てる。
  * - 世界樹歴基準では鬼乎ノ日も移動先に選べる。
- * - 年が空欄や範囲外のときは移動できない。
+ * - 年は 1900〜2100 年から選ぶ。表示中の年が範囲外のときは、近い端を初期値にする。
  *
  * @param props - 表示中の年月と基準、開閉状態と移動時の処理
  * @param props.year - 表示中の年
@@ -495,25 +513,19 @@ function YearMonthJumpDialog({
   onOpenChange: (open: boolean) => void;
   onMove: (year: number, month: number | "year-end") => void;
 }) {
-  const [draftYear, setDraftYear] = useState(String(year));
+  const [draftYear, setDraftYear] = useState(clampJumpYear(year));
   const [draftMonth, setDraftMonth] = useState<number | "year-end">(month);
 
-  // 開くたびに表示中の年月へ戻す。前回の指定や書きかけを持ち越さない
+  // 開くたびに表示中の年月へ戻す。前回の指定を持ち越さない
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setDraftYear(String(year));
+      setDraftYear(clampJumpYear(year));
       setDraftMonth(month);
     }
   }
 
-  const parsedYear = Number(draftYear);
-  const isYearValid =
-    draftYear.trim() !== "" &&
-    Number.isInteger(parsedYear) &&
-    parsedYear >= 1 &&
-    parsedYear <= 9999;
   const monthOptions: readonly {
     value: number | "year-end";
     label: string;
@@ -536,8 +548,7 @@ function YearMonthJumpDialog({
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (!isYearValid) return;
-              onMove(parsedYear, draftMonth);
+              onMove(draftYear, draftMonth);
               onOpenChange(false);
             }}
           >
@@ -560,16 +571,18 @@ function YearMonthJumpDialog({
                 >
                   年
                 </label>
-                <input
+                <select
                   id="jump-year"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={9999}
                   value={draftYear}
-                  onChange={(event) => setDraftYear(event.target.value)}
-                  className="w-24 rounded-lg border border-sky-300 px-2.5 py-1.5 text-base text-sky-950 outline-none focus:border-sky-600 focus:ring-3 focus:ring-sky-600/30"
-                />
+                  onChange={(event) => setDraftYear(Number(event.target.value))}
+                  className="cursor-pointer rounded-lg border border-sky-300 bg-white px-2.5 py-1.5 text-base text-sky-950 outline-none focus:border-sky-600 focus:ring-3 focus:ring-sky-600/30"
+                >
+                  {JUMP_YEARS.map((jumpYear) => (
+                    <option key={jumpYear} value={jumpYear}>
+                      {jumpYear} 年
+                    </option>
+                  ))}
+                </select>
               </div>
               <div
                 className={cn(
@@ -604,8 +617,7 @@ function YearMonthJumpDialog({
               </Dialog.Close>
               <button
                 type="submit"
-                disabled={!isYearValid}
-                className="cursor-pointer rounded-full bg-sky-900 px-4 py-2 text-sm font-bold text-white outline-none hover:bg-sky-800 focus-visible:ring-3 focus-visible:ring-sky-600/40 disabled:cursor-not-allowed disabled:opacity-40"
+                className="cursor-pointer rounded-full bg-sky-900 px-4 py-2 text-sm font-bold text-white outline-none hover:bg-sky-800 focus-visible:ring-3 focus-visible:ring-sky-600/40"
               >
                 移動
               </button>
