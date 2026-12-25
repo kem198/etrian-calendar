@@ -8,6 +8,7 @@ import {
   etrianToSolar,
   formatEtrianDate,
   moveAnchorByMonth,
+  moveAnchorToYearMonth,
   solarToEtrian,
 } from "./calendar";
 
@@ -359,4 +360,73 @@ describe("基準日の往復", () => {
     // Then
     expect(move).toThrow(RangeError);
   });
+});
+
+describe("年月を指定した移動", () => {
+  test.each([
+    // 太陽暦基準で年をまたいで指定する
+    {
+      anchor: { year: 2026, month: 12, day: 19 },
+      basis: "solar",
+      year: 2028,
+      month: 1,
+      expected: { year: 2028, month: 1, day: 15 },
+    },
+    // 世界樹歴基準で翌年の鬼乎ノ日を指定する
+    {
+      anchor: { year: 2026, month: 12, day: 19 },
+      basis: "etrian",
+      year: 2027,
+      month: "year-end",
+      expected: { year: 2027, month: 12, day: 31 },
+    },
+    // 鬼乎ノ日のページから翌年の皇帝ノ月を指定する
+    {
+      anchor: { year: 2026, month: 12, day: 31 },
+      basis: "etrian",
+      year: 2027,
+      month: 1,
+      expected: { year: 2027, month: 1, day: 14 },
+    },
+    // 表示中の年月そのものを指定する
+    {
+      anchor: { year: 2026, month: 12, day: 19 },
+      basis: "solar",
+      year: 2026,
+      month: 12,
+      expected: { year: 2026, month: 12, day: 15 },
+    },
+  ] as const)(
+    "基準日が $anchor で $basis 基準のとき、$year 年の $month を指定して移動すると、$expected になる",
+    ({ anchor, basis, year, month, expected }) => {
+      // Given
+      const input = anchor;
+
+      // When
+      const result = moveAnchorToYearMonth(input, basis, year, month);
+
+      // Then
+      expect(result).toEqual(expected);
+    },
+  );
+
+  test.each([
+    { basis: "solar", year: 0, month: 1 },
+    { basis: "solar", year: 10000, month: 1 },
+    { basis: "solar", year: 2028, month: 13 },
+    { basis: "solar", year: 2028, month: "year-end" },
+    { basis: "etrian", year: 2028, month: 14 },
+  ] as const)(
+    "$basis 基準で $year 年の $month を指定したとき、移動すると、範囲外のエラーになる",
+    ({ basis, year, month }) => {
+      // Given
+      const anchor = { year: 2026, month: 12, day: 19 };
+
+      // When
+      const move = () => moveAnchorToYearMonth(anchor, basis, year, month);
+
+      // Then
+      expect(move).toThrow(RangeError);
+    },
+  );
 });
