@@ -15,19 +15,44 @@ export type EtrianDate = {
 
 export type CalendarBasis = "solar" | "etrian";
 
-// 月色は Fandom 各月画像から抽出した色を土台にする。春 3 月
-// (笛鼠・天牛・王虎) も抽出色を使い、桜色は残さない。
+// 月色は Fandom 各月画像から抽出した色を土台にする。
 // ライト地は白地で読めるよう暗く調整する。セルのホバー地は
 // 画像のアクセント色を薄めた色にし、鬼乎ノ日は赤系にする。ルビの読みは
 // SQ 用語辞典
 // 「世界樹世界の暦 (設定)」による (出典は『世界樹の迷宮IV
 // 伝承の巨神 公式マスターズガイド』とされる)。
-const ETRIAN_MONTHS = [
-  {
-    month: 1,
-    name: "皇帝ノ月",
-    reading: "こうていのつき",
-    englishName: "Emperor",
+// 色はゲーム内の切り替わりに合わせ、皇帝、3 か月ごとの 4 色、
+// 鬼乎ノ日の 6 色に統一する。各月はパレットを参照するだけにする。
+type EtrianTheme = {
+  pageBackground: string;
+  gridColor: string;
+  deepColor: string;
+  paleColor: string;
+  darkColor: string;
+  headerTop: string;
+  headerMiddle: string;
+  headerBottom: string;
+  headerTextTop: string;
+  headerTextMiddle: string;
+  headerTextBottom: string;
+};
+
+type EtrianPalette = {
+  colorClass: string;
+  barClass: string;
+  hoverBackgroundClass: string;
+  theme: EtrianTheme;
+};
+
+type EtrianMonthEntry = {
+  month: EtrianMonth;
+  name: string;
+  reading: string;
+  englishName: string;
+} & EtrianPalette;
+
+const ETRIAN_PALETTES = {
+  emperor: {
     colorClass: "text-[#175751]",
     barClass: "bg-[#318078]",
     hoverBackgroundClass: "hover:bg-[#6FD2C8]/15",
@@ -45,11 +70,7 @@ const ETRIAN_MONTHS = [
       headerTextBottom: "#2E8FC0",
     },
   },
-  {
-    month: 2,
-    name: "笛鼠ノ月",
-    reading: "ふえねずみのつき",
-    englishName: "Dormouse",
+  spring: {
     colorClass: "text-[#1B583D]",
     barClass: "bg-[#398160]",
     hoverBackgroundClass: "hover:bg-[#80D8AF]/15",
@@ -67,55 +88,7 @@ const ETRIAN_MONTHS = [
       headerTextBottom: "#0F99A0",
     },
   },
-  {
-    month: 3,
-    name: "天牛ノ月",
-    reading: "てんぎゅうのつき",
-    englishName: "Taurus",
-    colorClass: "text-[#195832]",
-    barClass: "bg-[#368355]",
-    hoverBackgroundClass: "hover:bg-[#89F3B4]/15",
-    theme: {
-      pageBackground: "#EEFDF4",
-      gridColor: "#89F3B4",
-      deepColor: "#183B26",
-      paleColor: "#A6F6C7",
-      darkColor: "#368355",
-      headerTop: "#27697F",
-      headerMiddle: "#005E7E",
-      headerBottom: "#003B4F",
-      headerTextTop: "#DAFF9F",
-      headerTextMiddle: "#A8FDBF",
-      headerTextBottom: "#0F99A0",
-    },
-  },
-  {
-    month: 4,
-    name: "王虎ノ月",
-    reading: "おうこのつき",
-    englishName: "Tiger",
-    colorClass: "text-[#1B582D]",
-    barClass: "bg-[#38834E]",
-    hoverBackgroundClass: "hover:bg-[#90F8AF]/15",
-    theme: {
-      pageBackground: "#EFFEF4",
-      gridColor: "#90F8AF",
-      deepColor: "#193B23",
-      paleColor: "#ACFAC3",
-      darkColor: "#38834E",
-      headerTop: "#27697F",
-      headerMiddle: "#005E7E",
-      headerBottom: "#003B4F",
-      headerTextTop: "#E4FFB0",
-      headerTextMiddle: "#ABFEBD",
-      headerTextBottom: "#3EA09F",
-    },
-  },
-  {
-    month: 5,
-    name: "素兎ノ月",
-    reading: "すうさぎのつき",
-    englishName: "Lapin",
+  summer: {
     colorClass: "text-[#2C5B06]",
     barClass: "bg-[#49811C]",
     hoverBackgroundClass: "hover:bg-[#9AEC57]/15",
@@ -133,55 +106,7 @@ const ETRIAN_MONTHS = [
       headerTextBottom: "#11885B",
     },
   },
-  {
-    month: 6,
-    name: "虹竜ノ月",
-    reading: "にじりゅうのつき",
-    englishName: "Uroboros",
-    colorClass: "text-[#255B06]",
-    barClass: "bg-[#41811C]",
-    hoverBackgroundClass: "hover:bg-[#8AE755]/15",
-    theme: {
-      pageBackground: "#EFFCE7",
-      gridColor: "#8AE755",
-      deepColor: "#1D3A0D",
-      paleColor: "#A7ED80",
-      darkColor: "#41811C",
-      headerTop: "#236961",
-      headerMiddle: "#005E53",
-      headerBottom: "#003B33",
-      headerTextTop: "#E8F79E",
-      headerTextMiddle: "#B2FA52",
-      headerTextBottom: "#0F9E55",
-    },
-  },
-  {
-    month: 7,
-    name: "白蛇ノ月",
-    reading: "しろへびのつき",
-    englishName: "Serpent",
-    colorClass: "text-[#2F5A06]",
-    barClass: "bg-[#4D801C]",
-    hoverBackgroundClass: "hover:bg-[#A0EB57]/15",
-    theme: {
-      pageBackground: "#F2FCE7",
-      gridColor: "#A0EB57",
-      deepColor: "#233A0D",
-      paleColor: "#B8F081",
-      darkColor: "#4D801C",
-      headerTop: "#236961",
-      headerMiddle: "#005E53",
-      headerBottom: "#003B33",
-      headerTextTop: "#E1F19B",
-      headerTextMiddle: "#ACFA4D",
-      headerTextBottom: "#11885C",
-    },
-  },
-  {
-    month: 8,
-    name: "風馬ノ月",
-    reading: "ふうまのつき",
-    englishName: "Stallion",
+  autumn: {
     colorClass: "text-[#684600]",
     barClass: "bg-[#976C12]",
     hoverBackgroundClass: "hover:bg-[#F3B942]/15",
@@ -199,55 +124,7 @@ const ETRIAN_MONTHS = [
       headerTextBottom: "#AA5D1D",
     },
   },
-  {
-    month: 9,
-    name: "金羊ノ月",
-    reading: "きんようのつき",
-    englishName: "Aries",
-    colorClass: "text-[#684800]",
-    barClass: "bg-[#946D15]",
-    hoverBackgroundClass: "hover:bg-[#E1B042]/15",
-    theme: {
-      pageBackground: "#FBF4E5",
-      gridColor: "#E1B042",
-      deepColor: "#433109",
-      paleColor: "#E8C471",
-      darkColor: "#946D15",
-      headerTop: "#61532C",
-      headerMiddle: "#574308",
-      headerBottom: "#3A2C00",
-      headerTextTop: "#FFF0A0",
-      headerTextMiddle: "#F0C74C",
-      headerTextBottom: "#AA5D1D",
-    },
-  },
-  {
-    month: 10,
-    name: "飛猴ノ月",
-    reading: "ひろうのつき",
-    englishName: "Capuchin",
-    colorClass: "text-[#664C02]",
-    barClass: "bg-[#927119]",
-    hoverBackgroundClass: "hover:bg-[#DFB547]/15",
-    theme: {
-      pageBackground: "#FBF5E5",
-      gridColor: "#DFB547",
-      deepColor: "#42330B",
-      paleColor: "#E7C875",
-      darkColor: "#927119",
-      headerTop: "#61532C",
-      headerMiddle: "#574308",
-      headerBottom: "#3A2C00",
-      headerTextTop: "#F8F47F",
-      headerTextMiddle: "#F5CB4E",
-      headerTextBottom: "#A86A1D",
-    },
-  },
-  {
-    month: 11,
-    name: "火鳥ノ月",
-    reading: "かちょうのつき",
-    englishName: "Phoenix",
+  winter: {
     colorClass: "text-[#1B5162]",
     barClass: "bg-[#3B7C92]",
     hoverBackgroundClass: "hover:bg-[#87D8F3]/15",
@@ -265,55 +142,7 @@ const ETRIAN_MONTHS = [
       headerTextBottom: "#4676A3",
     },
   },
-  {
-    month: 12,
-    name: "戌神ノ月",
-    reading: "いぬがみのつき",
-    englishName: "Demiurge",
-    colorClass: "text-[#1B5160]",
-    barClass: "bg-[#3A7B8D]",
-    hoverBackgroundClass: "hover:bg-[#88DCF3]/15",
-    theme: {
-      pageBackground: "#EEFAFD",
-      gridColor: "#88DCF3",
-      deepColor: "#1A373F",
-      paleColor: "#A6E5F6",
-      darkColor: "#3A7B8D",
-      headerTop: "#3D4B56",
-      headerMiddle: "#213546",
-      headerBottom: "#12222E",
-      headerTextTop: "#C7FFF7",
-      headerTextMiddle: "#A0FFFE",
-      headerTextBottom: "#357197",
-    },
-  },
-  {
-    month: 13,
-    name: "怒猪ノ月",
-    reading: "どちょのつき",
-    englishName: "Khrysaor",
-    colorClass: "text-[#1B515F]",
-    barClass: "bg-[#3B7D8C]",
-    hoverBackgroundClass: "hover:bg-[#88DAED]/15",
-    theme: {
-      pageBackground: "#EEFAFC",
-      gridColor: "#88DAED",
-      deepColor: "#1B383F",
-      paleColor: "#A6E3F2",
-      darkColor: "#3B7D8C",
-      headerTop: "#3D4B56",
-      headerMiddle: "#213546",
-      headerBottom: "#12222E",
-      headerTextTop: "#E0FFFF",
-      headerTextMiddle: "#9CFEFE",
-      headerTextBottom: "#386A90",
-    },
-  },
-  {
-    month: "year-end",
-    name: "鬼乎ノ日",
-    reading: "ものかのひ",
-    englishName: "Summoner",
+  yearEnd: {
     colorClass: "text-[#731E42]",
     barClass: "bg-[#A8436F]",
     hoverBackgroundClass: "hover:bg-[#A8436F]/12",
@@ -331,28 +160,108 @@ const ETRIAN_MONTHS = [
       headerTextBottom: "#C2184A",
     },
   },
-] as const satisfies readonly {
-  month: EtrianMonth;
-  name: string;
-  reading: string;
-  englishName: string;
-  colorClass: string;
-  barClass: string;
-  hoverBackgroundClass: string;
-  theme: {
-    pageBackground: string;
-    gridColor: string;
-    deepColor: string;
-    paleColor: string;
-    darkColor: string;
-    headerTop: string;
-    headerMiddle: string;
-    headerBottom: string;
-    headerTextTop: string;
-    headerTextMiddle: string;
-    headerTextBottom: string;
-  };
-}[];
+} as const satisfies Record<string, EtrianPalette>;
+
+const ETRIAN_MONTHS = [
+  {
+    month: 1,
+    name: "皇帝ノ月",
+    reading: "こうていのつき",
+    englishName: "Emperor",
+    ...ETRIAN_PALETTES.emperor,
+  },
+  {
+    month: 2,
+    name: "笛鼠ノ月",
+    reading: "ふえねずみのつき",
+    englishName: "Dormouse",
+    ...ETRIAN_PALETTES.spring,
+  },
+  {
+    month: 3,
+    name: "天牛ノ月",
+    reading: "てんぎゅうのつき",
+    englishName: "Taurus",
+    ...ETRIAN_PALETTES.spring,
+  },
+  {
+    month: 4,
+    name: "王虎ノ月",
+    reading: "おうこのつき",
+    englishName: "Tiger",
+    ...ETRIAN_PALETTES.spring,
+  },
+  {
+    month: 5,
+    name: "素兎ノ月",
+    reading: "すうさぎのつき",
+    englishName: "Lapin",
+    ...ETRIAN_PALETTES.summer,
+  },
+  {
+    month: 6,
+    name: "虹竜ノ月",
+    reading: "にじりゅうのつき",
+    englishName: "Uroboros",
+    ...ETRIAN_PALETTES.summer,
+  },
+  {
+    month: 7,
+    name: "白蛇ノ月",
+    reading: "しろへびのつき",
+    englishName: "Serpent",
+    ...ETRIAN_PALETTES.summer,
+  },
+  {
+    month: 8,
+    name: "風馬ノ月",
+    reading: "ふうまのつき",
+    englishName: "Stallion",
+    ...ETRIAN_PALETTES.autumn,
+  },
+  {
+    month: 9,
+    name: "金羊ノ月",
+    reading: "きんようのつき",
+    englishName: "Aries",
+    ...ETRIAN_PALETTES.autumn,
+  },
+  {
+    month: 10,
+    name: "飛猴ノ月",
+    reading: "ひろうのつき",
+    englishName: "Capuchin",
+    ...ETRIAN_PALETTES.autumn,
+  },
+  {
+    month: 11,
+    name: "火鳥ノ月",
+    reading: "かちょうのつき",
+    englishName: "Phoenix",
+    ...ETRIAN_PALETTES.winter,
+  },
+  {
+    month: 12,
+    name: "戌神ノ月",
+    reading: "いぬがみのつき",
+    englishName: "Demiurge",
+    ...ETRIAN_PALETTES.winter,
+  },
+  {
+    month: 13,
+    name: "怒猪ノ月",
+    reading: "どちょのつき",
+    englishName: "Khrysaor",
+    ...ETRIAN_PALETTES.winter,
+  },
+  {
+    month: "year-end",
+    name: "鬼乎ノ日",
+    reading: "ものかのひ",
+    englishName: "Summoner",
+    ...ETRIAN_PALETTES.yearEnd,
+  },
+] as const satisfies readonly EtrianMonthEntry[];
 
 const SOLAR_MONTH_DAYS = [
   31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
