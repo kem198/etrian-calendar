@@ -139,7 +139,7 @@ export function HelpDialog() {
             <HelpSection id="help-about" title="このアプリは何？">
               <p>
                 「冒険者の暦」は、世界樹の迷宮シリーズの暦 (以下、世界樹歴)
-                と太陽暦を相互に確認できるウェブアプリです。
+                と太陽暦を相互に確認できる非公式のファンアプリです。
               </p>
             </HelpSection>
 
