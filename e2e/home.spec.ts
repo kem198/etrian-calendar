@@ -376,6 +376,150 @@ test.describe("月カレンダーと移動", () => {
       ).toBeVisible();
     });
   });
+
+  test("日時が 2026-12-19 16:49 で太陽暦基準の 2026 年 12 月を表示しているとき、見出しを選んで 2028 年 1 月を指定して移動すると、2028 年 1 月が表示される", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await page.goto("/");
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(
+        calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+      ).toBeVisible();
+    });
+
+    // When
+    await test.step("操作: 見出しを選んで 2028 年 1 月を指定して移動する", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await calendar
+        .getByRole("button", { name: /年月を指定して移動/ })
+        .click();
+      const dialog = page.getByRole("dialog", { name: "移動先の年月" });
+      await dialog.getByRole("spinbutton", { name: "年" }).fill("2028");
+      await dialog.getByRole("button", { name: "1 月", exact: true }).click();
+      await dialog.getByRole("button", { name: "移動", exact: true }).click();
+    });
+
+    // Then
+    await test.step("期待: 2028 年 1 月が表示され、ダイアログは閉じている", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(
+        calendar.getByRole("heading", { name: /2028 年 1 月/ }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("dialog", { name: "移動先の年月" }),
+      ).toBeHidden();
+    });
+  });
+
+  test("日時が 2026-12-19 16:49 で世界樹歴基準の怒猪ノ月を表示しているとき、見出しを選んで翌年の鬼乎ノ日を指定して移動すると、鬼乎ノ日のページが表示される", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-19 16:49 で、世界樹歴基準を表示している", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await page.goto("/");
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await calendar.getByRole("button", { name: "世界樹歴" }).click();
+      await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+        /2026 年 怒猪ノ月/,
+      );
+    });
+
+    // When
+    await test.step("操作: 見出しを選んで 2027 年の鬼乎ノ日を指定して移動する", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await calendar
+        .getByRole("button", { name: /年月を指定して移動/ })
+        .click();
+      const dialog = page.getByRole("dialog", { name: "移動先の年月" });
+      await dialog.getByRole("spinbutton", { name: "年" }).fill("2027");
+      await dialog
+        .getByRole("button", { name: "鬼乎ノ日", exact: true })
+        .click();
+      await dialog.getByRole("button", { name: "移動", exact: true }).click();
+    });
+
+    // Then
+    await test.step("期待: 2027 年の鬼乎ノ日のページが表示される", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+        /2027 年 鬼乎ノ日/,
+      );
+    });
+  });
+
+  test("日時が 2026-12-19 16:49 で 2026 年 12 月を表示しているとき、年月指定をキャンセルや Escape で閉じると、表示中の月は変わらない", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await page.goto("/");
+    });
+
+    // When
+    await test.step("操作: 年を書き換えてからキャンセルし、もう一度開いて Escape で閉じる", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await calendar
+        .getByRole("button", { name: /年月を指定して移動/ })
+        .click();
+      const dialog = page.getByRole("dialog", { name: "移動先の年月" });
+      await dialog.getByRole("spinbutton", { name: "年" }).fill("2028");
+      await dialog
+        .getByRole("button", { name: "キャンセル", exact: true })
+        .click();
+      await calendar
+        .getByRole("button", { name: /年月を指定して移動/ })
+        .click();
+      await page.keyboard.press("Escape");
+    });
+
+    // Then
+    await test.step("期待: 2026 年 12 月のまま表示される", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(
+        calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("dialog", { name: "移動先の年月" }),
+      ).toBeHidden();
+    });
+  });
+
+  test("日時が 2026-12-19 16:49 で 2026 年 12 月を表示しているとき、年を空欄にすると、移動できない", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await page.goto("/");
+    });
+
+    // When
+    await test.step("操作: 見出しを選んで年を空欄にする", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await calendar
+        .getByRole("button", { name: /年月を指定して移動/ })
+        .click();
+      const dialog = page.getByRole("dialog", { name: "移動先の年月" });
+      await dialog.getByRole("spinbutton", { name: "年" }).fill("");
+    });
+
+    // Then
+    await test.step("期待: 移動ボタンは押せず、表示中の月は変わらない", async () => {
+      const dialog = page.getByRole("dialog", { name: "移動先の年月" });
+      await expect(
+        dialog.getByRole("button", { name: "移動", exact: true }),
+      ).toBeDisabled();
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(
+        calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+      ).toBeVisible();
+    });
+  });
 });
 
 test.describe("基準の切り替え", () => {
