@@ -106,6 +106,25 @@ describe("月カレンダーのセル生成", () => {
     });
   });
 
+  test("太陽暦基準で 50 年 1 月を表示するとき、セルを作ると、前後の月も 49 年と 50 年のままになる", () => {
+    // Given
+    const year = 50;
+    const month = 1;
+
+    // When
+    const cells = monthCells(year, month, "solar");
+
+    // Then
+    // 年が 100 未満でも 1900 年代として扱わない
+    expect(cells).toHaveLength(42);
+    expect(
+      cells.every(
+        (cell) => cell.solarDate.year === 49 || cell.solarDate.year === 50,
+      ),
+    ).toBe(true);
+    expect(cells.filter((cell) => !cell.isAdjacentMonth)).toHaveLength(31);
+  });
+
   test("閏年の世界樹歴基準で 2020 年天牛ノ月を表示するとき、セルを作ると、天牛ノ月 3 日が 2 月 28 日と 29 日で 2 セル並ぶ", () => {
     // Given
     const year = 2020;
