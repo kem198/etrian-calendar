@@ -430,10 +430,7 @@ function MonthHeading({
       ? (month as EtrianMonth)
       : solarToEtrian({ year, month: month as number, day: 15 }).month;
   return (
-    <h2
-      aria-label={basis === "etrian" ? heading : undefined}
-      className="relative text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:text-[22px] md:text-[24px]"
-    >
+    <h2 className="relative text-center text-[18px] leading-[1.35] font-bold whitespace-nowrap text-sky-950 sm:text-[22px] md:text-[24px]">
       <button
         type="button"
         aria-label={`${heading} 年月を指定して移動`}
