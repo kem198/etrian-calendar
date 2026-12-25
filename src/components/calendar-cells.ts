@@ -62,7 +62,8 @@ function solarDateLines(date: SolarDate): string[] {
  * @returns セルの並び
  */
 function solarBasisCells(year: number, month: number): CalendarCell[] {
-  const daysInMonth = new Date(year, month, 0).getDate();
+  // 夏時間の切り替えで日付がずれないよう、正午で作る
+  const daysInMonth = new Date(year, month, 0, 12).getDate();
   return Array.from({ length: daysInMonth }, (_, index) => {
     const solarDate = { year, month, day: index + 1 };
     const etrianDate = solarToEtrian(solarDate);
@@ -150,7 +151,7 @@ function etrianBasisCells(year: number, month: EtrianMonth): CalendarCell[] {
 }
 
 function addSolarDays(date: SolarDate, delta: number): SolarDate {
-  return toSolarDate(new Date(date.year, date.month - 1, date.day + delta));
+  return toSolarDate(new Date(date.year, date.month - 1, date.day + delta, 12));
 }
 
 /**
@@ -237,6 +238,7 @@ export function monthCells(
     firstCellDate.year,
     firstCellDate.month - 1,
     firstCellDate.day,
+    12,
   ).getDay();
   return [
     ...adjacentCells(firstCellDate, firstWeekday, "previous", basis),
