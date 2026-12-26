@@ -160,7 +160,7 @@ export default function TablePage() {
         <div className="flex flex-col gap-1.5">
           <p className="text-sm">
             <Link href="/" className={linkClass}>
-              冒険者の暦へ戻る
+              トップへ戻る
             </Link>
           </p>
           <h1 className="text-xl font-bold text-sky-950">対応表</h1>
