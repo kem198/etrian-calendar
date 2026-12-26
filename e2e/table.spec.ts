@@ -38,25 +38,18 @@ test.describe("対応表", () => {
     });
   });
 
-  test("「このアプリについて」を開いているとき、対応表のリンクを選ぶと、対応表が表示される", async ({
+  test("トップページを開いているとき、「対応表で見る」を選ぶと、対応表が表示される", async ({
     page,
   }) => {
     // Given
-    await test.step("前提: トップページで「このアプリについて」を開いている", async () => {
+    await test.step("前提: トップページを開いている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 26, 12, 0, 0) });
       await page.goto("/");
-      await page.getByRole("button", { name: "このアプリについて" }).click();
-      await expect(
-        page.getByRole("dialog", { name: "このアプリについて" }),
-      ).toBeVisible();
     });
 
     // When
-    await test.step("操作: 対応表のリンクを選ぶ", async () => {
-      await page
-        .getByRole("dialog", { name: "このアプリについて" })
-        .getByRole("link", { name: "太陽暦との対応表を見る" })
-        .click();
+    await test.step("操作: 「対応表で見る」を選ぶ", async () => {
+      await page.getByRole("link", { name: "対応表で見る" }).click();
     });
 
     // Then
