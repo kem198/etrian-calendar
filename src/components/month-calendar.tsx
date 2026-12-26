@@ -136,7 +136,7 @@ function MonthGrid({
   const allCells = monthCells(year, month, basis);
   // セル間に隙間を置き、ホバー地と今日の強調地が隣同士でくっついて見えないようにする
   return (
-    <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[15px] md:gap-1.5 md:text-base">
+    <div className="grid grid-cols-7 gap-1 text-center text-[15px] md:gap-1.5 md:text-base">
       {WEEKDAYS.map((weekday) => (
         <div
           key={weekday}
@@ -323,81 +323,83 @@ export const MonthCalendar = memo(function MonthCalendar({
     <section
       aria-label="月カレンダー"
       style={etrianThemeSectionStyle(theme)}
-      className="w-full border-t-4 bg-card px-2 py-4 sm:px-4 sm:py-5 md:px-6 md:py-6"
+      className="flex w-full flex-col gap-4 border-t-4 bg-card px-2 py-4 sm:px-4 sm:py-5 md:px-6 md:py-6"
     >
-      <div className="mb-4 flex items-center justify-center gap-2 sm:mb-5 sm:grid sm:grid-cols-[1fr_auto_1fr]">
-        {/* デスクトップでも切り替えを中央に保つための左側の空き */}
-        <div aria-hidden="true" className="hidden sm:block" />
+      <div className="flex flex-col gap-4 sm:gap-5">
+        <div className="flex items-center justify-center gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr]">
+          {/* デスクトップでも切り替えを中央に保つための左側の空き */}
+          <div aria-hidden="true" className="hidden sm:block" />
 
-        <BasisSwitch basis={basis} onChange={handleChangeBasis} />
-        {/* 見出し行の左右を矢印だけにして対称に保つため、
+          <BasisSwitch basis={basis} onChange={handleChangeBasis} />
+          {/* 見出し行の左右を矢印だけにして対称に保つため、
             「今日」は切り替え行の右に文字で置く */}
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className={cn(
-            // PC では枠を消す。右端の枠が重く見えて全体が中央揃えに見えないため
-            "h-9 shrink-0 rounded-full border border-current/25 px-2.5 text-sm font-bold sm:border-transparent sm:justify-self-end sm:text-[15px]",
-            navButtonClass,
-          )}
-          onClick={handleGoToday}
-        >
-          今日
-        </Button>
-      </div>
-
-      {/* 年月表示と年月切り替え部 */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center">
-        <div className="flex items-center justify-self-start">
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className={navButtonClass}
-            aria-label="前年"
-            onClick={() => handleMoveYear(-1)}
+            size="sm"
+            className={cn(
+              // PC では枠を消す。右端の枠が重く見えて全体が中央揃えに見えないため
+              "h-9 shrink-0 rounded-full border border-current/25 px-2.5 text-sm font-bold sm:border-transparent sm:justify-self-end sm:text-[15px]",
+              navButtonClass,
+            )}
+            onClick={handleGoToday}
           >
-            <ChevronsLeft />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={navButtonClass}
-            aria-label="前月"
-            onClick={() => handleMoveMonth(-1)}
-          >
-            <ChevronLeft />
+            今日
           </Button>
         </div>
-        <MonthHeading
-          year={year}
-          month={month}
-          basis={basis}
-          onSelect={() => setJumpOpen(true)}
-        />
-        <div className="flex items-center justify-self-end">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={navButtonClass}
-            aria-label="次月"
-            onClick={() => handleMoveMonth(1)}
-          >
-            <ChevronRight />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={navButtonClass}
-            aria-label="翌年"
-            onClick={() => handleMoveYear(1)}
-          >
-            <ChevronsRight />
-          </Button>
+
+        {/* 年月表示と年月切り替え部 */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center">
+          <div className="flex items-center justify-self-start">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={navButtonClass}
+              aria-label="前年"
+              onClick={() => handleMoveYear(-1)}
+            >
+              <ChevronsLeft />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={navButtonClass}
+              aria-label="前月"
+              onClick={() => handleMoveMonth(-1)}
+            >
+              <ChevronLeft />
+            </Button>
+          </div>
+          <MonthHeading
+            year={year}
+            month={month}
+            basis={basis}
+            onSelect={() => setJumpOpen(true)}
+          />
+          <div className="flex items-center justify-self-end">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={navButtonClass}
+              aria-label="次月"
+              onClick={() => handleMoveMonth(1)}
+            >
+              <ChevronRight />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={navButtonClass}
+              aria-label="翌年"
+              onClick={() => handleMoveYear(1)}
+            >
+              <ChevronsRight />
+            </Button>
+          </div>
         </div>
       </div>
 
