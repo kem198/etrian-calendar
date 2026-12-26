@@ -7,7 +7,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { memo, useState } from "react";
 import {
   monthCells,
   toSolarDate,
@@ -230,53 +230,32 @@ function MonthHeading({
  * - 前月 / 次月と「今日」で基準日を更新する。
  * - 表示基準は保存し、開いた時に復元する。
  *
+ * @param props - 今日
+ * @param props.today - 今日
  * @returns 月カレンダーの表示要素
  */
-export function MonthCalendar() {
-  const [today, setToday] = useState<Date | null>(null);
-  const [anchor, setAnchor] = useState<SolarDate | null>(null);
-  const [basis, setBasis] = useState<CalendarBasis | null>(null);
+export const MonthCalendar = memo(function MonthCalendar({
+  today,
+}: {
+  today: Date;
+}) {
+  // 基準日の初期値は端末の今日。表示月は保存せず開くたび今日から始める
+  const [anchor, setAnchor] = useState<SolarDate>(() => toSolarDate(today));
+  // 今日が確定してからマウントされるため、保存された表示基準を
+  // 初期値として読んでも hydration の描画と食い違わない
+  const [basis, setBasis] = useState<CalendarBasis>(() => {
+    try {
+      return loadCalendarBasis(window.localStorage);
+    } catch {
+      // 保存先が使えない場合は初期値の太陽暦基準で表示する
+      return "solar";
+    }
+  });
   const [jumpOpen, setJumpOpen] = useState(false);
 
-  useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      setToday(now);
-      // 基準日の初期値は端末の今日。表示月は保存せず開くたび今日から始める
-      setAnchor((previous) => previous ?? toSolarDate(now));
-      // 保存された表示基準はブラウザでしか読めないため、サーバーと
-      // hydration の描画では未確定のままプレースホルダーを出し、
-      // マウント後に今日・基準日と同じタイミングで確定させる。
-      // 初期値の太陽暦基準が一瞬見えることもない
-      setBasis((previous) => {
-        if (previous !== null) return previous;
-        try {
-          return loadCalendarBasis(window.localStorage);
-        } catch {
-          // 保存先が使えない場合は初期値の太陽暦基準で表示する
-          return "solar";
-        }
-      });
-    };
-    update();
-    const timer = setInterval(update, 30_000);
-    return () => clearInterval(timer);
-  }, []);
-
   // テーマは今日の世界樹歴の月に合わせる。表示を送っても色は変わらない
-  const themeMonth =
-    today === null ? null : solarToEtrian(toSolarDate(today)).month;
-  const theme = themeMonth === null ? null : etrianMonthTheme(themeMonth);
+  const theme = etrianMonthTheme(solarToEtrian(toSolarDate(today)).month);
   useEtrianTheme(theme);
-
-  if (today === null || anchor === null || basis === null || theme === null) {
-    return (
-      <div
-        aria-hidden="true"
-        className="min-h-[33.875rem] w-full border-t-4 border-sky-200 bg-card sm:min-h-[36.375rem] md:min-h-[42rem]"
-      />
-    );
-  }
 
   const { year, month } = displayMonthForAnchor(anchor, basis);
   const navButtonClass = cn(
@@ -286,9 +265,7 @@ export function MonthCalendar() {
   );
 
   const handleMoveMonth = (delta: number) => {
-    setAnchor((previous) =>
-      previous === null ? previous : moveAnchorByMonth(previous, basis, delta),
-    );
+    setAnchor((previous) => moveAnchorByMonth(previous, basis, delta));
   };
   const handleMoveYear = (delta: number) => {
     // 年移動は表示中の月を保つ。太陽暦は 12 か月、世界樹歴は
@@ -300,9 +277,7 @@ export function MonthCalendar() {
     targetMonth: number | "year-end",
   ) => {
     setAnchor((previous) =>
-      previous === null
-        ? previous
-        : moveAnchorToYearMonth(previous, basis, targetYear, targetMonth),
+      moveAnchorToYearMonth(previous, basis, targetYear, targetMonth),
     );
   };
   const handleGoToday = () => {
@@ -406,4 +381,4 @@ export function MonthCalendar() {
       />
     </section>
   );
-}
+});

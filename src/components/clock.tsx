@@ -1,7 +1,4 @@
-"use client";
-
 import { Moon, Sun, Sunrise, Sunset } from "lucide-react";
-import { useEffect, useState } from "react";
 import { EtrianMonthName } from "@/components/etrian-month-name";
 import { formatEtrianDate, solarToEtrian } from "@/lib/calendar";
 import { gameTimeOf, type GameTimePeriod } from "@/lib/game-time";
@@ -43,18 +40,11 @@ function PeriodIcon({ period }: { period: GameTimePeriod }) {
  * - 上部パネルごと持つ。
  * - パネルの背景と世界樹歴の文字色は、今日の月のテーマ色に合わせる。
  *
+ * @param props - 現在日時
+ * @param props.now - 現在日時。未確定なら `null`
  * @returns 時計の表示要素
  */
-export function Clock() {
-  const [now, setNow] = useState<Date | null>(null);
-
-  useEffect(() => {
-    const update = () => setNow(new Date());
-    update();
-    const timer = setInterval(update, 250);
-    return () => clearInterval(timer);
-  }, []);
-
+export function Clock({ now }: { now: Date | null }) {
   if (now === null) {
     return (
       <header
