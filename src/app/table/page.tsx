@@ -43,7 +43,7 @@ const ROWS = etrianMonthDefinitions().flatMap((definition) =>
  *
  * @param props - 見出しセルの表示内容と追加のクラス名
  * @param props.children - 見出しの文言
- * @param props.className - 列ごとの幅や余白
+ * @param props.className - 列ごとの余白や揃え
  * @returns 見出しセルの表示要素
  */
 function TableHeaderCell({
@@ -92,11 +92,19 @@ function CorrespondenceRow({
 }) {
   return (
     <tr className="border-b border-sky-100 last:border-b-0">
-      <td className="py-1.5 pr-1.5 whitespace-nowrap text-slate-400">
+      <td className="py-1.5 pr-1.5 text-right whitespace-nowrap text-slate-400">
         {index}
       </td>
-      <td className="py-1.5 pr-1.5 whitespace-nowrap text-slate-700">
-        {solar.month}/{solar.day}
+      {/* 1 桁の月・日は数字 1 桁分の余白で埋め、スラッシュの位置を揃える。
+          インラインのまま分けることで、ページ内検索で「1/1」が当たる */}
+      <td className="py-1.5 pr-3 text-right whitespace-nowrap text-slate-700">
+        <span className={solar.month < 10 ? "pl-[1ch]" : undefined}>
+          {solar.month}
+        </span>
+        /
+        <span className={solar.day < 10 ? "pl-[1ch]" : undefined}>
+          {solar.day}
+        </span>
       </td>
       <th
         scope="row"
@@ -125,8 +133,12 @@ function CorrespondenceTable() {
     <table className="w-full border-collapse text-left text-[11px] tabular-nums sm:text-[13px] lg:text-sm">
       <thead>
         <tr className="text-slate-500">
-          <TableHeaderCell className="pr-1.5">#</TableHeaderCell>
-          <TableHeaderCell className="pr-1.5">太陽暦</TableHeaderCell>
+          <TableHeaderCell className="pr-1.5 text-right whitespace-nowrap">
+            #
+          </TableHeaderCell>
+          <TableHeaderCell className="pr-3 text-right whitespace-nowrap">
+            太陽暦
+          </TableHeaderCell>
           <TableHeaderCell className="pr-1.5">世界樹歴</TableHeaderCell>
           <TableHeaderCell className="pr-1.5">読み</TableHeaderCell>
           <TableHeaderCell>英名</TableHeaderCell>

@@ -1,4 +1,3 @@
-import { Table } from "lucide-react";
 import Link from "next/link";
 import { buttonClassName } from "@/components/button";
 import { CalendarPanel } from "@/components/calendar-panel";
@@ -23,11 +22,11 @@ export default function Home() {
         <Link
           href="/table"
           className={buttonClassName({
+            variant: "link",
             className:
-              "px-3 font-normal text-sky-950/70 underline-offset-4 hover:bg-transparent hover:text-sky-950 hover:underline",
+              "h-8 px-3 text-sky-950/70 decoration-sky-950/30 hover:decoration-sky-950/60",
           })}
         >
-          <Table aria-hidden="true" className="size-4 translate-y-px" />
           対応表で見る
         </Link>
       </div>
