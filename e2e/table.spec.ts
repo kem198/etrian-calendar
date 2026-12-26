@@ -19,13 +19,24 @@ test.describe("対応表", () => {
       await expect(
         page.getByRole("heading", { name: "太陽暦と世界樹歴の対応表" }),
       ).toBeVisible();
+      await expect(page.getByRole("table").locator("thead th")).toHaveText([
+        "#",
+        "太陽暦",
+        "世界樹歴",
+        "読み",
+        "英名",
+      ]);
       const rows = page.getByRole("table").locator("tbody tr");
       await expect(rows).toHaveCount(365);
       // 並び順そのものが約束のため、先頭と末尾の行で確認する
-      await expect(rows.first()).toContainText("皇帝ノ月 1 日");
       await expect(rows.first()).toContainText("1 月 1 日");
-      await expect(rows.last()).toContainText("鬼乎ノ日");
+      await expect(rows.first()).toContainText("皇帝ノ月 1 日");
+      await expect(rows.first()).toContainText("こうていのつき");
+      await expect(rows.first()).toContainText("Emperor");
       await expect(rows.last()).toContainText("12 月 31 日");
+      await expect(rows.last()).toContainText("鬼乎ノ日");
+      await expect(rows.last()).toContainText("ものかのひ");
+      await expect(rows.last()).toContainText("Summoner");
     });
     await test.step("操作: トップページへ戻る", async () => {
       await page.getByRole("link", { name: "冒険者の暦へ戻る" }).click();
