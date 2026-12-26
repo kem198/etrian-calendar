@@ -41,11 +41,11 @@ function HelpSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="mt-6 scroll-mt-1">
+    <section id={id} className="flex scroll-mt-1 flex-col gap-2">
       <h3 className="border-b border-sky-200 pb-1.5 text-base font-bold text-sky-950">
         {title}
       </h3>
-      <div className="mt-2 space-y-3 text-sm leading-relaxed text-slate-700 lg:text-[15px]">
+      <div className="flex flex-col gap-3 text-sm leading-relaxed text-slate-700 lg:text-[15px]">
         {children}
       </div>
     </section>
@@ -73,7 +73,7 @@ function ChangelogRelease({
           {release.date}
         </span>
       </div>
-      <ul className="list-disc space-y-1.5 pl-5">
+      <ul className="flex list-disc flex-col gap-1.5 pl-5">
         {release.changes.map((change) => (
           <li key={change}>{change}</li>
         ))}
@@ -112,7 +112,7 @@ export function HelpDialog() {
               <X aria-hidden="true" className="size-5" />
             </Dialog.Close>
           </div>
-          <div className="overflow-y-auto px-4 py-5 motion-safe:scroll-smooth sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 overflow-y-auto px-4 py-5 motion-safe:scroll-smooth sm:px-6 lg:px-8">
             <nav
               aria-label="目次"
               className="flex flex-col gap-1.5 rounded-xl bg-sky-50 px-4 py-3"
@@ -120,7 +120,7 @@ export function HelpDialog() {
               <p className="text-xs font-bold tracking-wide text-sky-900">
                 目次
               </p>
-              <ul className="space-y-1 text-sm">
+              <ul className="flex flex-col gap-1 text-sm">
                 {HELP_SECTIONS.map((section) => (
                   <li key={section.id}>
                     <button
@@ -201,7 +201,7 @@ export function HelpDialog() {
                   </tbody>
                 </table>
               </div>
-              <ul className="list-disc space-y-1 pl-5">
+              <ul className="flex list-disc flex-col gap-1 pl-5">
                 <li>
                   1 年は「皇帝ノ月」から始まり、続いて十二支にちなんだ月が 12
                   か月並びます。
@@ -218,7 +218,7 @@ export function HelpDialog() {
               <p>
                 公式資料に閏年の定めがないため、本アプリでは次のように扱います。
               </p>
-              <ul className="list-disc space-y-1 pl-5">
+              <ul className="flex list-disc flex-col gap-1 pl-5">
                 <li>
                   閏年の 2 月 29 日は、2 月 28 日と同じ「天牛ノ月 3
                   日」として扱います。
@@ -235,7 +235,7 @@ export function HelpDialog() {
               <p>
                 本アプリは、以下の作品と先行アプリから着想を得て制作しました。
               </p>
-              <ul className="list-disc space-y-1 pl-5">
+              <ul className="flex list-disc flex-col gap-1 pl-5">
                 <li>
                   <a
                     className={linkClass}
@@ -261,7 +261,7 @@ export function HelpDialog() {
                 各権利者から権利に関する申し出があり、合意に至らなかった場合は、速やかに公開を取り下げます。
               </p>
               <h4 className="pt-2 font-bold text-sky-800">参考文献</h4>
-              <ul className="list-disc space-y-1 pl-5">
+              <ul className="flex list-disc flex-col gap-1 pl-5">
                 <li>
                   <a
                     className={linkClass}
@@ -296,7 +296,7 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-privacy" title="情報の取り扱い・免責事項">
-              <ul className="list-disc space-y-1.5 pl-5">
+              <ul className="flex list-disc flex-col gap-1.5 pl-5">
                 <li>
                   選択している表示方法のみがお使いのブラウザに保存され、外部へ送信されることはありません。
                 </li>
@@ -310,14 +310,14 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-changelog" title="更新履歴">
-              <div className="space-y-3 text-xs lg:text-[13px]">
+              <div className="flex flex-col gap-3 text-xs lg:text-[13px]">
                 <ChangelogRelease release={CHANGELOG[0]} />
                 {CHANGELOG.length > 1 && (
                   <details className="group">
-                    <summary className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 hover:text-sky-950 hover:decoration-sky-600">
+                    <summary className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 group-open:pb-4 hover:text-sky-950 hover:decoration-sky-600">
                       以前の更新履歴
                     </summary>
-                    <div className="mt-4 flex flex-col gap-4">
+                    <div className="flex flex-col gap-4">
                       {CHANGELOG.slice(1).map((release) => (
                         <ChangelogRelease
                           key={release.version}
@@ -330,9 +330,9 @@ export function HelpDialog() {
               </div>
             </HelpSection>
 
-            <div className="mt-6 flex flex-col gap-1.5 border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
+            <div className="flex flex-col gap-1.5 border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
               <p>アプリが気に入ったら、応援いただけると励みになります。</p>
-              <ul className="list-disc space-y-1 pl-5">
+              <ul className="flex list-disc flex-col gap-1 pl-5">
                 <li>いいねを送る (準備中)</li>
                 <li>
                   <a

@@ -69,7 +69,7 @@ export function Clock({ now }: { now: Date | null }) {
   const clockColorClass = "etrian-header-text";
 
   return (
-    <header className="etrian-status-panel flex flex-col items-center p-4 md:p-6 text-center text-white">
+    <header className="etrian-status-panel flex flex-col items-center gap-[24px] p-4 text-center text-white sm:gap-7 md:gap-[29px] md:p-6">
       <h1 className="sr-only">冒険者の暦</h1>
       <div className="flex w-full items-start justify-between">
         <p className="flex items-start gap-1.5">
@@ -80,7 +80,7 @@ export function Clock({ now }: { now: Date | null }) {
           <span aria-hidden="true" className="flex items-center gap-1.5">
             <PeriodIcon period={gameTime.period} />
             <span className="inline-flex items-start gap-[3px] leading-none text-white">
-              <span className="mt-[1px] text-[9px] leading-none font-semibold sm:text-[10px] md:text-[11px]">
+              <span className="translate-y-px text-[9px] leading-none font-semibold sm:text-[10px] md:text-[11px]">
                 {gameTime.amPm}
               </span>
               <span className="text-[15px] leading-none font-bold tabular-nums sm:text-lg md:text-xl">
@@ -102,7 +102,7 @@ export function Clock({ now }: { now: Date | null }) {
           </span>
         </p>
       </div>
-      <p className="mt-[24px] text-[24px] leading-[1.35] font-bold sm:mt-7 sm:text-[32px] md:mt-[29px] md:text-[36px]">
+      <p className="text-[24px] leading-[1.35] font-bold sm:text-[32px] md:text-[36px]">
         <span className="sr-only">{formatEtrianDate(etrian)}</span>
         <span aria-hidden="true" className="etrian-header-ruby">
           <EtrianMonthName
