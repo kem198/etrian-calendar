@@ -92,10 +92,10 @@ function CorrespondenceRow({
 }) {
   return (
     <tr className="border-b border-sky-100 last:border-b-0">
-      <td className="py-1.5 pr-1.5 whitespace-nowrap text-slate-400">
+      <td className="w-[2.5em] py-1.5 pr-1.5 text-right whitespace-nowrap text-slate-400">
         {index}
       </td>
-      <td className="py-1.5 pr-1.5 whitespace-nowrap text-slate-700">
+      <td className="w-[4.5em] py-1.5 pr-3 text-right whitespace-nowrap text-slate-700">
         {solar.month}/{solar.day}
       </td>
       <th
@@ -125,8 +125,12 @@ function CorrespondenceTable() {
     <table className="w-full border-collapse text-left text-[11px] tabular-nums sm:text-[13px] lg:text-sm">
       <thead>
         <tr className="text-slate-500">
-          <TableHeaderCell className="pr-1.5">#</TableHeaderCell>
-          <TableHeaderCell className="pr-1.5">太陽暦</TableHeaderCell>
+          <TableHeaderCell className="w-[2.5em] pr-1.5 text-right">
+            #
+          </TableHeaderCell>
+          <TableHeaderCell className="w-[4.5em] pr-3 text-right">
+            太陽暦
+          </TableHeaderCell>
           <TableHeaderCell className="pr-1.5">世界樹歴</TableHeaderCell>
           <TableHeaderCell className="pr-1.5">読み</TableHeaderCell>
           <TableHeaderCell>英名</TableHeaderCell>
