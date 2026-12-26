@@ -160,9 +160,7 @@ export default function TablePage() {
               冒険者の暦へ戻る
             </Link>
           </p>
-          <h1 className="text-xl font-bold text-sky-950">
-            太陽暦と世界樹歴の対応表
-          </h1>
+          <h1 className="text-xl font-bold text-sky-950">対応表</h1>
           <p className="text-[13px] leading-relaxed text-slate-500">
             太陽暦との対応は公式の定めではなく、本アプリでの対応付けです。
           </p>
