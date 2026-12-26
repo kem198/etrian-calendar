@@ -65,7 +65,7 @@ function ChangelogRelease({
   release: (typeof CHANGELOG)[number];
 }) {
   return (
-    <div>
+    <div className="text-xs lg:text-[13px]">
       <div className="font-mono">
         {release.version}
         <span className="text-slate-500">
