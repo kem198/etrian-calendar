@@ -95,17 +95,16 @@ function CorrespondenceRow({
       <td className="py-1.5 pr-1.5 text-right whitespace-nowrap text-slate-400">
         {index}
       </td>
-      {/* 1 桁の月・日は数字 1 桁分の余白で埋め、「月」「日」の位置を揃える。
-          インラインのまま分けることで、ページ内検索で「1月1日」が当たる */}
+      {/* 1 桁の月・日は数字 1 桁分の余白で埋め、スラッシュの位置を揃える。
+          インラインのまま分けることで、ページ内検索で「1/1」が当たる */}
       <td className="py-1.5 pr-3 text-right whitespace-nowrap text-slate-700">
         <span className={solar.month < 10 ? "pl-[1ch]" : undefined}>
           {solar.month}
         </span>
-        月
+        /
         <span className={solar.day < 10 ? "pl-[1ch]" : undefined}>
           {solar.day}
         </span>
-        日
       </td>
       <th
         scope="row"
