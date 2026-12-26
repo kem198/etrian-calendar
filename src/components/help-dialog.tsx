@@ -65,7 +65,7 @@ function ChangelogRelease({
   release: (typeof CHANGELOG)[number];
 }) {
   return (
-    <div>
+    <div className="flex flex-col gap-1.5">
       <div className="font-mono">
         {release.version}
         <span className="text-slate-500">
@@ -73,7 +73,7 @@ function ChangelogRelease({
           {release.date}
         </span>
       </div>
-      <ul className="mt-1.5 list-disc space-y-1.5 pl-5">
+      <ul className="list-disc space-y-1.5 pl-5">
         {release.changes.map((change) => (
           <li key={change}>{change}</li>
         ))}
@@ -113,11 +113,14 @@ export function HelpDialog() {
             </Dialog.Close>
           </div>
           <div className="overflow-y-auto px-4 py-5 motion-safe:scroll-smooth sm:px-6 lg:px-8">
-            <nav aria-label="目次" className="rounded-xl bg-sky-50 px-4 py-3">
+            <nav
+              aria-label="目次"
+              className="flex flex-col gap-1.5 rounded-xl bg-sky-50 px-4 py-3"
+            >
               <p className="text-xs font-bold tracking-wide text-sky-900">
                 目次
               </p>
-              <ul className="mt-1.5 space-y-1 text-sm">
+              <ul className="space-y-1 text-sm">
                 {HELP_SECTIONS.map((section) => (
                   <li key={section.id}>
                     <button
@@ -206,16 +209,16 @@ export function HelpDialog() {
                 <li>年末の大晦日には、1 日だけの「鬼乎ノ日」が存在します。</li>
               </ul>
 
-              <p className="mt-1.5">
+              <p>
                 本アプリでは、世界樹歴の各日を対応する太陽暦の日付と並べて表示します。
               </p>
             </HelpSection>
 
             <HelpSection id="help-leap-year" title="閏年の扱い">
-              <p className="mt-1.5">
+              <p>
                 公式資料に閏年の定めがないため、本アプリでは次のように扱います。
               </p>
-              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+              <ul className="list-disc space-y-1 pl-5">
                 <li>
                   閏年の 2 月 29 日は、2 月 28 日と同じ「天牛ノ月 3
                   日」として扱います。
@@ -232,7 +235,7 @@ export function HelpDialog() {
               <p>
                 本アプリは、以下の作品と先行アプリから着想を得て制作しました。
               </p>
-              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+              <ul className="list-disc space-y-1 pl-5">
                 <li>
                   <a
                     className={linkClass}
@@ -258,7 +261,7 @@ export function HelpDialog() {
                 各権利者から権利に関する申し出があり、合意に至らなかった場合は、速やかに公開を取り下げます。
               </p>
               <h4 className="pt-2 font-bold text-sky-800">参考文献</h4>
-              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+              <ul className="list-disc space-y-1 pl-5">
                 <li>
                   <a
                     className={linkClass}
@@ -327,9 +330,9 @@ export function HelpDialog() {
               </div>
             </HelpSection>
 
-            <div className="mt-6 border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
+            <div className="mt-6 flex flex-col gap-1.5 border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
               <p>アプリが気に入ったら、応援いただけると励みになります。</p>
-              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+              <ul className="list-disc space-y-1 pl-5">
                 <li>いいねを送る (準備中)</li>
                 <li>
                   <a
