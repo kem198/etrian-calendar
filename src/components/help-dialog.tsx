@@ -97,10 +97,9 @@ export function HelpDialog() {
       <Dialog.Trigger
         className={buttonClassName({
           className:
-            "px-3 font-normal text-sky-950/70 underline-offset-4 hover:bg-transparent hover:text-sky-950 hover:underline",
+            "h-8 px-3 font-normal text-sky-950/70 underline decoration-sky-950/30 underline-offset-4 hover:bg-transparent hover:text-sky-950 hover:decoration-sky-950/60",
         })}
       >
-        <Info aria-hidden="true" className="size-4 translate-y-px" />
         このアプリについて
       </Dialog.Trigger>
       <Dialog.Portal>
