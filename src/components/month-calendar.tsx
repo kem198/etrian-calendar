@@ -156,7 +156,7 @@ function MonthGrid({
  * 月の見出し。
  *
  * - 世界樹歴基準では、月名にルビと月色を付ける。
- * - 選ぶと年月を指定して移動するダイアログが開く。開ける印は、ホバーの無い端末だけに付ける。
+ * - 選ぶと年月を指定して移動するダイアログが開く。開ける印の「∨」は、さりげなく常時付ける。
  *
  * @param props - 表示する年月と基準、選んだときの処理
  * @param props.year - 表示する年
@@ -193,7 +193,7 @@ function MonthHeading({
         type="button"
         aria-haspopup="dialog"
         aria-label={`${heading} 年月を指定して移動`}
-        className="flex h-[44px] cursor-pointer items-end justify-center gap-[0.25em] pb-[14px] focus-visible:rounded-md focus-visible:ring-3 focus-visible:ring-sky-600/40 focus-visible:outline-none sm:pb-[11px] md:h-[48px] md:pb-[12px]"
+        className="group flex h-[44px] cursor-pointer items-end justify-center gap-[0.25em] pb-[14px] focus-visible:rounded-md focus-visible:ring-3 focus-visible:ring-sky-600/40 focus-visible:outline-none sm:pb-[11px] md:h-[48px] md:pb-[12px]"
         onClick={onSelect}
       >
         {basis === "etrian" ? (
@@ -208,7 +208,7 @@ function MonthHeading({
         )}
         <ChevronDown
           aria-hidden="true"
-          className="size-[0.8em] -translate-y-[0.16em] opacity-50 [@media(hover:hover)]:hidden"
+          className="size-[0.8em] -translate-y-[0.16em] opacity-50 transition-opacity group-hover:opacity-80"
         />
       </button>
       <span
