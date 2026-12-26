@@ -33,6 +33,7 @@ export type GameTime = {
  */
 export function gameTimeOf(date: Date): GameTime {
   const hour24 = date.getHours();
+
   const period: GameTimePeriod =
     hour24 >= 7 && hour24 < 10
       ? "morning"
@@ -41,6 +42,7 @@ export function gameTimeOf(date: Date): GameTime {
         : hour24 >= 16 && hour24 < 19
           ? "evening"
           : "night";
+
   return {
     period,
     amPm: hour24 < 12 ? "am" : "pm",

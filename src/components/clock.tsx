@@ -59,11 +59,15 @@ export function Clock({ now }: { now: Date | null }) {
     month: now.getMonth() + 1,
     day: now.getDate(),
   });
-  const isColonVisible = now.getSeconds() % 2 === 0;
   const gameTime = gameTimeOf(now);
+
+  // 秒の偶数奇数でコロンを点滅させる
+  const isColonVisible = now.getSeconds() % 2 === 0;
   const isYearEnd = etrian.month === "year-end";
-  // パネルの地と文字は今日の月のテーマ色に合わせる
+
+  // 今日の月のテーマ色に合わせる
   const clockColorClass = "etrian-header-text";
+
   return (
     <header className="etrian-status-panel flex flex-col items-center p-4 md:p-6 text-center text-white">
       <h1 className="sr-only">冒険者の暦</h1>
