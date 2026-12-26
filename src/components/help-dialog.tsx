@@ -65,7 +65,7 @@ function ChangelogRelease({
   release: (typeof CHANGELOG)[number];
 }) {
   return (
-    <div className="text-xs lg:text-[13px]">
+    <div>
       <div className="font-mono">
         {release.version}
         <span className="text-slate-500">
@@ -300,22 +300,24 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-changelog" title="更新履歴">
-              <ChangelogRelease release={CHANGELOG[0]} />
-              {CHANGELOG.length > 1 && (
-                <details className="group">
-                  <summary className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 hover:text-sky-950 hover:decoration-sky-600">
-                    以前の更新履歴
-                  </summary>
-                  <div className="mt-4 flex flex-col gap-4">
-                    {CHANGELOG.slice(1).map((release) => (
-                      <ChangelogRelease
-                        key={release.version}
-                        release={release}
-                      />
-                    ))}
-                  </div>
-                </details>
-              )}
+              <div className="text-xs lg:text-[13px]">
+                <ChangelogRelease release={CHANGELOG[0]} />
+                {CHANGELOG.length > 1 && (
+                  <details className="group">
+                    <summary className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 hover:text-sky-950 hover:decoration-sky-600">
+                      以前の更新履歴
+                    </summary>
+                    <div className="mt-4 flex flex-col gap-4">
+                      {CHANGELOG.slice(1).map((release) => (
+                        <ChangelogRelease
+                          key={release.version}
+                          release={release}
+                        />
+                      ))}
+                    </div>
+                  </details>
+                )}
+              </div>
             </HelpSection>
 
             <div className="mt-6 border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
