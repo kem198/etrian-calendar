@@ -28,17 +28,23 @@ export function useCurrentDateTime(): CurrentDateTime | null {
   const [current, setCurrent] = useState<CurrentDateTime | null>(null);
 
   useEffect(() => {
-    const update = () => {
+    const updateCurrentDateTime = () => {
       const now = new Date();
+
       setCurrent((previous) => {
-        if (previous !== null && isSameLocalDate(previous.today, now)) {
-          return { now, today: previous.today };
-        }
-        return { now, today: now };
+        const shouldKeepToday =
+          previous !== null && isSameLocalDate(previous.today, now);
+        const today = shouldKeepToday ? previous.today : now;
+        return { now, today };
       });
     };
-    update();
-    const timer = setInterval(update, 250);
+
+    updateCurrentDateTime();
+
+    // 250 ミリ秒ごとに更新する
+    const timer = setInterval(updateCurrentDateTime, 250);
+
+    // コンポーネントが消えるときにタイマーを止める
     return () => clearInterval(timer);
   }, []);
 
