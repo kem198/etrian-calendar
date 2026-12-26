@@ -182,6 +182,12 @@ export default function TablePage() {
         </div>
 
         <CorrespondenceTable />
+
+        <p className="text-sm">
+          <Link href="/" className={linkClass}>
+            トップへ戻る
+          </Link>
+        </p>
       </div>
     </main>
   );
