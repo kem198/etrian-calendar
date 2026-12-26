@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  anchorAfterDateChange,
   displayMonthForAnchor,
   etrianMonthColorClass,
   etrianMonthDefinitions,
@@ -427,6 +428,111 @@ describe("年月を指定した移動", () => {
 
       // Then
       expect(move).toThrow(RangeError);
+    },
+  );
+});
+
+describe("日付変更と表示月", () => {
+  test.each([
+    // 太陽暦基準で今日を含む月を表示中に年をまたぐ
+    {
+      anchor: { year: 2026, month: 12, day: 31 },
+      basis: "solar",
+      previousToday: { year: 2026, month: 12, day: 31 },
+      today: { year: 2027, month: 1, day: 1 },
+      expected: { year: 2027, month: 1, day: 15 },
+    },
+    // 基準日が月の半ばでも、今日を含む月を表示していれば送る
+    {
+      anchor: { year: 2026, month: 12, day: 15 },
+      basis: "solar",
+      previousToday: { year: 2026, month: 12, day: 31 },
+      today: { year: 2027, month: 1, day: 1 },
+      expected: { year: 2027, month: 1, day: 15 },
+    },
+    // 世界樹歴基準で怒猪ノ月から鬼乎ノ日へまたぐ
+    {
+      anchor: { year: 2026, month: 12, day: 30 },
+      basis: "etrian",
+      previousToday: { year: 2026, month: 12, day: 30 },
+      today: { year: 2026, month: 12, day: 31 },
+      expected: { year: 2026, month: 12, day: 31 },
+    },
+    // 世界樹歴基準で鬼乎ノ日から皇帝ノ月へまたぐ
+    {
+      anchor: { year: 2026, month: 12, day: 31 },
+      basis: "etrian",
+      previousToday: { year: 2026, month: 12, day: 31 },
+      today: { year: 2027, month: 1, day: 1 },
+      expected: { year: 2027, month: 1, day: 14 },
+    },
+    // 世界樹歴基準の通常の月境界 (皇帝ノ月から笛鼠ノ月) でも送る
+    {
+      anchor: { year: 2027, month: 1, day: 28 },
+      basis: "etrian",
+      previousToday: { year: 2027, month: 1, day: 28 },
+      today: { year: 2027, month: 1, day: 29 },
+      expected: { year: 2027, month: 2, day: 11 },
+    },
+    // 複数日飛んで月をまたいでも、今日を含む月を表示していれば送る
+    {
+      anchor: { year: 2026, month: 12, day: 19 },
+      basis: "solar",
+      previousToday: { year: 2026, month: 12, day: 19 },
+      today: { year: 2027, month: 1, day: 5 },
+      expected: { year: 2027, month: 1, day: 15 },
+    },
+    // 別月を表示している時は送らない
+    {
+      anchor: { year: 2026, month: 11, day: 15 },
+      basis: "solar",
+      previousToday: { year: 2026, month: 12, day: 31 },
+      today: { year: 2027, month: 1, day: 1 },
+      expected: { year: 2026, month: 11, day: 15 },
+    },
+    // 世界樹歴基準で別月を表示している時も送らない
+    {
+      anchor: { year: 2026, month: 12, day: 19 },
+      basis: "etrian",
+      previousToday: { year: 2027, month: 1, day: 28 },
+      today: { year: 2027, month: 1, day: 29 },
+      expected: { year: 2026, month: 12, day: 19 },
+    },
+    // 表示中の月の中で日付が変わるだけなら基準日は変えない
+    {
+      anchor: { year: 2026, month: 12, day: 15 },
+      basis: "solar",
+      previousToday: { year: 2026, month: 12, day: 19 },
+      today: { year: 2026, month: 12, day: 20 },
+      expected: { year: 2026, month: 12, day: 15 },
+    },
+    // 太陽暦基準では、世界樹歴の月境界だけでは送らない
+    {
+      anchor: { year: 2026, month: 12, day: 15 },
+      basis: "solar",
+      previousToday: { year: 2026, month: 12, day: 30 },
+      today: { year: 2026, month: 12, day: 31 },
+      expected: { year: 2026, month: 12, day: 15 },
+    },
+    // 世界樹歴基準では、太陽暦の月境界だけでは送らない
+    {
+      anchor: { year: 2027, month: 1, day: 29 },
+      basis: "etrian",
+      previousToday: { year: 2027, month: 1, day: 31 },
+      today: { year: 2027, month: 2, day: 1 },
+      expected: { year: 2027, month: 1, day: 29 },
+    },
+  ] as const)(
+    "基準日が $anchor で $basis 基準、今日が $previousToday から $today へ変わるとき、基準日を更新すると、$expected になる",
+    ({ anchor, basis, previousToday, today, expected }) => {
+      // Given
+      const input = anchor;
+
+      // When
+      const result = anchorAfterDateChange(input, basis, previousToday, today);
+
+      // Then
+      expect(result).toEqual(expected);
     },
   );
 });
