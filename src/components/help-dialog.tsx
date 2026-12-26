@@ -205,6 +205,10 @@ export function HelpDialog() {
                 </li>
                 <li>年末の大晦日には、1 日だけの「鬼乎ノ日」が存在します。</li>
               </ul>
+
+              <p className="mt-1.5">
+                本アプリでは、世界樹歴の各日を対応する太陽暦の日付と並べて表示します。
+              </p>
             </HelpSection>
 
             <HelpSection id="help-leap-year" title="閏年の扱い">
