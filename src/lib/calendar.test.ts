@@ -440,7 +440,7 @@ describe("日付変更と表示月", () => {
       basis: "solar",
       previousToday: { year: 2026, month: 12, day: 31 },
       today: { year: 2027, month: 1, day: 1 },
-      expected: { year: 2027, month: 1, day: 1 },
+      expected: { year: 2027, month: 1, day: 15 },
     },
     // 基準日が月の半ばでも、今日を含む月を表示していれば送る
     {
@@ -448,7 +448,7 @@ describe("日付変更と表示月", () => {
       basis: "solar",
       previousToday: { year: 2026, month: 12, day: 31 },
       today: { year: 2027, month: 1, day: 1 },
-      expected: { year: 2027, month: 1, day: 1 },
+      expected: { year: 2027, month: 1, day: 15 },
     },
     // 世界樹歴基準で怒猪ノ月から鬼乎ノ日へまたぐ
     {
@@ -464,7 +464,7 @@ describe("日付変更と表示月", () => {
       basis: "etrian",
       previousToday: { year: 2026, month: 12, day: 31 },
       today: { year: 2027, month: 1, day: 1 },
-      expected: { year: 2027, month: 1, day: 1 },
+      expected: { year: 2027, month: 1, day: 14 },
     },
     // 世界樹歴基準の通常の月境界 (皇帝ノ月から笛鼠ノ月) でも送る
     {
@@ -472,7 +472,7 @@ describe("日付変更と表示月", () => {
       basis: "etrian",
       previousToday: { year: 2027, month: 1, day: 28 },
       today: { year: 2027, month: 1, day: 29 },
-      expected: { year: 2027, month: 1, day: 29 },
+      expected: { year: 2027, month: 2, day: 11 },
     },
     // 複数日飛んで月をまたいでも、今日を含む月を表示していれば送る
     {
@@ -480,7 +480,7 @@ describe("日付変更と表示月", () => {
       basis: "solar",
       previousToday: { year: 2026, month: 12, day: 19 },
       today: { year: 2027, month: 1, day: 5 },
-      expected: { year: 2027, month: 1, day: 5 },
+      expected: { year: 2027, month: 1, day: 15 },
     },
     // 別月を表示している時は送らない
     {
