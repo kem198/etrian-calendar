@@ -3,12 +3,13 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Info, X } from "lucide-react";
 import type { ReactNode } from "react";
+import { Button, buttonClassName } from "@/components/button";
 import { etrianMonthColorClass, etrianMonthDefinitions } from "@/lib/calendar";
 import { CHANGELOG } from "@/lib/changelog";
 import { cn } from "@/lib/utils";
 
 const linkClass =
-  "text-sky-800 underline decoration-sky-300 underline-offset-4 hover:text-sky-950 hover:decoration-sky-600";
+  "text-sky-800 underline decoration-sky-300 underline-offset-4 transition-colors duration-150 ease-out hover:text-sky-950 hover:decoration-sky-600";
 
 // 目次と節で同じ識別子と見出しを使う
 const HELP_SECTIONS = [
@@ -93,7 +94,12 @@ function ChangelogRelease({
 export function HelpDialog() {
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-sm text-sky-950/70 underline-offset-4 outline-none hover:text-sky-950 hover:underline focus-visible:ring-3 focus-visible:ring-sky-600/40">
+      <Dialog.Trigger
+        className={buttonClassName({
+          className:
+            "px-3 font-normal text-sky-950/70 underline-offset-4 hover:bg-transparent hover:text-sky-950 hover:underline",
+        })}
+      >
         <Info aria-hidden="true" className="size-4 translate-y-px" />
         このアプリについて
       </Dialog.Trigger>
@@ -107,7 +113,10 @@ export function HelpDialog() {
             </Dialog.Title>
             <Dialog.Close
               aria-label="閉じる"
-              className="flex size-9 cursor-pointer items-center justify-center rounded-full text-slate-600 outline-none hover:bg-sky-50 hover:text-sky-950 focus-visible:ring-3 focus-visible:ring-sky-600/40"
+              className={buttonClassName({
+                size: "icon",
+                className: "text-slate-600 hover:text-sky-950",
+              })}
             >
               <X aria-hidden="true" className="size-5" />
             </Dialog.Close>
@@ -123,9 +132,9 @@ export function HelpDialog() {
               <ul className="flex flex-col gap-1 text-sm">
                 {HELP_SECTIONS.map((section) => (
                   <li key={section.id}>
-                    <button
+                    <Button
                       type="button"
-                      className={cn(linkClass, "cursor-pointer")}
+                      variant="link"
                       onClick={() =>
                         document
                           .getElementById(section.id)
@@ -133,7 +142,7 @@ export function HelpDialog() {
                       }
                     >
                       {section.title}
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -142,7 +151,7 @@ export function HelpDialog() {
             <HelpSection id="help-about" title="このアプリは何？">
               <p>
                 「冒険者の暦」は、世界樹の迷宮シリーズの暦 (以下、世界樹歴)
-                と太陽暦を相互に確認できる、非公式のファンアプリです。
+                と太陽暦を見比べられる、非公式のファンアプリです。
               </p>
             </HelpSection>
 
@@ -206,7 +215,7 @@ export function HelpDialog() {
                   1 年は「皇帝ノ月」から始まり、続いて十二支にちなんだ月が 12
                   か月並びます。
                 </li>
-                <li>年末の大晦日には、1 日だけの「鬼乎ノ日」が存在します。</li>
+                <li>大晦日は、どの月にも属さない「鬼乎ノ日」です。</li>
               </ul>
 
               <p>
@@ -298,13 +307,13 @@ export function HelpDialog() {
             <HelpSection id="help-privacy" title="情報の取り扱い・免責事項">
               <ul className="flex list-disc flex-col gap-1.5 pl-5">
                 <li>
-                  選択している表示方法のみがお使いのブラウザに保存され、外部へ送信されることはありません。
+                  表示方法の選択だけがブラウザに保存され、外部へ送信されません。
                 </li>
                 <li>
-                  本サービスは、予告なく変更、停止、または終了する場合があります。
+                  本アプリは、予告なく変更、停止、または終了する場合があります。
                 </li>
                 <li>
-                  表示は端末の日時をもとにしており、暦の対応の正確さを保証するものではありません。本サービスの利用による損害について、責任を負いません。
+                  表示は端末の日時をもとにしており、暦の対応の正確さを保証するものではありません。
                 </li>
               </ul>
             </HelpSection>
@@ -314,7 +323,7 @@ export function HelpDialog() {
                 <ChangelogRelease release={CHANGELOG[0]} />
                 {CHANGELOG.length > 1 && (
                   <details className="group">
-                    <summary className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 group-open:pb-4 hover:text-sky-950 hover:decoration-sky-600">
+                    <summary className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 transition-colors duration-150 ease-out group-open:pb-4 hover:text-sky-950 hover:decoration-sky-600">
                       以前の更新履歴
                     </summary>
                     <div className="flex flex-col gap-4">
@@ -336,7 +345,7 @@ export function HelpDialog() {
                 <li>いいねを送る (準備中)</li>
                 <li>
                   <a
-                    className="text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-slate-700"
+                    className="text-slate-500 underline decoration-slate-300 underline-offset-4 transition-colors duration-150 ease-out hover:text-slate-700"
                     href="https://github.com/kem198/etrian-calendar"
                     target="_blank"
                     rel="noreferrer"

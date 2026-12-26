@@ -32,17 +32,17 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 必要になるまで作らない (YAGNI)。将来の拡張を理由にフィールド、型、抽象を先行させない。既存の関数などが将来的に使えそうな場合でも、未使用が確定した時点で削除し、必要になったタイミングで新しく実装する。
 - 仕様書の振る舞いの約束は「ユーザーは〜できる」の利用者視点で書く。暦の定義など、ユーザーを主語にできないものはその限りでない。否定や保証の文は、正確さを優先して文ごとに判断する。
 - 機能の範囲は時計表示、カレンダーの切り替え (月表示、月移動、基準切り替え、表示基準の保存と復元)、「このアプリについて」までとする。範囲の正本は仕様書 §1.4 機能の範囲とする。
-- shadcn/ui で入れた生成物は基本的に触らない。variant の追加などは必要に応じて中身に追加し、振る舞いの変更はラッパーコンポーネントを作って受ける。例外として、ui/button の cursor 指定は本体に書いてよい。
+- ボタンは自前の共通ボタン (`src/components/button.tsx`) を使う。年月見出しのように形が特殊なものは例外とする。
 - TSDoc は export する関数と意図が読み取りにくい関数に付ける。詳細は [.github/instructions/typescript.instructions.md](.github/instructions/typescript.instructions.md) を正とする。
 - 推測で実装せず、必要な情報が不足している場合は確認する。作業中に微妙な点があれば、その時点で報告してユーザーが判断する。
 - 外部連携や URI のような仕様は、公式ドキュメントで裏を取る。公式に無いものは無いと言う。
 
 ## 技術構成
 
-- 開発環境は公式手順の scaffold で確定済み。構成は Next.js、React、TypeScript、Tailwind CSS、shadcn/ui、Prettier、ESLint、Vitest、Playwright。依存更新は Dependabot を使う。
+- 開発環境は公式手順の scaffold で確定済み。構成は Next.js、React、TypeScript、Tailwind CSS、Base UI、Prettier、ESLint、Vitest、Playwright。依存更新は Dependabot を使う。
 - 依存を更新する場合は公式手順と最新ドキュメントを確認し、手作業で古いバージョンを写さない。
 - 暦変換は、UI と保存から切り離した純粋関数にする。
-- ダークモードに対応する場合は class 方式の ThemeProvider を本リポジトリ内に置く。shadcn/ui 生成物のダーク定義 (`.dark` 変数や `dark:` クラス) は保持する。
+- ダークモードに対応する場合は class 方式の ThemeProvider を本リポジトリ内に置く。globals.css のダーク定義 (`.dark` 変数) は保持する。
 - 基本のフォントは sans とし、Noto Sans JP を Web フォントとして自己ホストする。next/font 等で自ドメインから配信し、外部 CDN へは接続しない。ウェイトは必要最小限に絞る。フォールバックは sans 系システムフォントとする。
 
 ## ブランチとプルリクエスト
