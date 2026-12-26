@@ -148,10 +148,6 @@ export function HelpDialog() {
                 世界樹歴は、1 年 365 日を「28 日 × 13 か月」と大晦日の 1
                 日で区切る暦です。
               </p>
-              <p>
-                太陽暦の 1 月 1 日が皇帝ノ月 1 日に、大晦日の 12 月 31
-                日が鬼乎ノ日に対応します。
-              </p>
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-[13px] lg:text-sm">
                   <thead>
@@ -202,6 +198,13 @@ export function HelpDialog() {
                   </tbody>
                 </table>
               </div>
+              <ul className="list-disc space-y-1 pl-5">
+                <li>
+                  1 年は「皇帝ノ月」から始まり、続いて十二支にちなんだ月が 12
+                  か月並びます。
+                </li>
+                <li>年末の大晦日には、1 日だけの「鬼乎ノ日」が存在します。</li>
+              </ul>
             </HelpSection>
 
             <HelpSection id="help-leap-year" title="閏年の扱い">
@@ -223,7 +226,7 @@ export function HelpDialog() {
             <HelpSection id="help-sources" title="クレジット">
               <h4 className="font-bold text-sky-800">インスピレーション元</h4>
               <p>
-                本アプリは、以下の作品と先行アプリからインスピレーションを受けて制作しました。
+                本アプリは、以下の作品と先行アプリから着想を得て制作しました。
               </p>
               <ul className="mt-1.5 list-disc space-y-1 pl-5">
                 <li>
