@@ -169,7 +169,7 @@ test.describe("ページの表示", () => {
     });
   });
 
-  test("日時が 2026-12-31 23:59 のとき、年をまたぐと、時計と画面の色が皇帝ノ月へ切り替わる", async ({
+  test("日時が 2026-12-31 23:59 で今日を含む月を表示しているとき、年をまたぐと、時計と画面の色が皇帝ノ月へ切り替わり、表示も翌年 1 月へ送られる", async ({
     page,
   }) => {
     // Given
@@ -195,14 +195,148 @@ test.describe("ページの表示", () => {
     });
 
     // Then
-    await test.step("期待: 時計が 1 月 1 日になり、切り替え UI の地色が変わる", async () => {
+    await test.step("期待: 時計が 1 月 1 日になり、表示が翌年 1 月へ送られて 1 日が強調され、切り替え UI の地色が変わる", async () => {
       await expect(page.getByText("1 月 1 日 (金)")).toBeVisible();
       const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await expect(calendar.locator('[aria-current="date"]')).toHaveCount(0);
+      await expect(
+        calendar.getByRole("heading", { name: /2027 年 1 月/ }),
+      ).toBeVisible();
+      await expect(calendar.locator('[aria-current="date"]')).toContainText(
+        "皇帝ノ月 1 日",
+      );
       // 正確な色値ではなく、皇帝ノ月へ切り替わったことだけを見る
       await expect(
         calendar.getByRole("group", { name: "表示基準" }),
       ).not.toHaveCSS("background-color", segmentColorBefore);
+    });
+  });
+
+  test("日時が 2026-12-30 23:59 で世界樹歴基準の怒猪ノ月を表示しているとき、日付が変わると、鬼乎ノ日のページへ送られて鬼乎ノ日が強調される", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-30 23:59:30 で、世界樹歴基準を表示している", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 30, 23, 59, 30) });
+      await page.goto("/");
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await calendar.getByRole("button", { name: "世界樹歴" }).click();
+      await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+        /2026 年 怒猪ノ月/,
+      );
+      await expect(calendar.locator('[aria-current="date"]')).toContainText(
+        "28",
+      );
+    });
+
+    // When
+    await test.step("操作: 1 分進めて鬼乎ノ日へまたぐ", async () => {
+      await page.clock.fastForward(60_000);
+    });
+
+    // Then
+    await test.step("期待: 鬼乎ノ日のページが表示され、鬼乎ノ日が強調される", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+        /2026 年 鬼乎ノ日/,
+      );
+      await expect(calendar.locator('[aria-current="date"]')).toContainText(
+        "鬼乎ノ日",
+      );
+    });
+  });
+
+  test("日時が 2026-12-31 23:59 で世界樹歴基準の鬼乎ノ日を表示しているとき、年をまたぐと、皇帝ノ月へ送られて皇帝ノ月 1 日が強調される", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-31 23:59:30 で、世界樹歴基準を表示している", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 31, 23, 59, 30) });
+      await page.goto("/");
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await calendar.getByRole("button", { name: "世界樹歴" }).click();
+      await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+        /2026 年 鬼乎ノ日/,
+      );
+    });
+
+    // When
+    await test.step("操作: 1 分進めて年をまたぐ", async () => {
+      await page.clock.fastForward(60_000);
+    });
+
+    // Then
+    await test.step("期待: 皇帝ノ月が表示され、1 日が強調される", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+        /2027 年 皇帝ノ月/,
+      );
+      await expect(calendar.locator('[aria-current="date"]')).toContainText(
+        "1 月 1 日",
+      );
+    });
+  });
+
+  test("日時が 2027-01-28 23:59 で世界樹歴基準の皇帝ノ月を表示しているとき、日付が変わると、笛鼠ノ月へ送られて笛鼠ノ月 1 日が強調される", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2027-01-28 23:59:30 で、世界樹歴基準を表示している", async () => {
+      await page.clock.install({ time: new Date(2027, 0, 28, 23, 59, 30) });
+      await page.goto("/");
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await calendar.getByRole("button", { name: "世界樹歴" }).click();
+      await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+        /2027 年 皇帝ノ月/,
+      );
+      await expect(calendar.locator('[aria-current="date"]')).toContainText(
+        "28",
+      );
+    });
+
+    // When
+    await test.step("操作: 1 分進めて笛鼠ノ月へまたぐ", async () => {
+      await page.clock.fastForward(60_000);
+    });
+
+    // Then
+    await test.step("期待: 笛鼠ノ月が表示され、1 日が強調される", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(calendar.getByRole("heading")).toHaveAccessibleName(
+        /2027 年 笛鼠ノ月/,
+      );
+      await expect(calendar.locator('[aria-current="date"]')).toContainText(
+        "1 月 29 日",
+      );
+    });
+  });
+
+  test("日時が 2026-12-31 23:59 で別月を表示しているとき、年をまたいでも、表示中の月は変わらない", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-31 23:59:30 で、前月を表示している", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 31, 23, 59, 30) });
+      await page.goto("/");
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await calendar.getByRole("button", { name: "前月" }).click();
+      await expect(
+        calendar.getByRole("heading", { name: /2026 年 11 月/ }),
+      ).toBeVisible();
+    });
+
+    // When
+    await test.step("操作: 1 分進めて年をまたぐ", async () => {
+      await page.clock.fastForward(60_000);
+    });
+
+    // Then
+    await test.step("期待: 11 月の表示のままで、今日の強調は付かない", async () => {
+      await expect(page.getByText("1 月 1 日 (金)")).toBeVisible();
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(
+        calendar.getByRole("heading", { name: /2026 年 11 月/ }),
+      ).toBeVisible();
+      await expect(calendar.locator('[aria-current="date"]')).toHaveCount(0);
     });
   });
 });
