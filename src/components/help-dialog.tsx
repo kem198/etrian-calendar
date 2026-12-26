@@ -198,7 +198,7 @@ export function HelpDialog() {
                   </tbody>
                 </table>
               </div>
-              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+              <ul className="list-disc space-y-1 pl-5">
                 <li>
                   1 年は「皇帝ノ月」から始まり、続いて十二支にちなんだ月が 12
                   か月並びます。
