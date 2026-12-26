@@ -17,7 +17,7 @@ test.describe("対応表", () => {
     // Then
     await test.step("期待: 見出しと 365 日分の対応が表示される", async () => {
       await expect(
-        page.getByRole("heading", { name: "太陽暦と世界樹歴の対応表" }),
+        page.getByRole("heading", { name: "対応表", exact: true }),
       ).toBeVisible();
       await expect(page.getByRole("table").locator("thead th")).toHaveText([
         "#",
@@ -67,7 +67,7 @@ test.describe("対応表", () => {
     await test.step("期待: 対応表が表示される", async () => {
       await expect(page).toHaveURL("/table", { timeout: 15_000 });
       await expect(
-        page.getByRole("heading", { name: "太陽暦と世界樹歴の対応表" }),
+        page.getByRole("heading", { name: "対応表", exact: true }),
       ).toBeVisible();
     });
   });
