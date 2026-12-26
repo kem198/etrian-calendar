@@ -22,6 +22,7 @@ import {
 import { YearMonthJumpDialog } from "@/components/year-month-jump-dialog";
 import { Button } from "@/components/ui/button";
 import {
+  anchorAfterDateChange,
   displayMonthForAnchor,
   etrianMonthColorClass,
   etrianMonthName,
@@ -228,6 +229,7 @@ function MonthHeading({
  * - 各セルに対応する暦の日付を小さく添え、今日のセルが分かるようにする。
  * - 基準日は切り替えで変えず、表示月だけを基準に応じて導出する。
  * - 前月 / 次月と「今日」で基準日を更新する。
+ * - 日付が変わった時は、今日を含む月を表示していた場合だけ表示を送る。
  * - 表示基準は保存し、開いた時に復元する。
  *
  * @param props - 今日
@@ -252,6 +254,24 @@ export const MonthCalendar = memo(function MonthCalendar({
     }
   });
   const [jumpOpen, setJumpOpen] = useState(false);
+  const [previousToday, setPreviousToday] = useState<SolarDate>(() =>
+    toSolarDate(today),
+  );
+
+  // 日付が変わったら、今日を含む月を表示していた場合だけ表示を送る。
+  // effect だと旧表示が一瞬見えるため、描画中に state を調整して
+  // コミット前に描き直させる
+  const todaySolar = toSolarDate(today);
+  if (
+    previousToday.year !== todaySolar.year ||
+    previousToday.month !== todaySolar.month ||
+    previousToday.day !== todaySolar.day
+  ) {
+    setPreviousToday(todaySolar);
+    setAnchor(
+      anchorAfterDateChange(anchor, basis, previousToday, todaySolar),
+    );
+  }
 
   // テーマは今日の世界樹歴の月に合わせる。表示を送っても色は変わらない
   const theme = etrianMonthTheme(solarToEtrian(toSolarDate(today)).month);
