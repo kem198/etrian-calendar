@@ -96,8 +96,9 @@ export function HelpDialog() {
     <Dialog.Root>
       <Dialog.Trigger
         className={buttonClassName({
+          variant: "link",
           className:
-            "h-8 px-3 font-normal text-sky-950/70 underline decoration-sky-950/30 underline-offset-4 hover:bg-transparent hover:text-sky-950 hover:decoration-sky-950/60 active:translate-y-0",
+            "h-8 px-3 text-sky-950/70 decoration-sky-950/30 hover:decoration-sky-950/60",
         })}
       >
         このアプリについて
