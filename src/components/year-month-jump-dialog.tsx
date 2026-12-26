@@ -105,7 +105,7 @@ export function YearMonthJumpDialog({
                 <X className="size-5" />
               </Dialog.Close>
             </div>
-            <div className="px-4 pt-3 sm:px-5">
+            <div className="flex flex-col gap-3 px-4 pt-3 sm:px-5">
               <div className="flex items-center gap-2">
                 <label
                   htmlFor="jump-year"
@@ -128,7 +128,7 @@ export function YearMonthJumpDialog({
               </div>
               <div
                 className={cn(
-                  "mt-3 grid gap-1.5",
+                  "grid gap-1.5",
                   basis === "solar" ? "grid-cols-4" : "grid-cols-3",
                 )}
               >

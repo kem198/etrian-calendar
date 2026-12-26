@@ -10,13 +10,11 @@ import { HelpDialog } from "@/components/help-dialog";
  */
 export default function Home() {
   return (
-    <main className="etrian-page-background flex flex-1 flex-col items-center justify-center px-3 py-6 sm:px-4">
+    <main className="etrian-page-background flex flex-1 flex-col items-center justify-center gap-2 px-3 py-6 sm:px-4">
       <div className="w-full max-w-md overflow-hidden md:max-w-xl rounded-2xl border border-sky-200 bg-card shadow-[0_18px_40px_rgba(3,47,86,0.18)]">
         <CalendarPanel />
       </div>
-      <div className="mt-2">
-        <HelpDialog />
-      </div>
+      <HelpDialog />
     </main>
   );
 }
