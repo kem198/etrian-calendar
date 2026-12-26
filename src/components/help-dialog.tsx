@@ -204,10 +204,10 @@ export function HelpDialog() {
               </div>
               <ul className="mt-1.5 list-disc space-y-1 pl-5">
                 <li>
-                  年は「皇帝ノ月」から始まり、続いて十二支の月が 12
+                  1 年は「皇帝ノ月」から始まり、続いて十二支を冠する月が 12
                   か月並びます。
                 </li>
-                <li>年末には、1 日だけの「鬼乎ノ日」があります。</li>
+                <li>年末の大晦日には、1 日だけの「鬼乎ノ日」があります。</li>
               </ul>
             </HelpSection>
 
