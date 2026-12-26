@@ -353,6 +353,16 @@ export function HelpDialog() {
                     GitHub
                   </a>
                 </li>
+                <li>
+                  <a
+                    className="text-slate-500 underline decoration-slate-300 underline-offset-4 transition-colors duration-150 ease-out hover:text-slate-700"
+                    href="https://x.com/kem198_x/status/2136775722274550115"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    X の告知ポスト
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
