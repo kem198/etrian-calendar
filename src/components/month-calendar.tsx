@@ -20,7 +20,7 @@ import {
   useEtrianTheme,
 } from "@/components/use-etrian-theme";
 import { YearMonthJumpDialog } from "@/components/year-month-jump-dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/button";
 import {
   anchorAfterDateChange,
   displayMonthForAnchor,
@@ -64,7 +64,7 @@ function CalendarCellView({
     <div
       aria-current={isToday ? "date" : undefined}
       className={cn(
-        "relative flex h-[56px] flex-col items-center justify-center gap-0.5 rounded-md py-1.5 sm:h-[60px] md:h-[72px]",
+        "relative flex h-[56px] flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition-colors duration-150 ease-out sm:h-[60px] md:h-[72px]",
         // 今日セルは月の薄いホバー地で強調が上書きされないよう、ホバーも強調色の濃い方にする
         !isToday && cell.hoverBackgroundClass,
         // 今日の強調は淡い地色と太字だけにし、枠や影や下バーは付けない。
@@ -193,7 +193,7 @@ function MonthHeading({
         type="button"
         aria-haspopup="dialog"
         aria-label={`${heading} 年月を指定して移動`}
-        className="group flex h-[44px] cursor-pointer items-end justify-center gap-[0.25em] pb-[14px] focus-visible:rounded-md focus-visible:ring-3 focus-visible:ring-sky-600/40 focus-visible:outline-none sm:pb-[11px] md:h-[48px] md:pb-[12px]"
+        className="group flex h-[44px] cursor-pointer items-end justify-center gap-[0.25em] pb-[14px] focus-visible:rounded-lg focus-visible:ring-3 focus-visible:ring-sky-600/40 focus-visible:outline-none sm:pb-[11px] md:h-[48px] md:pb-[12px]"
         onClick={onSelect}
       >
         {basis === "etrian" ? (
@@ -208,7 +208,7 @@ function MonthHeading({
         )}
         <ChevronDown
           aria-hidden="true"
-          className="size-[0.8em] -translate-y-[0.16em] opacity-50 transition-opacity group-hover:opacity-80"
+          className="size-[0.8em] -translate-y-[0.16em] opacity-50 transition-opacity duration-150 ease-out group-hover:opacity-80"
         />
       </button>
       <span
@@ -286,8 +286,8 @@ export const MonthCalendar = memo(function MonthCalendar({
 
   const { year, month } = displayMonthForAnchor(anchor, basis);
   const navButtonClass = cn(
-    // 矢印の見た目は 36px のまま、スマホでは疑似要素でタップ領域を広げる
-    "relative cursor-pointer text-(--etrian-dark-color) after:absolute after:-inset-1.5 [&_svg]:size-5 sm:after:inset-0 sm:[&_svg]:size-4",
+    // 矢印は幅の狭い画面では 28px にし、疑似要素でタップ領域を広げる。見出しを中央に保つため
+    "relative text-(--etrian-dark-color) after:absolute after:-inset-1.5 [&_svg]:size-5 sm:after:inset-0 sm:[&_svg]:size-4",
     "[&:not(:disabled)]:hover:bg-(--etrian-pale-color)/40 [&:not(:disabled)]:hover:text-(--etrian-deep-color)",
   );
 
@@ -335,11 +335,10 @@ export const MonthCalendar = memo(function MonthCalendar({
             「今日」は切り替え行の右に文字で置く */}
           <Button
             type="button"
-            variant="ghost"
-            size="sm"
+            variant="outline"
             className={cn(
               // PC では枠を消す。右端の枠が重く見えて全体が中央揃えに見えないため
-              "h-9 shrink-0 rounded-lg border border-current/25 px-2.5 text-sm font-bold sm:border-transparent sm:justify-self-end sm:text-[15px]",
+              "border-current/25 bg-transparent px-2.5 sm:border-transparent sm:justify-self-end sm:text-[15px]",
               navButtonClass,
             )}
             onClick={handleGoToday}
@@ -353,9 +352,8 @@ export const MonthCalendar = memo(function MonthCalendar({
           <div className="flex items-center justify-self-start">
             <Button
               type="button"
-              variant="ghost"
               size="icon"
-              className={navButtonClass}
+              className={cn(navButtonClass, "size-7 sm:size-9")}
               aria-label="前年"
               onClick={() => handleMoveYear(-1)}
             >
@@ -363,9 +361,8 @@ export const MonthCalendar = memo(function MonthCalendar({
             </Button>
             <Button
               type="button"
-              variant="ghost"
               size="icon"
-              className={navButtonClass}
+              className={cn(navButtonClass, "size-7 sm:size-9")}
               aria-label="前月"
               onClick={() => handleMoveMonth(-1)}
             >
@@ -381,9 +378,8 @@ export const MonthCalendar = memo(function MonthCalendar({
           <div className="flex items-center justify-self-end">
             <Button
               type="button"
-              variant="ghost"
               size="icon"
-              className={navButtonClass}
+              className={cn(navButtonClass, "size-7 sm:size-9")}
               aria-label="次月"
               onClick={() => handleMoveMonth(1)}
             >
@@ -391,9 +387,8 @@ export const MonthCalendar = memo(function MonthCalendar({
             </Button>
             <Button
               type="button"
-              variant="ghost"
               size="icon"
-              className={navButtonClass}
+              className={cn(navButtonClass, "size-7 sm:size-9")}
               aria-label="翌年"
               onClick={() => handleMoveYear(1)}
             >

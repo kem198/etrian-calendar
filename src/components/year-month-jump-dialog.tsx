@@ -3,6 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import { useState } from "react";
+import { Button, buttonClassName } from "@/components/button";
 import { etrianMonthDefinitions, type CalendarBasis } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 
@@ -100,7 +101,10 @@ export function YearMonthJumpDialog({
               </Dialog.Title>
               <Dialog.Close
                 aria-label="閉じる"
-                className="inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 text-sky-950/60 outline-none hover:bg-sky-100 hover:text-sky-950 focus-visible:ring-3 focus-visible:ring-sky-600/40"
+                className={buttonClassName({
+                  size: "icon",
+                  className: "text-sky-950/60 hover:text-sky-950",
+                })}
               >
                 <X className="size-5" />
               </Dialog.Close>
@@ -117,7 +121,7 @@ export function YearMonthJumpDialog({
                   id="jump-year"
                   value={draftYear}
                   onChange={(event) => setDraftYear(Number(event.target.value))}
-                  className="cursor-pointer rounded-lg border border-sky-300 bg-white px-2.5 py-1.5 text-base text-sky-950 outline-none focus:border-sky-600 focus:ring-3 focus:ring-sky-600/30"
+                  className="h-9 cursor-pointer rounded-lg border border-sky-300 bg-white px-2.5 text-base text-sky-950 outline-none transition-colors duration-150 ease-out focus:border-sky-600 focus:ring-3 focus:ring-sky-600/30"
                 >
                   {JUMP_YEARS.map((jumpYear) => (
                     <option key={jumpYear} value={jumpYear}>
@@ -135,34 +139,27 @@ export function YearMonthJumpDialog({
                 {monthOptions.map((option) => {
                   const selected = option.value === draftMonth;
                   return (
-                    <button
+                    <Button
                       key={String(option.value)}
                       type="button"
+                      variant={selected ? "primary" : "outline"}
                       aria-pressed={selected}
-                      className={cn(
-                        "cursor-pointer rounded-lg px-1 py-2 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-sky-600/40",
-                        selected
-                          ? "bg-sky-900 font-bold text-white"
-                          : "border border-sky-200 text-sky-950 hover:bg-sky-100",
-                      )}
+                      className={cn("px-1", !selected && "font-normal")}
                       onClick={() => setDraftMonth(option.value)}
                     >
                       {option.label}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
             </div>
             <div className="flex justify-end gap-2 px-4 py-4 sm:px-5">
-              <Dialog.Close className="cursor-pointer rounded-full px-3.5 py-2 text-sm font-bold text-sky-950 outline-none hover:bg-sky-100 focus-visible:ring-3 focus-visible:ring-sky-600/40">
+              <Dialog.Close className={buttonClassName()}>
                 キャンセル
               </Dialog.Close>
-              <button
-                type="submit"
-                className="cursor-pointer rounded-full bg-sky-900 px-4 py-2 text-sm font-bold text-white outline-none hover:bg-sky-800 focus-visible:ring-3 focus-visible:ring-sky-600/40"
-              >
+              <Button type="submit" variant="primary">
                 表示
-              </button>
+              </Button>
             </div>
           </form>
         </Dialog.Popup>

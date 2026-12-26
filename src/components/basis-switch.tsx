@@ -1,5 +1,5 @@
 import { Sprout, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/button";
 import type { CalendarBasis } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ export function BasisSwitch({
 }) {
   const buttonClass = (selected: boolean) =>
     cn(
-      "relative z-10 h-9 min-w-0 flex-1 cursor-pointer rounded-full bg-transparent px-3 text-sm font-bold active:not-aria-[haspopup]:translate-y-0 sm:px-5 sm:text-[15px]",
+      "relative z-10 min-w-0 flex-1 rounded-full bg-transparent px-3 active:translate-y-0 sm:px-5 sm:text-[15px]",
       selected
         ? "text-(--etrian-deep-color) [&:not(:disabled)]:hover:bg-transparent [&:not(:disabled)]:hover:text-(--etrian-deep-color)"
         : "text-(--etrian-pale-color)/70 [&:not(:disabled)]:hover:bg-white/[0.07] [&:not(:disabled)]:hover:text-(--etrian-pale-color)",
@@ -44,7 +44,7 @@ export function BasisSwitch({
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-0.5 left-0.5 w-[116px] rounded-full bg-(--etrian-pale-color) transition-transform duration-200 motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[138px]",
+          "absolute inset-y-0.5 left-0.5 w-[116px] rounded-full bg-(--etrian-pale-color) transition-transform duration-150 ease-out motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[138px]",
           basis === "etrian"
             ? "translate-x-[120px] sm:translate-x-[142px]"
             : "translate-x-0",
@@ -52,8 +52,6 @@ export function BasisSwitch({
       />
       <Button
         type="button"
-        variant="ghost"
-        size="sm"
         className={buttonClass(basis === "solar")}
         aria-pressed={basis === "solar"}
       >
@@ -62,8 +60,6 @@ export function BasisSwitch({
       </Button>
       <Button
         type="button"
-        variant="ghost"
-        size="sm"
         className={buttonClass(basis === "etrian")}
         aria-pressed={basis === "etrian"}
       >
