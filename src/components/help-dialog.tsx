@@ -300,7 +300,7 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-changelog" title="更新履歴">
-              <div className="text-xs lg:text-[13px]">
+              <div className="space-y-3 text-xs lg:text-[13px]">
                 <ChangelogRelease release={CHANGELOG[0]} />
                 {CHANGELOG.length > 1 && (
                   <details className="group">
