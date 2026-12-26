@@ -96,7 +96,7 @@ function CorrespondenceRow({
         {index}
       </td>
       <td className="py-1.5 pr-1.5 whitespace-nowrap text-slate-700">
-        {solar.month} 月 {solar.day} 日
+        {solar.month}/{solar.day}
       </td>
       <th
         scope="row"
