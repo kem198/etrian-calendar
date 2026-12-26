@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import {
   etrianMonthColorClass,
   etrianMonthDefinitions,
   etrianToSolar,
   formatEtrianDate,
+  type EtrianDate,
+  type SolarDate,
 } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 
@@ -29,9 +32,102 @@ const ROWS = etrianMonthDefinitions().flatMap((definition) =>
 );
 
 /**
- * 太陽暦と世界樹歴の対応表ページ。
+ * 対応表の見出しセル。
+ *
+ * - スクロールしても見出しが残るよう、上端に貼り付ける。
+ *
+ * @param props - 見出しセルの表示内容と追加のクラス名
+ * @param props.children - 見出しの文言
+ * @param props.className - 列ごとの幅や余白
+ * @returns 見出しセルの表示要素
+ */
+function TableHeaderCell({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <th
+      scope="col"
+      className={cn("sticky top-0 bg-white py-1.5 font-medium", className)}
+    >
+      {children}
+    </th>
+  );
+}
+
+/**
+ * 対応表の 1 行分。
+ *
+ * @param props - 行の通し番号と、対応する世界樹歴・太陽暦の日付
+ * @param props.index - 1 から始まる通し番号
+ * @param props.etrian - 世界樹歴の日付
+ * @param props.solar - 対応する太陽暦の日付
+ * @returns 行の表示要素
+ */
+function CorrespondenceRow({
+  index,
+  etrian,
+  solar,
+}: {
+  index: number;
+  etrian: EtrianDate;
+  solar: SolarDate;
+}) {
+  return (
+    <tr className="border-b border-sky-100 last:border-b-0">
+      <td className="py-1.5 pr-4 whitespace-nowrap text-slate-400">{index}</td>
+      <th
+        scope="row"
+        className={cn(
+          "py-1.5 pr-4 font-bold whitespace-nowrap",
+          etrianMonthColorClass(etrian.month),
+        )}
+      >
+        {formatEtrianDate(etrian)}
+      </th>
+      <td className="py-1.5 whitespace-nowrap text-slate-700">
+        {solar.month} 月 {solar.day} 日
+      </td>
+    </tr>
+  );
+}
+
+/**
+ * 太陽暦と世界樹歴の対応表。
  *
  * - 通常年の 365 日分を、1 行 1 日で並べる。
+ *
+ * @returns 表の表示要素
+ */
+function CorrespondenceTable() {
+  return (
+    <table className="w-full border-collapse text-left text-[13px] tabular-nums lg:text-sm">
+      <thead>
+        <tr className="border-b border-sky-200 text-slate-500">
+          <TableHeaderCell className="w-12 pr-4">#</TableHeaderCell>
+          <TableHeaderCell className="pr-4">世界樹歴</TableHeaderCell>
+          <TableHeaderCell>太陽暦</TableHeaderCell>
+        </tr>
+      </thead>
+      <tbody>
+        {ROWS.map(({ etrian, solar }, index) => (
+          <CorrespondenceRow
+            key={index + 1}
+            index={index + 1}
+            etrian={etrian}
+            solar={solar}
+          />
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/**
+ * 太陽暦と世界樹歴の対応表ページ。
  *
  * @returns ページの表示要素
  */
@@ -53,54 +149,7 @@ export default function TablePage() {
           </p>
         </div>
 
-        <table className="w-full border-collapse text-left text-[13px] tabular-nums lg:text-sm">
-          <thead>
-            <tr className="border-b border-sky-200 text-slate-500">
-              <th
-                scope="col"
-                className="sticky top-0 w-12 bg-white py-1.5 pr-4 font-medium"
-              >
-                #
-              </th>
-              <th
-                scope="col"
-                className="sticky top-0 bg-white py-1.5 pr-4 font-medium"
-              >
-                世界樹歴
-              </th>
-              <th
-                scope="col"
-                className="sticky top-0 bg-white py-1.5 font-medium"
-              >
-                太陽暦
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {ROWS.map(({ etrian, solar }, index) => (
-              <tr
-                key={index + 1}
-                className="border-b border-sky-100 last:border-b-0"
-              >
-                <td className="py-1.5 pr-4 whitespace-nowrap text-slate-400">
-                  {index + 1}
-                </td>
-                <th
-                  scope="row"
-                  className={cn(
-                    "py-1.5 pr-4 font-bold whitespace-nowrap",
-                    etrianMonthColorClass(etrian.month),
-                  )}
-                >
-                  {formatEtrianDate(etrian)}
-                </th>
-                <td className="py-1.5 whitespace-nowrap text-slate-700">
-                  {solar.month} 月 {solar.day} 日
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <CorrespondenceTable />
 
         <p className="text-[13px] leading-relaxed text-slate-500">
           閏年は 2 月 28 日と 2 月 29 日の両方が天牛ノ月 3 日に対応し、3 月 1
