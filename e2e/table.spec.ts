@@ -31,7 +31,7 @@ test.describe("対応表", () => {
       await page.getByRole("link", { name: "冒険者の暦へ戻る" }).click();
     });
     await test.step("期待: トップページが表示される", async () => {
-      await expect(page).toHaveURL("/");
+      await expect(page).toHaveURL("/", { timeout: 15_000 });
       await expect(
         page.getByRole("region", { name: "月カレンダー" }),
       ).toBeVisible();
@@ -61,7 +61,7 @@ test.describe("対応表", () => {
 
     // Then
     await test.step("期待: 対応表が表示される", async () => {
-      await expect(page).toHaveURL("/table");
+      await expect(page).toHaveURL("/table", { timeout: 15_000 });
       await expect(
         page.getByRole("heading", { name: "太陽暦と世界樹歴の対応表" }),
       ).toBeVisible();

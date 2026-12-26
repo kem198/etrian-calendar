@@ -2,6 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Info, X } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, buttonClassName } from "@/components/button";
 import { etrianMonthColorClass, etrianMonthDefinitions } from "@/lib/calendar";
@@ -86,7 +87,7 @@ function ChangelogRelease({
 /**
  * 「このアプリについて」を開くリンクと、確定済み文面を表示するモーダル。
  *
- * - URL ルーティングは持たず、カレンダーの状態を保ったまま重ねて開く。
+ * - カレンダーの状態を保ったまま重ねて開く。対応表へのリンクだけ別ページへ移る。
  * - フォーカスの閉じ込めと `Escape` での終了は、Base UI の `Dialog` に任せる。
  *
  * @returns 「このアプリについて」の表示要素
@@ -210,6 +211,11 @@ export function HelpDialog() {
                   </tbody>
                 </table>
               </div>
+              <p className="text-left">
+                <Link href="/table" className={linkClass}>
+                  太陽暦との対応表を見る
+                </Link>
+              </p>
               <ul className="flex list-disc flex-col gap-1 pl-5">
                 <li>
                   1 年は「皇帝ノ月」から始まり、続いて十二支にちなんだ月が 12
