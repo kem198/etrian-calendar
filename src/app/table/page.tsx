@@ -39,7 +39,7 @@ const ROWS = etrianMonthDefinitions().flatMap((definition) =>
 /**
  * 対応表の見出しセル。
  *
- * - スクロールしても見出しが残るよう、上端に貼り付ける。
+ * - スクロールしても見出しが残るよう、上端に貼り付ける。下罫線もセル側に持たせて一緒に残す。
  *
  * @param props - 見出しセルの表示内容と追加のクラス名
  * @param props.children - 見出しの文言
@@ -56,7 +56,10 @@ function TableHeaderCell({
   return (
     <th
       scope="col"
-      className={cn("sticky top-0 bg-white py-1.5 font-medium", className)}
+      className={cn(
+        "sticky top-0 border-b border-sky-200 bg-white py-1.5 font-medium",
+        className,
+      )}
     >
       {children}
     </th>
@@ -121,7 +124,7 @@ function CorrespondenceTable() {
   return (
     <table className="w-full border-collapse text-left text-[11px] tabular-nums sm:text-[13px] lg:text-sm">
       <thead>
-        <tr className="border-b border-sky-200 text-slate-500">
+        <tr className="text-slate-500">
           <TableHeaderCell className="pr-1.5">#</TableHeaderCell>
           <TableHeaderCell className="pr-1.5">太陽暦</TableHeaderCell>
           <TableHeaderCell className="pr-1.5">世界樹歴</TableHeaderCell>
