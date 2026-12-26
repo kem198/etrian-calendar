@@ -39,7 +39,7 @@ test.describe("対応表", () => {
       await expect(rows.last()).toContainText("Summoner");
     });
     await test.step("操作: トップページへ戻る", async () => {
-      await page.getByRole("link", { name: "冒険者の暦へ戻る" }).click();
+      await page.getByRole("link", { name: "トップへ戻る" }).click();
     });
     await test.step("期待: トップページが表示される", async () => {
       await expect(page).toHaveURL("/", { timeout: 15_000 });
