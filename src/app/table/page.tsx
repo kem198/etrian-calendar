@@ -39,7 +39,7 @@ const ROWS = etrianMonthDefinitions().flatMap((definition) =>
 /**
  * 対応表の見出しセル。
  *
- * - スクロールしても見出しが残るよう、上端に貼り付ける。下罫線もセル側に持たせて一緒に残す。
+ * - スクロールしても見出しが残るよう、上端に貼り付ける。下罫線は `border-collapse` では追従しないため、内側の影で描く。
  *
  * @param props - 見出しセルの表示内容と追加のクラス名
  * @param props.children - 見出しの文言
@@ -57,7 +57,7 @@ function TableHeaderCell({
     <th
       scope="col"
       className={cn(
-        "sticky top-0 border-b border-sky-200 bg-white py-1.5 font-medium",
+        "sticky top-0 bg-white py-1.5 font-medium shadow-[inset_0_-1px_0_#bae6fd]",
         className,
       )}
     >
