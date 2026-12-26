@@ -193,7 +193,7 @@ function MonthHeading({
         type="button"
         aria-haspopup="dialog"
         aria-label={`${heading} 年月を指定して移動`}
-        className="flex h-[44px] cursor-pointer items-end justify-center gap-[0.25em] pb-[14px] hover:underline hover:decoration-2 hover:underline-offset-4 focus-visible:rounded-md focus-visible:ring-3 focus-visible:ring-sky-600/40 focus-visible:outline-none sm:pb-[11px] md:h-[48px] md:pb-[12px]"
+        className="flex h-[44px] cursor-pointer items-end justify-center gap-[0.25em] pb-[14px] focus-visible:rounded-md focus-visible:ring-3 focus-visible:ring-sky-600/40 focus-visible:outline-none sm:pb-[11px] md:h-[48px] md:pb-[12px]"
         onClick={onSelect}
       >
         {basis === "etrian" ? (
@@ -214,7 +214,7 @@ function MonthHeading({
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-x-0 bottom-[6px] h-[2px] rounded-full",
+          "pointer-events-none absolute inset-x-0 bottom-[6px] h-[2px] rounded-full",
           etrianMonthBarClass(headingMonth),
         )}
       />
@@ -338,7 +338,7 @@ export const MonthCalendar = memo(function MonthCalendar({
           size="sm"
           className={cn(
             // PC では枠を消す。右端の枠が重く見えて全体が中央揃えに見えないため
-            "h-9 shrink-0 rounded-full border border-current/25 px-2.5 text-sm font-bold sm:border-transparent sm:justify-self-end sm:text-[15px]",
+            "h-9 shrink-0 rounded-lg border border-current/25 px-2.5 text-sm font-bold sm:border-transparent sm:justify-self-end sm:text-[15px]",
             navButtonClass,
           )}
           onClick={handleGoToday}
