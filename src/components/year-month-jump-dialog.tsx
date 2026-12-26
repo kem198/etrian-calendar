@@ -96,7 +96,7 @@ export function YearMonthJumpDialog({
           >
             <div className="flex items-center justify-between px-4 pt-4 sm:px-5">
               <Dialog.Title className="text-base font-bold text-sky-950">
-                移動先の年月
+                表示する年月
               </Dialog.Title>
               <Dialog.Close
                 aria-label="閉じる"
@@ -161,7 +161,7 @@ export function YearMonthJumpDialog({
                 type="submit"
                 className="cursor-pointer rounded-full bg-sky-900 px-4 py-2 text-sm font-bold text-white outline-none hover:bg-sky-800 focus-visible:ring-3 focus-visible:ring-sky-600/40"
               >
-                移動
+                表示
               </button>
             </div>
           </form>

@@ -567,10 +567,10 @@ test.describe("月カレンダーと移動", () => {
       await calendar
         .getByRole("button", { name: /年月を指定して移動/ })
         .click();
-      const dialog = page.getByRole("dialog", { name: "移動先の年月" });
+      const dialog = page.getByRole("dialog", { name: "表示する年月" });
       await dialog.getByRole("combobox", { name: "年" }).selectOption("2028");
       await dialog.getByRole("button", { name: "1 月", exact: true }).click();
-      await dialog.getByRole("button", { name: "移動", exact: true }).click();
+      await dialog.getByRole("button", { name: "表示", exact: true }).click();
     });
 
     // Then
@@ -580,7 +580,7 @@ test.describe("月カレンダーと移動", () => {
         calendar.getByRole("heading", { name: /2028 年 1 月/ }),
       ).toBeVisible();
       await expect(
-        page.getByRole("dialog", { name: "移動先の年月" }),
+        page.getByRole("dialog", { name: "表示する年月" }),
       ).toBeHidden();
     });
   });
@@ -605,12 +605,12 @@ test.describe("月カレンダーと移動", () => {
       await calendar
         .getByRole("button", { name: /年月を指定して移動/ })
         .click();
-      const dialog = page.getByRole("dialog", { name: "移動先の年月" });
+      const dialog = page.getByRole("dialog", { name: "表示する年月" });
       await dialog.getByRole("combobox", { name: "年" }).selectOption("2027");
       await dialog
         .getByRole("button", { name: "鬼乎ノ日", exact: true })
         .click();
-      await dialog.getByRole("button", { name: "移動", exact: true }).click();
+      await dialog.getByRole("button", { name: "表示", exact: true }).click();
     });
 
     // Then
@@ -637,7 +637,7 @@ test.describe("月カレンダーと移動", () => {
       await calendar
         .getByRole("button", { name: /年月を指定して移動/ })
         .click();
-      const dialog = page.getByRole("dialog", { name: "移動先の年月" });
+      const dialog = page.getByRole("dialog", { name: "表示する年月" });
       await dialog.getByRole("combobox", { name: "年" }).selectOption("2028");
       await dialog
         .getByRole("button", { name: "キャンセル", exact: true })
@@ -655,7 +655,7 @@ test.describe("月カレンダーと移動", () => {
         calendar.getByRole("heading", { name: /2026 年 12 月/ }),
       ).toBeVisible();
       await expect(
-        page.getByRole("dialog", { name: "移動先の年月" }),
+        page.getByRole("dialog", { name: "表示する年月" }),
       ).toBeHidden();
     });
   });
@@ -675,13 +675,13 @@ test.describe("月カレンダーと移動", () => {
       await calendar
         .getByRole("button", { name: /年月を指定して移動/ })
         .click();
-      const dialog = page.getByRole("dialog", { name: "移動先の年月" });
+      const dialog = page.getByRole("dialog", { name: "表示する年月" });
       const yearSelect = dialog.getByRole("combobox", { name: "年" });
       const options = yearSelect.locator("option");
       await expect(options.first()).toHaveText("1900 年");
       await expect(options.last()).toHaveText("2100 年");
       await yearSelect.selectOption("2100");
-      await dialog.getByRole("button", { name: "移動", exact: true }).click();
+      await dialog.getByRole("button", { name: "表示", exact: true }).click();
     });
 
     // Then
