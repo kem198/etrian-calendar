@@ -268,9 +268,7 @@ export const MonthCalendar = memo(function MonthCalendar({
     previousToday.day !== todaySolar.day
   ) {
     setPreviousToday(todaySolar);
-    setAnchor(
-      anchorAfterDateChange(anchor, basis, previousToday, todaySolar),
-    );
+    setAnchor(anchorAfterDateChange(anchor, basis, previousToday, todaySolar));
   }
 
   // テーマは今日の世界樹歴の月に合わせる。表示を送っても色は変わらない

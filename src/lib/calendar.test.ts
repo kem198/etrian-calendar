@@ -529,12 +529,7 @@ describe("日付変更と表示月", () => {
       const input = anchor;
 
       // When
-      const result = anchorAfterDateChange(
-        input,
-        basis,
-        previousToday,
-        today,
-      );
+      const result = anchorAfterDateChange(input, basis, previousToday, today);
 
       // Then
       expect(result).toEqual(expected);
