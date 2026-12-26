@@ -53,56 +53,54 @@ export default function TablePage() {
           </p>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[13px] tabular-nums lg:text-sm">
-            <thead>
-              <tr className="border-b border-sky-200 text-slate-500">
+        <table className="w-full border-collapse text-left text-[13px] tabular-nums lg:text-sm">
+          <thead>
+            <tr className="border-b border-sky-200 text-slate-500">
+              <th
+                scope="col"
+                className="sticky top-0 w-12 bg-white py-1.5 pr-4 font-medium"
+              >
+                #
+              </th>
+              <th
+                scope="col"
+                className="sticky top-0 bg-white py-1.5 pr-4 font-medium"
+              >
+                世界樹歴
+              </th>
+              <th
+                scope="col"
+                className="sticky top-0 bg-white py-1.5 font-medium"
+              >
+                太陽暦
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map(({ etrian, solar }, index) => (
+              <tr
+                key={index + 1}
+                className="border-b border-sky-100 last:border-b-0"
+              >
+                <td className="py-1.5 pr-4 whitespace-nowrap text-slate-400">
+                  {index + 1}
+                </td>
                 <th
-                  scope="col"
-                  className="sticky top-0 w-12 bg-white py-1.5 pr-4 font-medium"
+                  scope="row"
+                  className={cn(
+                    "py-1.5 pr-4 font-bold whitespace-nowrap",
+                    etrianMonthColorClass(etrian.month),
+                  )}
                 >
-                  #
+                  {formatEtrianDate(etrian)}
                 </th>
-                <th
-                  scope="col"
-                  className="sticky top-0 bg-white py-1.5 pr-4 font-medium"
-                >
-                  世界樹歴
-                </th>
-                <th
-                  scope="col"
-                  className="sticky top-0 bg-white py-1.5 font-medium"
-                >
-                  太陽暦
-                </th>
+                <td className="py-1.5 whitespace-nowrap text-slate-700">
+                  {solar.month} 月 {solar.day} 日
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {ROWS.map(({ etrian, solar }, index) => (
-                <tr
-                  key={index + 1}
-                  className="border-b border-sky-100 last:border-b-0"
-                >
-                  <td className="py-1.5 pr-4 whitespace-nowrap text-slate-400">
-                    {index + 1}
-                  </td>
-                  <th
-                    scope="row"
-                    className={cn(
-                      "py-1.5 pr-4 font-bold whitespace-nowrap",
-                      etrianMonthColorClass(etrian.month),
-                    )}
-                  >
-                    {formatEtrianDate(etrian)}
-                  </th>
-                  <td className="py-1.5 whitespace-nowrap text-slate-700">
-                    {solar.month} 月 {solar.day} 日
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
 
         <p className="text-[13px] leading-relaxed text-slate-500">
           閏年は 2 月 28 日と 2 月 29 日の両方が天牛ノ月 3 日に対応し、3 月 1
