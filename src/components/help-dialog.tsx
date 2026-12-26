@@ -202,6 +202,14 @@ export function HelpDialog() {
                   </tbody>
                 </table>
               </div>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                <li>
+                  年始は「皇帝」から始まり、以降は十二支を冠する月が並びます。
+                </li>
+                <li>
+                  年末の大晦日には、一日だけの特別な日「鬼乎ノ日」が存在します。
+                </li>
+              </ul>
             </HelpSection>
 
             <HelpSection id="help-leap-year" title="閏年の扱い">
