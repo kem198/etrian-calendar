@@ -168,6 +168,43 @@ test.describe("ページの表示", () => {
       ).not.toHaveCSS("background-color", segmentColorBefore);
     });
   });
+
+  test("日時が 2026-12-31 23:59 のとき、年をまたぐと、時計と画面の色が皇帝ノ月へ切り替わる", async ({
+    page,
+  }) => {
+    // Given
+    let segmentColorBefore = "";
+    await test.step("前提: 日時が 2026-12-31 23:59:59.800 でトップページを開いている", async () => {
+      await page.clock.install({
+        time: new Date(2026, 11, 31, 23, 59, 59, 800),
+      });
+      await page.clock.pauseAt(new Date(2026, 11, 31, 23, 59, 59, 800));
+      await page.goto("/");
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(calendar.locator('[aria-current="date"]')).toContainText(
+        "31",
+      );
+      segmentColorBefore = await calendar
+        .getByRole("group", { name: "表示基準" })
+        .evaluate((element) => getComputedStyle(element).backgroundColor);
+    });
+
+    // When
+    await test.step("操作: 300 ミリ秒進めて年をまたぐ", async () => {
+      await page.clock.runFor(300);
+    });
+
+    // Then
+    await test.step("期待: 時計が 1 月 1 日になり、切り替え UI の地色が変わる", async () => {
+      await expect(page.getByText("1 月 1 日 (金)")).toBeVisible();
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(calendar.locator('[aria-current="date"]')).toHaveCount(0);
+      // 正確な色値ではなく、皇帝ノ月へ切り替わったことだけを見る
+      await expect(
+        calendar.getByRole("group", { name: "表示基準" }),
+      ).not.toHaveCSS("background-color", segmentColorBefore);
+    });
+  });
 });
 
 test.describe("月カレンダーと移動", () => {
