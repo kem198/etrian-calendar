@@ -593,7 +593,8 @@ export function moveAnchorToYearMonth(
 /**
  * 日付が変わった後の基準日を返す。
  *
- * - 変更前の今日を含む月を表示していた場合だけ、新しい今日を基準日にして表示を送る。
+ * - 変更前の今日を含む月を表示していた場合だけ、新しい今日の属する月の半ばの日を基準日にして表示を送る。
+ *     - 今日そのものを基準日にすると、基準を切り替えたときに表示していた月と対応しない月が出るため。
  * - 別月を表示している場合は、見ている月を勝手に変えないため基準日を保つ。
  * - 表示中の月の中で日付が変わるだけの場合は、基準日を変えない。
  * - 判定は現在の表示基準で行うため、太陽暦基準では太陽暦の月境界、
@@ -621,7 +622,14 @@ export function anchorAfterDateChange(
   const hasMonthChanged =
     previousMonth.year !== currentMonth.year ||
     previousMonth.month !== currentMonth.month;
-  return isFollowingToday && hasMonthChanged ? today : anchor;
+  return isFollowingToday && hasMonthChanged
+    ? moveAnchorToYearMonth(
+        anchor,
+        basis,
+        currentMonth.year,
+        currentMonth.month,
+      )
+    : anchor;
 }
 
 /**
