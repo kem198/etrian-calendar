@@ -23,7 +23,7 @@ export default function Home() {
           href="/table"
           className={buttonClassName({
             className:
-              "h-8 px-3 font-normal text-sky-950/70 underline decoration-sky-950/30 underline-offset-4 hover:bg-transparent hover:text-sky-950 hover:decoration-sky-950/60",
+              "h-8 px-3 font-normal text-sky-950/70 underline decoration-sky-950/30 underline-offset-4 hover:bg-transparent hover:text-sky-950 hover:decoration-sky-950/60 active:translate-y-0",
           })}
         >
           対応表で見る
