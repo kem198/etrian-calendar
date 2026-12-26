@@ -241,10 +241,15 @@ export const MonthCalendar = memo(function MonthCalendar({
 }: {
   today: Date;
 }) {
-  // 基準日の初期値は端末の今日。表示月は保存せず開くたび今日から始める
+  // 表示月を決める基準日。初期値は端末の今日。カレンダーに刺したピンの役割を持つ。
+  // 表示基準 (太陽暦か世界樹歴か) を切り替えても動かさず、この日を含む月を各暦で表示する。
+  // 月を移動する時は、移動先の月の半ばへ置く。
+  // 保存しないため、開くたび今日を含む月から始まる。
   const [anchor, setAnchor] = useState<SolarDate>(() => toSolarDate(today));
-  // 今日が確定してからマウントされるため、保存された表示基準を
-  // 初期値として読んでも hydration の描画と食い違わない
+
+  // 太陽暦基準か世界樹歴基準か
+  // MonthCalendar は今日が確定した後にマウントされるため、
+  // localStorage の保存値を初期値として読んでも hydration の描画と食い違わない。
   const [basis, setBasis] = useState<CalendarBasis>(() => {
     try {
       return loadCalendarBasis(window.localStorage);
@@ -253,7 +258,11 @@ export const MonthCalendar = memo(function MonthCalendar({
       return "solar";
     }
   });
+
+  // 年月移動ダイアログの開閉の状態
   const [jumpOpen, setJumpOpen] = useState(false);
+
+  // 前回の今日。日付が変わったことを検知するための状態。
   const [previousToday, setPreviousToday] = useState<SolarDate>(() =>
     toSolarDate(today),
   );
@@ -319,6 +328,7 @@ export const MonthCalendar = memo(function MonthCalendar({
       <div className="mb-4 flex items-center justify-center gap-2 sm:mb-5 sm:grid sm:grid-cols-[1fr_auto_1fr]">
         {/* デスクトップでも切り替えを中央に保つための左側の空き */}
         <div aria-hidden="true" className="hidden sm:block" />
+
         <BasisSwitch basis={basis} onChange={handleChangeBasis} />
         {/* 見出し行の左右を矢印だけにして対称に保つため、
             「今日」は切り替え行の右に文字で置く */}
@@ -336,6 +346,8 @@ export const MonthCalendar = memo(function MonthCalendar({
           今日
         </Button>
       </div>
+
+      {/* 年月表示と年月切り替え部 */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center">
         <div className="flex items-center justify-self-start">
           <Button
@@ -388,7 +400,10 @@ export const MonthCalendar = memo(function MonthCalendar({
           </Button>
         </div>
       </div>
+
+      {/* 月のセル表示部 */}
       <MonthGrid year={year} month={month} basis={basis} today={today} />
+
       <YearMonthJumpDialog
         year={year}
         month={month}
