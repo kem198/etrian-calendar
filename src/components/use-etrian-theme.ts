@@ -35,10 +35,13 @@ export function useEtrianTheme(theme: EtrianTheme | null): void {
     for (const [variable, key] of THEME_VARIABLES) {
       page.style.setProperty(variable, theme[key]);
     }
+    // 月テーマの格子は従来の濃さのまま。既定地 (対応表) だけ薄くする
+    page.style.setProperty("--etrian-grid-alpha", "20%");
     return () => {
       for (const [variable] of THEME_VARIABLES) {
         page.style.removeProperty(variable);
       }
+      page.style.removeProperty("--etrian-grid-alpha");
     };
   }, [theme]);
 }
