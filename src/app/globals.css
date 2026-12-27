@@ -132,19 +132,15 @@
 @layer components {
   /* ページ地は今日の月の淡い色に細い格子を敷く。パネルとカレンダー内には入れない */
   .etrian-page-background {
+    --_grid-line-color: color-mix(
+      in srgb,
+      var(--etrian-grid-color, #6d93a8) 20%,
+      transparent
+    );
     background-color: var(--etrian-page-background, #f2f6f8);
     background-image:
-      linear-gradient(
-        color-mix(in srgb, var(--etrian-grid-color, #6d93a8) 12%, transparent)
-          1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--etrian-grid-color, #6d93a8) 12%, transparent)
-          1px,
-        transparent 1px
-      );
+      linear-gradient(var(--_grid-line-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--_grid-line-color) 1px, transparent 1px);
     background-size: 28px 28px;
   }
 

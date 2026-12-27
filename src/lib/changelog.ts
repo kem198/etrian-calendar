@@ -7,6 +7,11 @@
  */
 export const CHANGELOG = [
   {
+    version: "v0.3.4",
+    date: "2026-12-27",
+    changes: ["背景の格子の濃さを調整しました。"],
+  },
+  {
     version: "v0.3.3",
     date: "2026-12-27",
     changes: ["背景の色味を落として、画面の見やすさを改善しました。"],
