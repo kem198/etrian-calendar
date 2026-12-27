@@ -38,9 +38,7 @@ type EtrianTheme = {
 };
 
 type EtrianPalette = {
-  colorClass: string;
-  barClass: string;
-  hoverBackgroundClass: string;
+  monthTextColor: string;
   theme: EtrianTheme;
 };
 
@@ -53,9 +51,7 @@ type EtrianMonthEntry = {
 
 const ETRIAN_PALETTES = {
   emperor: {
-    colorClass: "text-[#175751]",
-    barClass: "bg-[#318078]",
-    hoverBackgroundClass: "hover:bg-[#6FD2C8]/15",
+    monthTextColor: "#175751",
     theme: {
       pageBackground: "#EBF9F7",
       gridColor: "#6FD2C8",
@@ -71,9 +67,7 @@ const ETRIAN_PALETTES = {
     },
   },
   spring: {
-    colorClass: "text-[#1B583D]",
-    barClass: "bg-[#398160]",
-    hoverBackgroundClass: "hover:bg-[#80D8AF]/15",
+    monthTextColor: "#1B583D",
     theme: {
       pageBackground: "#EDFAF4",
       gridColor: "#80D8AF",
@@ -89,9 +83,7 @@ const ETRIAN_PALETTES = {
     },
   },
   summer: {
-    colorClass: "text-[#2C5B06]",
-    barClass: "bg-[#49811C]",
-    hoverBackgroundClass: "hover:bg-[#9AEC57]/15",
+    monthTextColor: "#2C5B06",
     theme: {
       pageBackground: "#F1FCE7",
       gridColor: "#9AEC57",
@@ -107,9 +99,7 @@ const ETRIAN_PALETTES = {
     },
   },
   autumn: {
-    colorClass: "text-[#684600]",
-    barClass: "bg-[#976C12]",
-    hoverBackgroundClass: "hover:bg-[#F3B942]/15",
+    monthTextColor: "#684600",
     theme: {
       pageBackground: "#FDF5E5",
       gridColor: "#F3B942",
@@ -125,9 +115,7 @@ const ETRIAN_PALETTES = {
     },
   },
   winter: {
-    colorClass: "text-[#1B5162]",
-    barClass: "bg-[#3B7C92]",
-    hoverBackgroundClass: "hover:bg-[#87D8F3]/15",
+    monthTextColor: "#1B5162",
     theme: {
       pageBackground: "#EEFAFD",
       gridColor: "#87D8F3",
@@ -143,9 +131,7 @@ const ETRIAN_PALETTES = {
     },
   },
   yearEnd: {
-    colorClass: "text-[#731E42]",
-    barClass: "bg-[#A8436F]",
-    hoverBackgroundClass: "hover:bg-[#A8436F]/12",
+    monthTextColor: "#731E42",
     theme: {
       pageBackground: "#FBEEF3",
       gridColor: "#D9A7BC",
@@ -454,28 +440,14 @@ export function etrianMonthName(month: EtrianMonth): string {
 }
 
 /**
- * 世界樹暦の月の文字色クラスを返す。
+ * 世界樹暦の月の文字色を返す。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
- * @returns Tailwind の文字色クラス名
+ * @returns 月文字色
  * @throws {@link RangeError} 型の範囲外の月を渡した場合
  */
-export function etrianMonthColorClass(month: EtrianMonth): string {
-  return etrianMonthEntry(month).colorClass;
-}
-
-/**
- * 月の見出し下バーの色クラスを返す。
- *
- * - 文字色と同じ濃い月色を使い、淡い月でもバーが埋もれないようにする。
- * - 鬼乎ノ日は `E6` トーンのくすんだピンクになる。
- *
- * @param month - 月 (1〜13 または `"year-end"`)
- * @returns Tailwind の背景色クラス名
- * @throws {@link RangeError} 型の範囲外の月を渡した場合
- */
-export function etrianMonthBarClass(month: EtrianMonth): string {
-  return etrianMonthEntry(month).barClass;
+export function etrianMonthTextColor(month: EtrianMonth): string {
+  return etrianMonthEntry(month).monthTextColor;
 }
 
 /**
@@ -676,17 +648,20 @@ export function etrianMonthDefinitions(): readonly EtrianMonthDefinition[] {
 }
 
 /**
- * 日付セルにホバーしたときの背景色クラスを返す。
+ * 日付セルにホバーしたときの背景色を返す。
  *
- * - アクセント色を薄めた色にする。
- * - 鬼乎ノ日は `E6` トーンのくすんだピンク系になる。
+ * - 格子色を 15% に薄めた色にする。
+ * - 鬼乎ノ日は格子色が淡すぎるため、中間の月色を 12% に薄めた色にする。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
- * @returns Tailwind のホバー背景色クラス名
+ * @returns ホバー背景色
  * @throws {@link RangeError} 型の範囲外の月を渡した場合
  */
-export function etrianMonthHoverBackgroundClass(month: EtrianMonth): string {
-  return etrianMonthEntry(month).hoverBackgroundClass;
+export function etrianMonthHoverBackground(month: EtrianMonth): string {
+  const { gridColor, darkColor } = etrianMonthTheme(month);
+  return month === "year-end"
+    ? `color-mix(in srgb, ${darkColor} 12%, transparent)`
+    : `color-mix(in srgb, ${gridColor} 15%, transparent)`;
 }
 
 /**

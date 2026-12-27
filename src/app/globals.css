@@ -180,6 +180,11 @@
     color: transparent;
   }
 
+  /* 日付セルのホバー地は、その日が属する月の色をセル側から受け取る */
+  .etrian-cell-hover:hover {
+    background-color: var(--etrian-cell-hover);
+  }
+
   .etrian-header-subtext {
     color: color-mix(in srgb, var(--etrian-pale-color, #ffffff) 35%, white);
     opacity: 0.82;

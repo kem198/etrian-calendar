@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   anchorAfterDateChange,
   displayMonthForAnchor,
-  etrianMonthColorClass,
+  etrianMonthTextColor,
   etrianMonthDefinitions,
   etrianMonthName,
   etrianMonthReading,
@@ -247,7 +247,7 @@ describe("月名と読み", () => {
 
     // When
     const getName = () => etrianMonthName(month);
-    const getColor = () => etrianMonthColorClass(month);
+    const getColor = () => etrianMonthTextColor(month);
 
     // Then
     expect(getName).toThrow(RangeError);

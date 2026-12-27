@@ -4,9 +4,8 @@ import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, buttonClassName } from "@/components/button";
-import { etrianMonthColorClass, etrianMonthDefinitions } from "@/lib/calendar";
+import { etrianMonthTextColor, etrianMonthDefinitions } from "@/lib/calendar";
 import { CHANGELOG } from "@/lib/changelog";
-import { cn } from "@/lib/utils";
 
 const linkClass =
   "text-sky-800 underline decoration-sky-300 underline-offset-4 transition-colors duration-150 ease-out hover:text-sky-950 hover:decoration-sky-600";
@@ -188,10 +187,10 @@ export function HelpDialog() {
                       >
                         <th
                           scope="row"
-                          className={cn(
-                            "py-1.5 pr-2 font-bold whitespace-nowrap",
-                            etrianMonthColorClass(definition.month),
-                          )}
+                          style={{
+                            color: etrianMonthTextColor(definition.month),
+                          }}
+                          className="py-1.5 pr-2 font-bold whitespace-nowrap"
                         >
                           {definition.name}
                         </th>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
-  etrianMonthColorClass,
+  etrianMonthTextColor,
   etrianMonthDefinitions,
   etrianToSolar,
   formatEtrianDate,
@@ -108,10 +108,8 @@ function CorrespondenceRow({
       </td>
       <th
         scope="row"
-        className={cn(
-          "py-1.5 pr-1.5 font-bold whitespace-nowrap",
-          etrianMonthColorClass(etrian.month),
-        )}
+        style={{ color: etrianMonthTextColor(etrian.month) }}
+        className="py-1.5 pr-1.5 font-bold whitespace-nowrap"
       >
         {formatEtrianDate(etrian)}
       </th>

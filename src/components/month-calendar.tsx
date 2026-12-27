@@ -7,7 +7,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import { memo, useState } from "react";
+import { memo, useState, type CSSProperties } from "react";
 import {
   monthCells,
   toSolarDate,
@@ -24,10 +24,9 @@ import { Button } from "@/components/button";
 import {
   anchorAfterDateChange,
   displayMonthForAnchor,
-  etrianMonthColorClass,
+  etrianMonthTextColor,
   etrianMonthName,
   etrianMonthTheme,
-  etrianMonthBarClass,
   moveAnchorByMonth,
   moveAnchorToYearMonth,
   solarToEtrian,
@@ -66,17 +65,22 @@ function CalendarCellView({
       className={cn(
         "relative flex h-[56px] flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition-colors duration-150 ease-out sm:h-[60px] md:h-[72px]",
         // 今日セルは月の薄いホバー地で強調が上書きされないよう、ホバーも強調色の濃い方にする
-        !isToday && cell.hoverBackgroundClass,
+        !isToday && "etrian-cell-hover",
         // 今日の強調は淡い地色と太字だけにし、枠や影や下バーは付けない。
         // 今日の強調は今日の月のテーマ色に揃える
         isToday &&
           "bg-(--etrian-pale-color)/50 font-bold text-(--etrian-deep-color) hover:bg-(--etrian-pale-color)/60",
       )}
+      style={
+        isToday
+          ? undefined
+          : ({ "--etrian-cell-hover": cell.hoverBackground } as CSSProperties)
+      }
     >
       <span
+        // 今日は親の強調色を効かせるため、月色を直接当てない
+        style={isToday ? undefined : { color: cell.primaryColor }}
         className={cn(
-          // 今日は親の強調色を効かせるため、月色を直接当てない
-          !isToday && cell.primaryColorClass,
           // 鬼乎ノ日のセルは月名が主表示になるため、折り返さない大きさにする
           cell.primaryLabel.length > 2 &&
             "text-[12px] leading-tight whitespace-nowrap md:text-[13px]",
@@ -87,10 +91,8 @@ function CalendarCellView({
         {cell.primaryLabel}
       </span>
       <span
-        className={cn(
-          "flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight font-normal md:min-h-[28px] md:text-[11px]",
-          cell.secondaryColorClass ?? "text-muted-foreground",
-        )}
+        style={{ color: cell.secondaryColor ?? "var(--muted-foreground)" }}
+        className="flex min-h-[25px] flex-col items-center justify-center text-[10px] leading-tight font-normal md:min-h-[28px] md:text-[11px]"
       >
         {cell.secondaryLines.length === 1 &&
         cell.secondaryLines[0] === cell.secondaryLabel ? (
@@ -199,7 +201,7 @@ function MonthHeading({
         {basis === "etrian" ? (
           <>
             <span aria-hidden="true">{year} 年</span>
-            <span className={etrianMonthColorClass(month as EtrianMonth)}>
+            <span style={{ color: etrianMonthTextColor(month as EtrianMonth) }}>
               <EtrianMonthName month={month as EtrianMonth} />
             </span>
           </>
@@ -213,10 +215,8 @@ function MonthHeading({
       </button>
       <span
         aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-x-0 bottom-[6px] h-[2px] rounded-full",
-          etrianMonthBarClass(headingMonth),
-        )}
+        style={{ backgroundColor: etrianMonthTheme(headingMonth).darkColor }}
+        className="pointer-events-none absolute inset-x-0 bottom-[6px] h-[2px] rounded-full"
       />
     </h2>
   );
