@@ -121,7 +121,7 @@ export function YearMonthJumpDialog({
                   id="jump-year"
                   value={draftYear}
                   onChange={(event) => setDraftYear(Number(event.target.value))}
-                  className="h-9 cursor-pointer rounded-lg border border-sky-300 bg-white px-2.5 text-base text-sky-950 outline-none transition-colors duration-150 ease-out focus:border-sky-600 focus:ring-3 focus:ring-sky-600/30"
+                  className="h-9 cursor-pointer rounded-lg border border-sky-300 bg-white px-2.5 text-base text-sky-950 transition-colors duration-150 ease-out outline-none focus:border-sky-600 focus:ring-3 focus:ring-sky-600/30"
                 >
                   {JUMP_YEARS.map((jumpYear) => (
                     <option key={jumpYear} value={jumpYear}>
