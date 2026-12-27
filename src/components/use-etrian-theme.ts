@@ -7,7 +7,6 @@ type EtrianTheme = ReturnType<typeof etrianMonthTheme>;
 const THEME_VARIABLES = [
   ["--etrian-page-background", "pageBackground"],
   ["--etrian-grid-color", "gridColor"],
-  ["--etrian-grid-alpha", "gridAlpha"],
   ["--etrian-dark-color", "darkColor"],
   ["--etrian-deep-color", "deepColor"],
   ["--etrian-pale-color", "paleColor"],
