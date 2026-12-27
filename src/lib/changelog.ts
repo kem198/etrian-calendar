@@ -6,6 +6,11 @@
  */
 export const CHANGELOG = [
   {
+    version: "v0.3.1",
+    date: "2026-12-27",
+    changes: ["対応表ページの一番下にも「トップへ戻る」を追加しました。"],
+  },
+  {
     version: "v0.3.0",
     date: "2026-12-26",
     changes: [
