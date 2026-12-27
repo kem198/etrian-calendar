@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("対応表", () => {
-  test("対応表を開くと、365 日分の世界樹歴と太陽暦の対応が表示され、トップページへ戻れる", async ({
+  test("対応表を開くと、365 日分の世界樹暦と太陽暦の対応が表示され、トップページへ戻れる", async ({
     page,
   }) => {
     // Given
@@ -22,7 +22,7 @@ test.describe("対応表", () => {
       await expect(page.getByRole("table").locator("thead th")).toHaveText([
         "#",
         "太陽暦",
-        "世界樹歴",
+        "世界樹暦",
         "読み",
         "英名",
       ]);

@@ -64,7 +64,7 @@ export function BasisSwitch({
         aria-pressed={basis === "etrian"}
       >
         <Sprout aria-hidden="true" className="size-4" />
-        世界樹歴
+        世界樹暦
       </Button>
     </div>
   );

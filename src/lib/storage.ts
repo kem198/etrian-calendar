@@ -43,7 +43,7 @@ export function loadCalendarBasis(storage: KeyValueStorage): CalendarBasis {
  *
  * @param storage - 保存先
  * @param basis - 保存する表示基準
- * @throws {@link RangeError} 表示基準が太陽暦でも世界樹歴でもない場合
+ * @throws {@link RangeError} 表示基準が太陽暦でも世界樹暦でもない場合
  */
 export function saveCalendarBasis(
   storage: KeyValueStorage,

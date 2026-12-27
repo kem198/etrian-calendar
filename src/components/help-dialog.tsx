@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { Info, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, buttonClassName } from "@/components/button";
 import { etrianMonthColorClass, etrianMonthDefinitions } from "@/lib/calendar";
@@ -14,7 +14,7 @@ const linkClass =
 // 目次と節で同じ識別子と見出しを使う
 const HELP_SECTIONS = [
   { id: "help-about", title: "このアプリは何？" },
-  { id: "help-calendar", title: "世界樹歴とは" },
+  { id: "help-calendar", title: "世界樹暦とは" },
   { id: "help-leap-year", title: "閏年の扱い" },
   { id: "help-sources", title: "クレジット" },
   { id: "help-privacy", title: "情報の取り扱い・免責事項" },
@@ -107,8 +107,7 @@ export function HelpDialog() {
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-sky-950/50 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute supports-[-webkit-touch-callout:none]:min-h-dvh" />
         <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-lg sm:max-h-[calc(100dvh-2rem)] sm:w-[calc(100vw-2rem)] lg:max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-[0_18px_40px_rgba(3,47,86,0.28)] transition-[scale,opacity] duration-150 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
           <div className="flex shrink-0 items-center justify-between border-b border-sky-100 px-4 py-3 sm:px-6 lg:px-8">
-            <Dialog.Title className="flex items-center gap-1.5 text-base font-bold text-sky-950 sm:text-lg">
-              <Info aria-hidden="true" className="size-5 translate-y-px" />
+            <Dialog.Title className="text-base font-bold text-sky-950 sm:text-lg">
               このアプリについて
             </Dialog.Title>
             <Dialog.Close
@@ -150,14 +149,14 @@ export function HelpDialog() {
 
             <HelpSection id="help-about" title="このアプリは何？">
               <p>
-                「冒険者の暦」は、世界樹の迷宮シリーズの暦 (以下、世界樹歴)
+                「冒険者の暦」は、世界樹の迷宮シリーズの暦 (以下、世界樹暦)
                 と太陽暦を見比べられる、非公式のファンアプリです。
               </p>
             </HelpSection>
 
-            <HelpSection id="help-calendar" title="世界樹歴とは">
+            <HelpSection id="help-calendar" title="世界樹暦とは">
               <p>
-                世界樹歴は、1 年 365 日を「28 日 × 13 か月」と大晦日の 1
+                世界樹暦は、1 年 365 日を「28 日 × 13 か月」と大晦日の 1
                 日で区切る暦です。
               </p>
               <div className="overflow-x-auto">
@@ -219,7 +218,7 @@ export function HelpDialog() {
               </ul>
 
               <p>
-                本アプリでは、世界樹歴の各日を対応する太陽暦の日付と並べて表示します。
+                本アプリでは、世界樹暦の各日を対応する太陽暦の日付と並べて表示します。
               </p>
             </HelpSection>
 
@@ -240,7 +239,7 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-sources" title="クレジット">
-              <h4 className="font-bold text-sky-800">インスピレーション元</h4>
+              <h4 className="font-bold text-sky-800">着想元</h4>
               <p>
                 本アプリは、以下の作品と先行アプリから着想を得て制作しました。
               </p>
