@@ -33,6 +33,7 @@
     "eslint-config-next": "16.5.3",
     "eslint-plugin-jsdoc": "^65.8.7",
     "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.5",
     "typescript": "^5",
     "vitest": "^5.1.2"

@@ -287,7 +287,7 @@ export const MonthCalendar = memo(function MonthCalendar({
   const { year, month } = displayMonthForAnchor(anchor, basis);
   const navButtonClass = cn(
     // 矢印は幅の狭い画面では 28px にし、疑似要素でタップ領域を広げる。見出しを中央に保つため
-    "relative text-(--etrian-dark-color) after:absolute after:-inset-1.5 [&_svg]:size-5 sm:after:inset-0 sm:[&_svg]:size-4",
+    "relative text-(--etrian-dark-color) after:absolute after:-inset-1.5 sm:after:inset-0 [&_svg]:size-5 sm:[&_svg]:size-4",
     "[&:not(:disabled)]:hover:bg-(--etrian-pale-color)/40 [&:not(:disabled)]:hover:text-(--etrian-deep-color)",
   );
 
@@ -338,7 +338,7 @@ export const MonthCalendar = memo(function MonthCalendar({
             variant="outline"
             className={cn(
               // PC では枠を消す。右端の枠が重く見えて全体が中央揃えに見えないため
-              "border-current/25 bg-transparent px-2.5 sm:border-transparent sm:justify-self-end sm:text-[15px]",
+              "border-current/25 bg-transparent px-2.5 sm:justify-self-end sm:border-transparent sm:text-[15px]",
               navButtonClass,
             )}
             onClick={handleGoToday}
