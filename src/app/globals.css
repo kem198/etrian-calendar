@@ -135,13 +135,13 @@
     background-color: var(--etrian-page-background, #f2f6f8);
     background-image:
       linear-gradient(
-        color-mix(in srgb, var(--etrian-grid-color, #6d93a8) 8%, transparent)
+        color-mix(in srgb, var(--etrian-grid-color, #6d93a8) 12%, transparent)
           1px,
         transparent 1px
       ),
       linear-gradient(
         90deg,
-        color-mix(in srgb, var(--etrian-grid-color, #6d93a8) 8%, transparent)
+        color-mix(in srgb, var(--etrian-grid-color, #6d93a8) 12%, transparent)
           1px,
         transparent 1px
       );
