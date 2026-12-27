@@ -700,5 +700,6 @@ export function etrianMonthHoverBackgroundClass(month: EtrianMonth): string {
  * @throws {@link RangeError} 型の範囲外の月を渡した場合
  */
 export function etrianMonthTheme(month: EtrianMonth) {
-  return etrianMonthEntry(month).theme;
+  // 格子の濃さは全月共通。既定地 (対応表) だけ CSS 側で薄くする
+  return { ...etrianMonthEntry(month).theme, gridAlpha: "20%" };
 }
