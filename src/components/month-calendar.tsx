@@ -155,7 +155,7 @@ function MonthGrid({
 /**
  * 月の見出し。
  *
- * - 世界樹歴基準では、月名にルビと月色を付ける。
+ * - 世界樹暦基準では、月名にルビと月色を付ける。
  * - 選ぶと年月を指定して移動するダイアログが開く。開ける印の「∨」は、さりげなく常時付ける。
  *
  * @param props - 表示する年月と基準、選んだときの処理
@@ -181,7 +181,7 @@ function MonthHeading({
       ? `${year} 年 ${month} 月`
       : `${year} 年 ${etrianMonthName(month as EtrianMonth)}`;
   // 下バーは表示月の月色に揃える。太陽暦基準は月の半ばに対応する
-  // 世界樹歴の月 (その月を主に占める月) を使う。鬼乎ノ日の
+  // 世界樹暦の月 (その月を主に占める月) を使う。鬼乎ノ日の
   // ページでは鬼乎色になる
   const headingMonth =
     basis === "etrian"
@@ -225,7 +225,7 @@ function MonthHeading({
 /**
  * 月カレンダー。
  *
- * - 表示基準を太陽暦と世界樹歴で切り替えられる。
+ * - 表示基準を太陽暦と世界樹暦で切り替えられる。
  * - 各セルに対応する暦の日付を小さく添え、今日のセルが分かるようにする。
  * - 基準日は切り替えで変えず、表示月だけを基準に応じて導出する。
  * - 前月 / 次月と「今日」で基準日を更新する。
@@ -242,12 +242,12 @@ export const MonthCalendar = memo(function MonthCalendar({
   today: Date;
 }) {
   // 表示月を決める基準日。初期値は端末の今日。カレンダーに刺したピンの役割を持つ。
-  // 表示基準 (太陽暦か世界樹歴か) を切り替えても動かさず、この日を含む月を各暦で表示する。
+  // 表示基準 (太陽暦か世界樹暦か) を切り替えても動かさず、この日を含む月を各暦で表示する。
   // 月を移動する時は、移動先の月の半ばへ置く。
   // 保存しないため、開くたび今日を含む月から始まる。
   const [anchor, setAnchor] = useState<SolarDate>(() => toSolarDate(today));
 
-  // 太陽暦基準か世界樹歴基準か
+  // 太陽暦基準か世界樹暦基準か
   // MonthCalendar は今日が確定した後にマウントされるため、
   // localStorage の保存値を初期値として読んでも hydration の描画と食い違わない。
   const [basis, setBasis] = useState<CalendarBasis>(() => {
@@ -280,7 +280,7 @@ export const MonthCalendar = memo(function MonthCalendar({
     setAnchor(anchorAfterDateChange(anchor, basis, previousToday, todaySolar));
   }
 
-  // テーマは今日の世界樹歴の月に合わせる。表示を送っても色は変わらない
+  // テーマは今日の世界樹暦の月に合わせる。表示を送っても色は変わらない
   const theme = etrianMonthTheme(solarToEtrian(toSolarDate(today)).month);
   useEtrianTheme(theme);
 
@@ -295,7 +295,7 @@ export const MonthCalendar = memo(function MonthCalendar({
     setAnchor((previous) => moveAnchorByMonth(previous, basis, delta));
   };
   const handleMoveYear = (delta: number) => {
-    // 年移動は表示中の月を保つ。太陽暦は 12 か月、世界樹歴は
+    // 年移動は表示中の月を保つ。太陽暦は 12 か月、世界樹暦は
     // 鬼乎ノ日を含めて 14 ページ送る
     handleMoveMonth(delta * (basis === "solar" ? 12 : 14));
   };

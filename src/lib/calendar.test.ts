@@ -13,7 +13,7 @@ import {
   solarToEtrian,
 } from "./calendar";
 
-describe("太陽暦から世界樹歴への変換", () => {
+describe("太陽暦から世界樹暦への変換", () => {
   test.each([
     [{ year: 2020, month: 1, day: 1 }, "皇帝ノ月 1 日"],
     [{ year: 2020, month: 2, day: 27 }, "天牛ノ月 2 日"],
@@ -25,7 +25,7 @@ describe("太陽暦から世界樹歴への変換", () => {
     [{ year: 2026, month: 12, day: 30 }, "怒猪ノ月 28 日"],
     [{ year: 2026, month: 12, day: 31 }, "鬼乎ノ日"],
   ] as const)(
-    "受け入れ例の太陽暦 %o のとき、世界樹歴へ変換すると、%s になる",
+    "受け入れ例の太陽暦 %o のとき、世界樹暦へ変換すると、%s になる",
     (solar, expected) => {
       // Given
       const input = solar;
@@ -38,7 +38,7 @@ describe("太陽暦から世界樹歴への変換", () => {
     },
   );
 
-  test("平年の月境界の日付のとき、世界樹歴へ変換すると、28 日ごとに月が進む", () => {
+  test("平年の月境界の日付のとき、世界樹暦へ変換すると、28 日ごとに月が進む", () => {
     // Given
     const inputs = [
       { year: 2026, month: 1, day: 28 },
@@ -61,7 +61,7 @@ describe("太陽暦から世界樹歴への変換", () => {
     ]);
   });
 
-  test("不正な太陽暦の日付のとき、世界樹歴へ変換すると、拒否される", () => {
+  test("不正な太陽暦の日付のとき、世界樹暦へ変換すると、拒否される", () => {
     // Given
     const inputs = [
       { year: 2026, month: 2, day: 29 },
@@ -78,7 +78,7 @@ describe("太陽暦から世界樹歴への変換", () => {
   });
 });
 
-describe("世界樹歴から太陽暦への変換", () => {
+describe("世界樹暦から太陽暦への変換", () => {
   test.each([
     [
       { year: 2020, month: 1, day: 1 },
@@ -101,7 +101,7 @@ describe("世界樹歴から太陽暦への変換", () => {
       { year: 2026, month: 12, day: 31 },
     ],
   ] as const)(
-    "受け入れ例の世界樹歴 %o のとき、太陽暦へ変換すると、%o になる",
+    "受け入れ例の世界樹暦 %o のとき、太陽暦へ変換すると、%o になる",
     (etrian, expected) => {
       // Given
       const input = etrian;
@@ -132,7 +132,7 @@ describe("世界樹歴から太陽暦への変換", () => {
     expect(act).toThrow(RangeError);
   });
 
-  test("不正な世界樹歴の日付のとき、太陽暦へ変換すると、拒否される", () => {
+  test("不正な世界樹暦の日付のとき、太陽暦へ変換すると、拒否される", () => {
     // Given
     const inputs = [
       { year: 2026, month: 13, day: 29 },
@@ -266,7 +266,7 @@ describe("基準日の往復", () => {
       { year: 2026, month: "year-end" },
     ],
   ] as const)(
-    "基準日が %o のとき、表示基準を切り替えると、世界樹歴では %o を表示し、戻してもずれない",
+    "基準日が %o のとき、表示基準を切り替えると、世界樹暦では %o を表示し、戻してもずれない",
     (anchor, etrianMonth) => {
       // Given
       const input = anchor;
@@ -373,7 +373,7 @@ describe("年月を指定した移動", () => {
       month: 1,
       expected: { year: 2028, month: 1, day: 15 },
     },
-    // 世界樹歴基準で翌年の鬼乎ノ日を指定する
+    // 世界樹暦基準で翌年の鬼乎ノ日を指定する
     {
       anchor: { year: 2026, month: 12, day: 19 },
       basis: "etrian",
@@ -450,7 +450,7 @@ describe("日付変更と表示月", () => {
       today: { year: 2027, month: 1, day: 1 },
       expected: { year: 2027, month: 1, day: 15 },
     },
-    // 世界樹歴基準で怒猪ノ月から鬼乎ノ日へまたぐ
+    // 世界樹暦基準で怒猪ノ月から鬼乎ノ日へまたぐ
     {
       anchor: { year: 2026, month: 12, day: 30 },
       basis: "etrian",
@@ -458,7 +458,7 @@ describe("日付変更と表示月", () => {
       today: { year: 2026, month: 12, day: 31 },
       expected: { year: 2026, month: 12, day: 31 },
     },
-    // 世界樹歴基準で鬼乎ノ日から皇帝ノ月へまたぐ
+    // 世界樹暦基準で鬼乎ノ日から皇帝ノ月へまたぐ
     {
       anchor: { year: 2026, month: 12, day: 31 },
       basis: "etrian",
@@ -466,7 +466,7 @@ describe("日付変更と表示月", () => {
       today: { year: 2027, month: 1, day: 1 },
       expected: { year: 2027, month: 1, day: 14 },
     },
-    // 世界樹歴基準の通常の月境界 (皇帝ノ月から笛鼠ノ月) でも送る
+    // 世界樹暦基準の通常の月境界 (皇帝ノ月から笛鼠ノ月) でも送る
     {
       anchor: { year: 2027, month: 1, day: 28 },
       basis: "etrian",
@@ -490,7 +490,7 @@ describe("日付変更と表示月", () => {
       today: { year: 2027, month: 1, day: 1 },
       expected: { year: 2026, month: 11, day: 15 },
     },
-    // 世界樹歴基準で別月を表示している時も送らない
+    // 世界樹暦基準で別月を表示している時も送らない
     {
       anchor: { year: 2026, month: 12, day: 19 },
       basis: "etrian",
@@ -506,7 +506,7 @@ describe("日付変更と表示月", () => {
       today: { year: 2026, month: 12, day: 20 },
       expected: { year: 2026, month: 12, day: 15 },
     },
-    // 太陽暦基準では、世界樹歴の月境界だけでは送らない
+    // 太陽暦基準では、世界樹暦の月境界だけでは送らない
     {
       anchor: { year: 2026, month: 12, day: 15 },
       basis: "solar",
@@ -514,7 +514,7 @@ describe("日付変更と表示月", () => {
       today: { year: 2026, month: 12, day: 31 },
       expected: { year: 2026, month: 12, day: 15 },
     },
-    // 世界樹歴基準では、太陽暦の月境界だけでは送らない
+    // 世界樹暦基準では、太陽暦の月境界だけでは送らない
     {
       anchor: { year: 2027, month: 1, day: 29 },
       basis: "etrian",

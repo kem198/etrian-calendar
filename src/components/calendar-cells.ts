@@ -19,7 +19,7 @@ export type CalendarCell = {
   // 対応日を 2 行で見せる場合の行。読み上げは secondaryLabel の 1 行で保つ
   secondaryLines: readonly string[];
   secondaryColorClass?: string;
-  // ホバー地はその日が属する世界樹歴の月の薄い月色
+  // ホバー地はその日が属する世界樹暦の月の薄い月色
   hoverBackgroundClass: string;
   solarDate: SolarDate;
   // 前後の月の日は薄く表示し、今日の強調も付けない
@@ -63,7 +63,7 @@ function solarDateLines(date: SolarDate): string[] {
 /**
  * 太陽暦基準のセルを作る。
  *
- * - 各セルに対応する世界樹歴を添える。
+ * - 各セルに対応する世界樹暦を添える。
  *
  * @param year - 表示する年
  * @param month - 表示する月 (1〜12)
@@ -98,7 +98,7 @@ function solarBasisCells(year: number, month: number): CalendarCell[] {
 }
 
 /**
- * 世界樹歴基準のセルを作る。
+ * 世界樹暦基準のセルを作る。
  *
  * - 各セルに対応する太陽暦を添える。
  * - 閏年の天牛ノ月 3 日は、2 月 28 日と 29 日で 2 セル並べる。

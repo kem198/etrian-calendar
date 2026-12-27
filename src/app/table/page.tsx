@@ -12,8 +12,8 @@ import {
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "太陽暦と世界樹歴の対応表 | 冒険者の暦",
-  description: "1 年 365 日分の太陽暦と世界樹歴の対応表です。",
+  title: "太陽暦と世界樹暦の対応表 | 冒険者の暦",
+  description: "1 年 365 日分の太陽暦と世界樹暦の対応表です。",
 };
 
 const linkClass =
@@ -69,9 +69,9 @@ function TableHeaderCell({
 /**
  * 対応表の 1 行分。
  *
- * @param props - 行の通し番号と、対応する世界樹歴・太陽暦の日付
+ * @param props - 行の通し番号と、対応する世界樹暦・太陽暦の日付
  * @param props.index - 1 から始まる通し番号
- * @param props.etrian - 世界樹歴の日付
+ * @param props.etrian - 世界樹暦の日付
  * @param props.solar - 対応する太陽暦の日付
  * @param props.reading - 月の読み
  * @param props.englishName - 月の英名
@@ -122,7 +122,7 @@ function CorrespondenceRow({
 }
 
 /**
- * 太陽暦と世界樹歴の対応表。
+ * 太陽暦と世界樹暦の対応表。
  *
  * - 通常年の 365 日分を、1 行 1 日で並べる。
  *
@@ -139,7 +139,7 @@ function CorrespondenceTable() {
           <TableHeaderCell className="pr-3 text-right whitespace-nowrap">
             太陽暦
           </TableHeaderCell>
-          <TableHeaderCell className="pr-1.5">世界樹歴</TableHeaderCell>
+          <TableHeaderCell className="pr-1.5">世界樹暦</TableHeaderCell>
           <TableHeaderCell className="pr-1.5">読み</TableHeaderCell>
           <TableHeaderCell>英名</TableHeaderCell>
         </tr>
@@ -161,7 +161,7 @@ function CorrespondenceTable() {
 }
 
 /**
- * 太陽暦と世界樹歴の対応表ページ。
+ * 太陽暦と世界樹暦の対応表ページ。
  *
  * @returns ページの表示要素
  */

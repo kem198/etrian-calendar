@@ -306,7 +306,7 @@ function assertSolarDate({ year, month, day }: SolarDate): void {
 }
 
 /**
- * 世界樹歴の日付として妥当か検証する。
+ * 世界樹暦の日付として妥当か検証する。
  *
  * @param date - 検証する日付
  * @param date.year - 年
@@ -326,7 +326,7 @@ function assertEtrianDate({ year, month, day }: EtrianDate): void {
     day < 1 ||
     day > maxDay
   ) {
-    throw new RangeError(`不正な世界樹歴の日付: ${year}-${month}-${day}`);
+    throw new RangeError(`不正な世界樹暦の日付: ${year}-${month}-${day}`);
   }
 }
 
@@ -377,13 +377,13 @@ function solarDateFromAdjustedDayOfYear(
 }
 
 /**
- * 太陽暦から世界樹歴へ変換する。
+ * 太陽暦から世界樹暦へ変換する。
  *
  * - 1 月 1 日が皇帝ノ月 1 日に対応する。
  * - 12 月 31 日が鬼乎ノ日 1 日に対応する。
  *
  * @param solar - 変換する太陽暦の日付
- * @returns 対応する世界樹歴の日付
+ * @returns 対応する世界樹暦の日付
  * @throws {@link RangeError} 存在しない日付の場合
  */
 export function solarToEtrian(solar: SolarDate): EtrianDate {
@@ -399,12 +399,12 @@ export function solarToEtrian(solar: SolarDate): EtrianDate {
 }
 
 /**
- * 世界樹歴から太陽暦へ変換する。
+ * 世界樹暦から太陽暦へ変換する。
  *
  * - 閏年の天牛ノ月 3 日は、2 月 28 日と 29 日の両方に対応する。
  * - 2 つ目のセルを指す場合は、`occurrence` に `"second"` を渡す。
  *
- * @param etrian - 変換する世界樹歴の日付
+ * @param etrian - 変換する世界樹暦の日付
  * @param occurrence - 閏年の天牛ノ月 3 日でどちらのセルを指すか。既定は `"first"` (2 月 28 日)
  * @returns 対応する太陽暦の日付
  * @throws {@link RangeError} 存在しない日付の場合、または `"second"` が閏年の天牛ノ月 3 日以外に指定された場合
@@ -426,7 +426,7 @@ export function etrianToSolar(
 }
 
 /**
- * 世界樹歴の月の定義を返す。
+ * 世界樹暦の月の定義を返す。
  *
  * - 型の範囲外の月は、他の検証関数とそろえて `RangeError` で知らせる。
  *
@@ -437,13 +437,13 @@ export function etrianToSolar(
 function etrianMonthEntry(month: EtrianMonth) {
   const entry = ETRIAN_MONTHS.find((item) => item.month === month);
   if (!entry) {
-    throw new RangeError(`不正な世界樹歴の月: ${month}`);
+    throw new RangeError(`不正な世界樹暦の月: ${month}`);
   }
   return entry;
 }
 
 /**
- * 世界樹歴の月の名前を返す。
+ * 世界樹暦の月の名前を返す。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns 月名。鬼乎ノ日は「鬼乎ノ日」
@@ -454,7 +454,7 @@ export function etrianMonthName(month: EtrianMonth): string {
 }
 
 /**
- * 世界樹歴の月の文字色クラスを返す。
+ * 世界樹暦の月の文字色クラスを返す。
  *
  * @param month - 月 (1〜13 または `"year-end"`)
  * @returns Tailwind の文字色クラス名
@@ -479,7 +479,7 @@ export function etrianMonthBarClass(month: EtrianMonth): string {
 }
 
 /**
- * 世界樹歴の日付を表示用文字列にする。
+ * 世界樹暦の日付を表示用文字列にする。
  *
  * @param etrian - 整形する日付
  * @returns 「怒猪ノ月 17 日」のような文字列
@@ -497,12 +497,12 @@ export function formatEtrianDate(etrian: EtrianDate): string {
 /**
  * 基準日を含む表示月を返す。
  *
- * - 世界樹歴基準では鬼乎ノ日も 14 ページ目として独立に表示するため、12 月 31 日は `"year-end"` を返す。
+ * - 世界樹暦基準では鬼乎ノ日も 14 ページ目として独立に表示するため、12 月 31 日は `"year-end"` を返す。
  * - 基準を切り替えても基準日自体は変えないので、往復してもずれない。
  *
  * @param anchor - 基準日 (太陽暦)
  * @param basis - 表示基準
- * @returns 表示する年と月。月は太陽暦基準で 1〜12、世界樹歴基準で 1〜13 または `"year-end"`
+ * @returns 表示する年と月。月は太陽暦基準で 1〜12、世界樹暦基準で 1〜13 または `"year-end"`
  * @throws {@link RangeError} 基準日が存在しない日付の場合
  */
 export function displayMonthForAnchor(
@@ -521,7 +521,7 @@ export function displayMonthForAnchor(
  * - 移動先の月の半ばの日を基準日にする。
  * - 初日にすると、基準を切り替えたときに、表示していた月と対応しない前の月が出る場合があるため。
  *     - 例: 太陽暦 12 月から切り替えると、怒猪ノ月ではなく戌神ノ月になる。
- * - 世界樹歴基準は鬼乎ノ日を 14 ページ目として数える。
+ * - 世界樹暦基準は鬼乎ノ日を 14 ページ目として数える。
  * - 鬼乎ノ日へ送った場合は、その日自体 (12 月 31 日) を基準日にする。
  *
  * @param anchor - 現在の基準日 (太陽暦)
@@ -540,7 +540,7 @@ export function moveAnchorByMonth(
   }
   const current = displayMonthForAnchor(anchor, basis);
   const monthCount = basis === "solar" ? 12 : 14;
-  // 鬼乎ノ日は世界樹歴の 14 ページ目として位置を数える
+  // 鬼乎ノ日は世界樹暦の 14 ページ目として位置を数える
   const currentMonth = current.month === "year-end" ? 14 : current.month;
   const index = current.year * monthCount + (currentMonth - 1) + delta;
   const year = Math.floor(index / monthCount);
@@ -554,12 +554,12 @@ export function moveAnchorByMonth(
  * 指定した年月へ移動した後の基準日を返す。
  *
  * - 移動先の月の半ばの日を基準日にする。鬼乎ノ日を指定した場合は、その日自体 (12 月 31 日) を基準日にする。
- * - 世界樹歴基準では鬼乎ノ日も移動先に選べる。
+ * - 世界樹暦基準では鬼乎ノ日も移動先に選べる。
  *
  * @param anchor - 現在の基準日 (太陽暦)
  * @param basis - 表示基準
  * @param year - 移動先の年 (1〜9999)
- * @param month - 移動先の月。太陽暦基準で 1〜12、世界樹歴基準で 1〜13 または `"year-end"`
+ * @param month - 移動先の月。太陽暦基準で 1〜12、世界樹暦基準で 1〜13 または `"year-end"`
  * @returns 移動先の月の半ばの日 (太陽暦)。鬼乎ノ日を指定した場合は 12 月 31 日
  * @throws {@link RangeError} 基準日、年、月のいずれかが範囲外の場合
  */
@@ -598,7 +598,7 @@ export function moveAnchorToYearMonth(
  * - 別月を表示している場合は、見ている月を勝手に変えないため基準日を保つ。
  * - 表示中の月の中で日付が変わるだけの場合は、基準日を変えない。
  * - 判定は現在の表示基準で行うため、太陽暦基準では太陽暦の月境界、
- *   世界樹歴基準では世界樹歴の月境界 (鬼乎ノ日を含む) で送られる。
+ *   世界樹暦基準では世界樹暦の月境界 (鬼乎ノ日を含む) で送られる。
  *
  * @param anchor - 現在の基準日 (太陽暦)
  * @param basis - 表示基準
@@ -633,7 +633,7 @@ export function anchorAfterDateChange(
 }
 
 /**
- * 世界樹歴の月名の漢字部分の読みを返す。
+ * 世界樹暦の月名の漢字部分の読みを返す。
  *
  * - ルビ表示で使う。
  *
@@ -664,7 +664,7 @@ const ETRIAN_MONTH_DEFINITIONS: readonly EtrianMonthDefinition[] =
   }));
 
 /**
- * 世界樹歴の月と鬼乎ノ日の定義を順に返す。
+ * 世界樹暦の月と鬼乎ノ日の定義を順に返す。
  *
  * - 「このアプリについて」の月表で使う。
  * - 名前・読み・英名の正本を暦の定義に置き、表示側で写さない。

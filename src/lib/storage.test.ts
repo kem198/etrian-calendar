@@ -44,7 +44,7 @@ describe("表示基準の設定", () => {
     expect(result).toBe("solar");
   });
 
-  test("世界樹歴基準に変えたとき、保存して読み込むと、世界樹歴基準が戻る", () => {
+  test("世界樹暦基準に変えたとき、保存して読み込むと、世界樹暦基準が戻る", () => {
     // Given
     const storage = memoryStorage();
 
