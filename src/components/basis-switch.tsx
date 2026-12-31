@@ -45,19 +45,11 @@ export function BasisSwitch({
         aria-hidden="true"
         className={cn(
           "absolute inset-y-0.5 left-0.5 w-[116px] rounded-full bg-(--etrian-pale-color) transition-transform duration-150 ease-out motion-reduce:transition-none sm:inset-y-1 sm:left-1 sm:w-[138px]",
-          basis === "etrian"
+          basis === "solar"
             ? "translate-x-[120px] sm:translate-x-[142px]"
             : "translate-x-0",
         )}
       />
-      <Button
-        type="button"
-        className={buttonClass(basis === "solar")}
-        aria-pressed={basis === "solar"}
-      >
-        <Sun aria-hidden="true" className="size-4" />
-        太陽暦
-      </Button>
       <Button
         type="button"
         className={buttonClass(basis === "etrian")}
@@ -65,6 +57,14 @@ export function BasisSwitch({
       >
         <Sprout aria-hidden="true" className="size-4" />
         世界樹暦
+      </Button>
+      <Button
+        type="button"
+        className={buttonClass(basis === "solar")}
+        aria-pressed={basis === "solar"}
+      >
+        <Sun aria-hidden="true" className="size-4" />
+        太陽暦
       </Button>
     </div>
   );
