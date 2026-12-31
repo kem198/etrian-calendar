@@ -239,7 +239,7 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-sources" title="クレジット">
-              <h4 className="font-bold text-sky-800">着想元</h4>
+              <h4 className="font-bold text-sky-800">インスピレーション元</h4>
               <p>
                 本アプリは、以下の作品と先行アプリから着想を得て制作しました。
               </p>

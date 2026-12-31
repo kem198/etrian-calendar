@@ -84,7 +84,7 @@ npm run start
 - [Xserver Domain](https://www.xdomain.ne.jp/)
 - [Vercel](https://vercel.com/)
 
-## 着想元
+## インスピレーション元
 
 本アプリは、以下の作品と先行アプリから着想を得て制作しました。
 
