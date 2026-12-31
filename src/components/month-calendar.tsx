@@ -254,8 +254,8 @@ export const MonthCalendar = memo(function MonthCalendar({
     try {
       return loadCalendarBasis(window.localStorage);
     } catch {
-      // 保存先が使えない場合は初期値の太陽暦基準で表示する
-      return "solar";
+      // 保存先が使えない場合は初期値の世界樹暦基準で表示する
+      return "etrian";
     }
   });
 

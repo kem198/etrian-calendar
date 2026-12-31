@@ -9,14 +9,14 @@ export type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
  * 表示基準の設定を読み込む (§5 保存)。
  *
  * - 保存形式は `{ basis }` だけとし、余分な項目がある場合は受け付けない。
- * - 設定が無い場合や形が違う初期値の太陽暦基準を返す。
+ * - 設定が無い場合や形が違う場合は初期値の世界樹暦基準を返す。
  *
  * @param storage - 保存先
  * @returns 表示基準
  */
 export function loadCalendarBasis(storage: KeyValueStorage): CalendarBasis {
   const raw = storage.getItem(SETTINGS_STORAGE_KEY);
-  if (raw === null) return "solar";
+  if (raw === null) return "etrian";
 
   try {
     const value = JSON.parse(raw) as unknown;
@@ -35,7 +35,7 @@ export function loadCalendarBasis(storage: KeyValueStorage): CalendarBasis {
     // 下の return で初期値を返し、次回変更時の保存で上書きする。
   }
 
-  return "solar";
+  return "etrian";
 }
 
 /**

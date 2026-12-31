@@ -7,6 +7,11 @@
  */
 export const CHANGELOG = [
   {
+    version: "v0.3.5",
+    date: "2026-12-31",
+    changes: ["最初に開いたときの表示基準を世界樹暦に変更しました。"],
+  },
+  {
     version: "v0.3.4",
     date: "2026-12-27",
     changes: ["背景の格子の濃さを調整しました。"],
