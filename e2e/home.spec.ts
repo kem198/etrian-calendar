@@ -1,4 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+// 前提として保存済みの表示基準を用意する。初期値そのものを見るテストでは使わない
+async function seedSavedBasis(page: Page, basis: "solar" | "etrian") {
+  await page.addInitScript((savedBasis) => {
+    window.localStorage.setItem(
+      "etrian-calendar:settings:v1",
+      JSON.stringify({ basis: savedBasis }),
+    );
+  }, basis);
+}
 
 test.describe("ページの表示", () => {
   test("日時が 2026-12-19 16:49 のとき、トップページを開くと、今日の太陽暦と世界樹暦が表示される", async ({
@@ -115,7 +125,7 @@ test.describe("ページの表示", () => {
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(calendar.locator('[aria-current="date"]')).toContainText(
-        "20",
+        "12 月 20 日",
       );
     });
 
@@ -129,7 +139,7 @@ test.describe("ページの表示", () => {
       await expect(page.getByText("12 月 21 日 (月)")).toBeVisible();
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(calendar.locator('[aria-current="date"]')).toContainText(
-        "21",
+        "12 月 21 日",
       );
     });
   });
@@ -144,7 +154,7 @@ test.describe("ページの表示", () => {
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(calendar.locator('[aria-current="date"]')).toContainText(
-        "30",
+        "12 月 30 日",
       );
       segmentColorBefore = await calendar
         .getByRole("group", { name: "表示基準" })
@@ -157,10 +167,10 @@ test.describe("ページの表示", () => {
     });
 
     // Then
-    await test.step("期待: 今日の強調が 31 日へ移り、切り替え UI の地色が変わる", async () => {
+    await test.step("期待: 今日の強調が鬼乎ノ日へ移り、切り替え UI の地色が変わる", async () => {
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(calendar.locator('[aria-current="date"]')).toContainText(
-        "31",
+        "12 月 31 日",
       );
       // 正確な色値ではなく、鬼乎ノ日へ切り替わったことだけを見る
       await expect(
@@ -174,11 +184,12 @@ test.describe("ページの表示", () => {
   }) => {
     // Given
     let segmentColorBefore = "";
-    await test.step("前提: 日時が 2026-12-31 23:59:59.800 でトップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-31 23:59:59.800 で、太陽暦基準が保存されている", async () => {
       await page.clock.install({
         time: new Date(2026, 11, 31, 23, 59, 59, 800),
       });
       await page.clock.pauseAt(new Date(2026, 11, 31, 23, 59, 59, 800));
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(calendar.locator('[aria-current="date"]')).toContainText(
@@ -217,9 +228,9 @@ test.describe("ページの表示", () => {
     // Given
     await test.step("前提: 日時が 2026-12-30 23:59:30 で、世界樹暦基準を表示している", async () => {
       await page.clock.install({ time: new Date(2026, 11, 30, 23, 59, 30) });
+      await seedSavedBasis(page, "etrian");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "世界樹暦" }).click();
       await expect(calendar.getByRole("heading")).toHaveAccessibleName(
         /2026 年 怒猪ノ月/,
       );
@@ -251,9 +262,9 @@ test.describe("ページの表示", () => {
     // Given
     await test.step("前提: 日時が 2026-12-31 23:59:30 で、世界樹暦基準を表示している", async () => {
       await page.clock.install({ time: new Date(2026, 11, 31, 23, 59, 30) });
+      await seedSavedBasis(page, "etrian");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "世界樹暦" }).click();
       await expect(calendar.getByRole("heading")).toHaveAccessibleName(
         /2026 年 鬼乎ノ日/,
       );
@@ -282,9 +293,9 @@ test.describe("ページの表示", () => {
     // Given
     await test.step("前提: 日時が 2027-01-28 23:59:30 で、世界樹暦基準を表示している", async () => {
       await page.clock.install({ time: new Date(2027, 0, 28, 23, 59, 30) });
+      await seedSavedBasis(page, "etrian");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "世界樹暦" }).click();
       await expect(calendar.getByRole("heading")).toHaveAccessibleName(
         /2027 年 皇帝ノ月/,
       );
@@ -314,8 +325,9 @@ test.describe("ページの表示", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-31 23:59:30 で、前月を表示している", async () => {
+    await test.step("前提: 日時が 2026-12-31 23:59:30 で、太陽暦基準が保存されていて前月を表示している", async () => {
       await page.clock.install({ time: new Date(2026, 11, 31, 23, 59, 30) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await calendar.getByRole("button", { name: "前月" }).click();
@@ -342,7 +354,7 @@ test.describe("ページの表示", () => {
 });
 
 test.describe("月カレンダーと移動", () => {
-  test("日時が 2026-12-19 16:49 のとき、トップページを開くと、今月の太陽暦基準カレンダーが表示される", async ({
+  test("日時が 2026-12-19 16:49 のとき、トップページを開くと、今月の世界樹暦基準カレンダーが表示される", async ({
     page,
   }) => {
     // Given
@@ -356,26 +368,25 @@ test.describe("月カレンダーと移動", () => {
     });
 
     // Then
-    await test.step("期待: 今月の見出しと対応する世界樹暦、今日のセルが表示される", async () => {
+    await test.step("期待: 怒猪ノ月の見出しと対応する太陽暦、今日のセルが表示され、世界樹暦ボタンが選択中になる", async () => {
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(calendar).toBeVisible();
       await expect(
-        calendar.getByRole("heading", { name: /2026 年 12 月/ }),
+        calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
       ).toBeVisible();
       await expect(
-        calendar.getByText("怒猪ノ月 1 日", { exact: true }),
-      ).toBeVisible();
-      // 月の切り替わりでない日にも月名が付く
+        calendar.getByRole("button", { name: "世界樹暦" }),
+      ).toHaveAttribute("aria-pressed", "true");
+      // 対応する太陽暦は月と日で改行して表示される
       await expect(
-        calendar.getByText("怒猪ノ月 20 日", { exact: true }),
+        calendar.getByText("12 月", { exact: true }).first(),
       ).toBeVisible();
-      // 対応日は月名と日で改行して表示される
-      await expect(
-        calendar.getByText("怒猪ノ月", { exact: true }).first(),
-      ).toBeVisible();
-      await expect(calendar.getByText("20 日", { exact: true })).toBeVisible();
+      await expect(calendar.getByText("19 日", { exact: true })).toBeVisible();
       await expect(calendar.locator('[aria-current="date"]')).toContainText(
-        "19",
+        "17",
+      );
+      await expect(calendar.locator('[aria-current="date"]')).toContainText(
+        "12 月 19 日",
       );
     });
   });
@@ -384,8 +395,9 @@ test.describe("月カレンダーと移動", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -412,8 +424,9 @@ test.describe("月カレンダーと移動", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -440,8 +453,9 @@ test.describe("月カレンダーと移動", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、次月を表示している", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、次月を表示している、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await calendar.getByRole("button", { name: "次月" }).click();
@@ -472,8 +486,9 @@ test.describe("月カレンダーと移動", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-20 12:00 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-20 12:00 で、トップページを開いている、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -512,8 +527,9 @@ test.describe("月カレンダーと移動", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-20 18:20 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-20 18:20 で、トップページを開いている、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 20, 18, 20, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -552,8 +568,9 @@ test.describe("月カレンダーと移動", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(
@@ -591,9 +608,9 @@ test.describe("月カレンダーと移動", () => {
     // Given
     await test.step("前提: 日時が 2026-12-19 16:49 で、世界樹暦基準を表示している", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "etrian");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "世界樹暦" }).click();
       await expect(calendar.getByRole("heading")).toHaveAccessibleName(
         /2026 年 怒猪ノ月/,
       );
@@ -626,8 +643,9 @@ test.describe("月カレンダーと移動", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -664,8 +682,9 @@ test.describe("月カレンダーと移動", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -699,8 +718,9 @@ test.describe("基準の切り替え", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -730,28 +750,28 @@ test.describe("基準の切り替え", () => {
     });
   });
 
-  test("日時が 2026-12-19 16:49 で世界樹暦基準を表示しているとき、太陽暦基準へ戻すと、元の 12 月のカレンダーに戻る", async ({
+  test("日時が 2026-12-19 16:49 で世界樹暦基準を表示しているとき、太陽暦基準へ切り替えると、12 月のカレンダーが表示される", async ({
     page,
   }) => {
     // Given
     await test.step("前提: 日時が 2026-12-19 16:49 で、世界樹暦基準を表示している", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "etrian");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "世界樹暦" }).click();
       await expect(
         calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
       ).toBeVisible();
     });
 
     // When
-    await test.step("操作: 太陽暦基準へ戻す", async () => {
+    await test.step("操作: 太陽暦基準へ切り替える", async () => {
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await calendar.getByRole("button", { name: "太陽暦" }).click();
     });
 
     // Then
-    await test.step("期待: 元の 12 月の見出しが表示され、今日が強調される", async () => {
+    await test.step("期待: 12 月の見出しが表示され、今日が強調される", async () => {
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(
         calendar.getByRole("heading", { name: /2026 年 12 月/ }),
@@ -769,9 +789,9 @@ test.describe("基準の切り替え", () => {
     let height = 0;
     await test.step("前提: 日時が 2026-12-19 16:49 で、世界樹暦基準の怒猪ノ月を表示している", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "etrian");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "世界樹暦" }).click();
       await expect(
         calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
       ).toBeVisible();
@@ -830,8 +850,9 @@ test.describe("基準の切り替え", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-31 12:00 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-31 12:00 で、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 31, 12, 0, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -883,8 +904,9 @@ test.describe("基準の切り替え", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2020-02-29 12:00 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2020-02-29 12:00 で、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2020, 1, 29, 12, 0, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -915,8 +937,9 @@ test.describe("基準の切り替え", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、太陽暦基準が選択中である", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、太陽暦基準が保存されていて選択中である", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(
@@ -953,7 +976,7 @@ test.describe("基準の切り替え", () => {
 });
 
 test.describe("表示基準の保存と復元", () => {
-  test("日時が 2026-12-19 16:49 のとき、世界樹暦基準へ切り替えて再読み込みすると、世界樹暦基準のまま表示される", async ({
+  test("日時が 2026-12-19 16:49 のとき、太陽暦基準へ切り替えて再読み込みすると、太陽暦基準のまま表示される", async ({
     page,
   }) => {
     // Given
@@ -963,26 +986,26 @@ test.describe("表示基準の保存と復元", () => {
     });
 
     // When
-    await test.step("操作: 世界樹暦基準へ切り替えて再読み込みする", async () => {
+    await test.step("操作: 太陽暦基準へ切り替えて再読み込みする", async () => {
       const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "世界樹暦" }).click();
+      await calendar.getByRole("button", { name: "太陽暦" }).click();
       await expect(
-        calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+        calendar.getByRole("heading", { name: /2026 年 12 月/ }),
       ).toBeVisible();
       await page.reload();
     });
 
     // Then
-    await test.step("期待: 世界樹暦基準の見出しが表示され、世界樹暦ボタンが選択中になる", async () => {
+    await test.step("期待: 太陽暦基準の見出しが表示され、太陽暦ボタンが選択中になる", async () => {
       const calendar = page.getByRole("region", { name: "月カレンダー" });
       await expect(
-        calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+        calendar.getByRole("heading", { name: /2026 年 12 月/ }),
       ).toBeVisible();
       await expect(
-        calendar.getByRole("button", { name: "世界樹暦" }),
+        calendar.getByRole("button", { name: "太陽暦" }),
       ).toHaveAttribute("aria-pressed", "true");
       await expect(calendar.locator('[aria-current="date"]')).toContainText(
-        "12 月 19 日",
+        "怒猪ノ月 17 日",
       );
     });
   });
@@ -993,12 +1016,7 @@ test.describe("表示基準の保存と復元", () => {
     // Given
     await test.step("前提: 日時が 2026-12-19 16:49 で、世界樹暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
-      await page.addInitScript(() => {
-        window.localStorage.setItem(
-          "etrian-calendar:settings:v1",
-          JSON.stringify({ basis: "etrian" }),
-        );
-      });
+      await seedSavedBasis(page, "etrian");
     });
 
     // When
@@ -1018,15 +1036,13 @@ test.describe("表示基準の保存と復元", () => {
     });
   });
 
-  test("保存された表示基準が壊れているとき、トップページを開くと、初期値の太陽暦基準で表示される", async ({
+  test("日時が 2026-12-19 16:49 で太陽暦基準が保存されているとき、トップページを開くと、太陽暦基準で表示される", async ({
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、保存された表示基準が壊れている", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
-      await page.addInitScript(() => {
-        window.localStorage.setItem("etrian-calendar:settings:v1", "{壊れた値");
-      });
+      await seedSavedBasis(page, "solar");
     });
 
     // When
@@ -1045,6 +1061,34 @@ test.describe("表示基準の保存と復元", () => {
       ).toHaveAttribute("aria-pressed", "true");
     });
   });
+
+  test("保存された表示基準が壊れているとき、トップページを開くと、初期値の世界樹暦基準で表示される", async ({
+    page,
+  }) => {
+    // Given
+    await test.step("前提: 日時が 2026-12-19 16:49 で、保存された表示基準が壊れている", async () => {
+      await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await page.addInitScript(() => {
+        window.localStorage.setItem("etrian-calendar:settings:v1", "{壊れた値");
+      });
+    });
+
+    // When
+    await test.step("操作: トップページを開く", async () => {
+      await page.goto("/");
+    });
+
+    // Then
+    await test.step("期待: 世界樹暦基準の見出しが表示され、世界樹暦ボタンが選択中になる", async () => {
+      const calendar = page.getByRole("region", { name: "月カレンダー" });
+      await expect(
+        calendar.getByRole("heading", { name: /2026 年 怒猪ノ月/ }),
+      ).toBeVisible();
+      await expect(
+        calendar.getByRole("button", { name: "世界樹暦" }),
+      ).toHaveAttribute("aria-pressed", "true");
+    });
+  });
 });
 
 test.describe("あしらいと配置", () => {
@@ -1052,12 +1096,13 @@ test.describe("あしらいと配置", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-31 12:00 である", async () => {
+    await test.step("前提: 日時が 2026-12-31 12:00 である、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 31, 12, 0, 0) });
     });
 
     // When
     await test.step("操作: トップページを開く", async () => {
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -1096,8 +1141,9 @@ test.describe("あしらいと配置", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -1143,8 +1189,9 @@ test.describe("あしらいと配置", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-19 16:49 で、トップページを開いている、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 19, 16, 49, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -1207,20 +1254,19 @@ test.describe("あしらいと配置", () => {
     });
   });
 
-  test("日時が 2026-12-20 18:20 で幅が 320px のとき、世界樹暦基準へ切り替えると、対応日ラベルがセル内に収まる", async ({
+  test("日時が 2026-12-20 18:20 で幅が 320px のとき、世界樹暦基準で表示すると、対応日ラベルがセル内に収まる", async ({
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-20 18:20 で、幅 320px で開いている", async () => {
+    await test.step("前提: 日時が 2026-12-20 18:20 で、幅 320px で世界樹暦基準が保存されている", async () => {
       await page.setViewportSize({ width: 320, height: 900 });
       await page.clock.install({ time: new Date(2026, 11, 20, 18, 20, 0) });
-      await page.goto("/");
+      await seedSavedBasis(page, "etrian");
     });
 
     // When
-    await test.step("操作: 世界樹暦基準へ切り替える", async () => {
-      const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "世界樹暦" }).click();
+    await test.step("操作: トップページを開く", async () => {
+      await page.goto("/");
     });
 
     // Then
@@ -1298,8 +1344,9 @@ test.describe("あしらいと配置", () => {
     page,
   }) => {
     // Given
-    await test.step("前提: 日時が 2026-12-20 12:00 で、トップページを開いている", async () => {
+    await test.step("前提: 日時が 2026-12-20 12:00 で、トップページを開いている、太陽暦基準が保存されている", async () => {
       await page.clock.install({ time: new Date(2026, 11, 20, 12, 0, 0) });
+      await seedSavedBasis(page, "solar");
       await page.goto("/");
     });
 
@@ -1340,10 +1387,8 @@ test.describe("あしらいと配置", () => {
     });
 
     // When
-    await test.step("操作: トップページを開いて世界樹暦基準へ切り替える", async () => {
+    await test.step("操作: トップページを開く", async () => {
       await page.goto("/");
-      const calendar = page.getByRole("region", { name: "月カレンダー" });
-      await calendar.getByRole("button", { name: "世界樹暦" }).click();
     });
 
     // Then
@@ -1423,6 +1468,13 @@ test.describe("このアプリについて", () => {
       ).toBeInViewport();
       // URL にハッシュを残さない
       expect(new URL(page.url()).hash).toBe("");
+    });
+    await test.step("操作: 更新履歴の「表示する」を押す", async () => {
+      const dialog = page.getByRole("dialog", { name: "このアプリについて" });
+      // 更新履歴は最初は全部隠れている
+      await expect(dialog.getByText("アプリを公開しました。")).toBeHidden();
+      await dialog.getByText("表示する", { exact: true }).click();
+      await expect(dialog.getByText("アプリを公開しました。")).toBeVisible();
     });
     await test.step("期待: 閉じるとモーダルが消えてカレンダーが見える", async () => {
       const dialog = page.getByRole("dialog", { name: "このアプリについて" });

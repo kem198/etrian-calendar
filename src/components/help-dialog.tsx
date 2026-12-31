@@ -318,24 +318,19 @@ export function HelpDialog() {
             </HelpSection>
 
             <HelpSection id="help-changelog" title="更新履歴">
-              <div className="flex flex-col gap-3 text-xs lg:text-[13px]">
-                <ChangelogRelease release={CHANGELOG[0]} />
-                {CHANGELOG.length > 1 && (
-                  <details className="group">
-                    <summary className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 transition-colors duration-150 ease-out group-open:pb-4 hover:text-sky-950 hover:decoration-sky-600">
-                      以前の更新履歴
-                    </summary>
-                    <div className="flex flex-col gap-4">
-                      {CHANGELOG.slice(1).map((release) => (
-                        <ChangelogRelease
-                          key={release.version}
-                          release={release}
-                        />
-                      ))}
-                    </div>
-                  </details>
-                )}
-              </div>
+              <details className="group text-xs lg:text-[13px]">
+                <summary
+                  aria-label="更新履歴を表示する"
+                  className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 transition-colors duration-150 ease-out group-open:pb-4 hover:text-sky-950 hover:decoration-sky-600"
+                >
+                  表示する
+                </summary>
+                <div className="flex flex-col gap-4">
+                  {CHANGELOG.map((release) => (
+                    <ChangelogRelease key={release.version} release={release} />
+                  ))}
+                </div>
+              </details>
             </HelpSection>
 
             <div className="flex flex-col gap-1.5 border-t border-sky-100 pt-3 text-xs leading-relaxed text-slate-500">
