@@ -1469,6 +1469,13 @@ test.describe("このアプリについて", () => {
       // URL にハッシュを残さない
       expect(new URL(page.url()).hash).toBe("");
     });
+    await test.step("操作: 更新履歴を表示する", async () => {
+      const dialog = page.getByRole("dialog", { name: "このアプリについて" });
+      // 更新履歴は最初は全部隠れている
+      await expect(dialog.getByText("アプリを公開しました。")).toBeHidden();
+      await dialog.getByText("更新履歴を表示する").click();
+      await expect(dialog.getByText("アプリを公開しました。")).toBeVisible();
+    });
     await test.step("期待: 閉じるとモーダルが消えてカレンダーが見える", async () => {
       const dialog = page.getByRole("dialog", { name: "このアプリについて" });
       await dialog.getByRole("button", { name: "閉じる" }).click();
