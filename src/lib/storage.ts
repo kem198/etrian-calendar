@@ -2,6 +2,9 @@ import type { CalendarBasis } from "./calendar";
 
 export const SETTINGS_STORAGE_KEY = "etrian-calendar:settings:v1";
 
+/** 保存された設定が無い場合や読めない場合の表示基準 (§5 保存)。 */
+export const DEFAULT_CALENDAR_BASIS: CalendarBasis = "etrian";
+
 /** localStorage と同じ形のキー・バリュー保存先。 */
 export type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
 
@@ -16,7 +19,7 @@ export type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
  */
 export function loadCalendarBasis(storage: KeyValueStorage): CalendarBasis {
   const raw = storage.getItem(SETTINGS_STORAGE_KEY);
-  if (raw === null) return "etrian";
+  if (raw === null) return DEFAULT_CALENDAR_BASIS;
 
   try {
     const value = JSON.parse(raw) as unknown;
@@ -35,7 +38,7 @@ export function loadCalendarBasis(storage: KeyValueStorage): CalendarBasis {
     // 下の return で初期値を返し、次回変更時の保存で上書きする。
   }
 
-  return "etrian";
+  return DEFAULT_CALENDAR_BASIS;
 }
 
 /**

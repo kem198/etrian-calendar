@@ -35,7 +35,11 @@ import {
   type EtrianMonth,
   type SolarDate,
 } from "@/lib/calendar";
-import { loadCalendarBasis, saveCalendarBasis } from "@/lib/storage";
+import {
+  DEFAULT_CALENDAR_BASIS,
+  loadCalendarBasis,
+  saveCalendarBasis,
+} from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
@@ -255,7 +259,7 @@ export const MonthCalendar = memo(function MonthCalendar({
       return loadCalendarBasis(window.localStorage);
     } catch {
       // 保存先が使えない場合は初期値の世界樹暦基準で表示する
-      return "etrian";
+      return DEFAULT_CALENDAR_BASIS;
     }
   });
 
