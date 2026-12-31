@@ -319,8 +319,11 @@ export function HelpDialog() {
 
             <HelpSection id="help-changelog" title="更新履歴">
               <details className="group text-xs lg:text-[13px]">
-                <summary className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 transition-colors duration-150 ease-out group-open:pb-4 hover:text-sky-950 hover:decoration-sky-600">
-                  更新履歴を表示する
+                <summary
+                  aria-label="更新履歴を表示する"
+                  className="cursor-pointer text-sky-800 underline decoration-sky-300 underline-offset-4 transition-colors duration-150 ease-out group-open:pb-4 hover:text-sky-950 hover:decoration-sky-600"
+                >
+                  表示する
                 </summary>
                 <div className="flex flex-col gap-4">
                   {CHANGELOG.map((release) => (
