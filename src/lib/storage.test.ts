@@ -22,7 +22,7 @@ function memoryStorage(
 }
 
 describe("表示基準の設定", () => {
-  test("設定が無いとき、読み込むと、太陽暦基準になる", () => {
+  test("設定が無いとき、読み込むと、世界樹暦基準になる", () => {
     // Given
     const storage = memoryStorage();
 
@@ -30,12 +30,25 @@ describe("表示基準の設定", () => {
     const result = loadCalendarBasis(storage);
 
     // Then
-    expect(result).toBe("solar");
+    expect(result).toBe("etrian");
   });
 
   test("設定が壊れているとき、読み込むと、初期値で起動できる", () => {
     // Given
     const storage = memoryStorage({ [SETTINGS_STORAGE_KEY]: "{broken" });
+
+    // When
+    const result = loadCalendarBasis(storage);
+
+    // Then
+    expect(result).toBe("etrian");
+  });
+
+  test("太陽暦基準が保存されているとき、読み込むと、太陽暦基準が戻る", () => {
+    // Given
+    const storage = memoryStorage({
+      [SETTINGS_STORAGE_KEY]: JSON.stringify({ basis: "solar" }),
+    });
 
     // When
     const result = loadCalendarBasis(storage);
